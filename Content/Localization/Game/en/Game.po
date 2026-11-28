@@ -1,0 +1,588 @@
+﻿# Game English translation.
+# Fill out your copyright notice in the Description page of Project Settings.
+# 
+msgid ""
+msgstr ""
+"Project-Id-Version: Game\n"
+"POT-Creation-Date: 2026-11-28 21:07\n"
+"PO-Revision-Date: 2026-11-28 21:07\n"
+"Language-Team: \n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. Key:	6FBABF4A49C507D99E3654BCF85CE931
+#. SourceLocation:	/Game/UI/Input/BP_ControllerData_Nintendo.Default__BP_ControllerData_Nintendo_C.GamepadDisplayName
+#: /Game/UI/Input/BP_ControllerData_Nintendo.Default__BP_ControllerData_Nintendo_C.GamepadDisplayName
+msgctxt ",6FBABF4A49C507D99E3654BCF85CE931"
+msgid "Switch2"
+msgstr "Switch2"
+
+#. Key:	F9E470014929D9692DCA549AFA0C8527
+#. SourceLocation:	/Game/UI/Input/BP_ControllerData_PlayStation.Default__BP_ControllerData_PlayStation_C.GamepadDisplayName
+#: /Game/UI/Input/BP_ControllerData_PlayStation.Default__BP_ControllerData_PlayStation_C.GamepadDisplayName
+msgctxt ",F9E470014929D9692DCA549AFA0C8527"
+msgid "PS5"
+msgstr "PS5"
+
+#. Key:	B05224FC4D859C635E3A8DA8E2011641
+#. SourceLocation:	/Game/UI/Input/DT_UIInputActions.DT_UIInputActions.Apply.DisplayName
+#: /Game/UI/Input/DT_UIInputActions.DT_UIInputActions.Apply.DisplayName
+msgctxt ",B05224FC4D859C635E3A8DA8E2011641"
+msgid "Apply"
+msgstr "Apply"
+
+#. Key:	E651ABA74AE20F34349FF291097F2716
+#. SourceLocation:	/Game/UI/Input/DT_UIInputActions.DT_UIInputActions.Back.DisplayName
+#: /Game/UI/Input/DT_UIInputActions.DT_UIInputActions.Back.DisplayName
+msgctxt ",E651ABA74AE20F34349FF291097F2716"
+msgid "Back"
+msgstr "Back"
+
+#. Key:	B8313F7C4417AE00E28C6389680CB63B
+#. SourceLocation:	/Game/UI/Input/DT_UIInputActions.DT_UIInputActions.Confirm.DisplayName
+#: /Game/UI/Input/DT_UIInputActions.DT_UIInputActions.Confirm.DisplayName
+msgctxt ",B8313F7C4417AE00E28C6389680CB63B"
+msgid "Confirm"
+msgstr "Confirm"
+
+#. Key:	29D711EC4C1B014A34F4C39849A79D87
+#. SourceLocation:	/Game/UI/Input/DT_UIInputActions.DT_UIInputActions.NextTab.DisplayName
+#: /Game/UI/Input/DT_UIInputActions.DT_UIInputActions.NextTab.DisplayName
+msgctxt ",29D711EC4C1B014A34F4C39849A79D87"
+msgid "NextTab"
+msgstr "NextTab"
+
+#. Key:	10E74F1744152ABC67758097738D80CE
+#. SourceLocation:	/Game/UI/Input/DT_UIInputActions.DT_UIInputActions.PreviousTab.DisplayName
+#: /Game/UI/Input/DT_UIInputActions.DT_UIInputActions.PreviousTab.DisplayName
+msgctxt ",10E74F1744152ABC67758097738D80CE"
+msgid "PreviousTab"
+msgstr "PreviousTab"
+
+#. Key:	1357871843E8E541528C898A7188B261
+#. SourceLocation:	/Game/UI/Input/DT_UIInputActions.DT_UIInputActions.Reset.DisplayName
+#: /Game/UI/Input/DT_UIInputActions.DT_UIInputActions.Reset.DisplayName
+msgctxt ",1357871843E8E541528C898A7188B261"
+msgid "Reset"
+msgstr "Reset"
+
+#. Key:	FEF1D25548BEF797C223BA910AF1FC25
+#. SourceLocation:	/Game/UI/Input/DT_UIInputActions.DT_UIInputActions.Revert.DisplayName
+#: /Game/UI/Input/DT_UIInputActions.DT_UIInputActions.Revert.DisplayName
+msgctxt ",FEF1D25548BEF797C223BA910AF1FC25"
+msgid "Revert"
+msgstr "Revert"
+
+#. Key:	7F0A8B124492B08886262686516E6C67
+#. SourceLocation:	/Game/UI/Widgets/WBP_ActionButton.WBP_ActionButton_C:WidgetTree.Txt_Label.Text
+#: /Game/UI/Widgets/WBP_ActionButton.WBP_ActionButton_C:WidgetTree.Txt_Label.Text
+msgctxt ",7F0A8B124492B08886262686516E6C67"
+msgid "Action"
+msgstr "Action"
+
+#. Key:	E0AF70254903CC007C2474887B2F39E6
+#. SourceLocation:	/Game/UI/Widgets/WBP_OptionSetting.WBP_OptionSetting_C:WidgetTree.Txt_DisplayName.Text
+#: /Game/UI/Widgets/WBP_OptionSetting.WBP_OptionSetting_C:WidgetTree.Txt_DisplayName.Text
+msgctxt ",E0AF70254903CC007C2474887B2F39E6"
+msgid "Setting"
+msgstr "Setting"
+
+#. Key:	6A8866494E4703E5D98F1F92127306C2
+#. SourceLocation:	/Game/UI/Widgets/WBP_OptionSetting.WBP_OptionSetting_C:WidgetTree.Txt_NextOption.Text
+#: /Game/UI/Widgets/WBP_OptionSetting.WBP_OptionSetting_C:WidgetTree.Txt_NextOption.Text
+msgctxt ",6A8866494E4703E5D98F1F92127306C2"
+msgid "N"
+msgstr "N"
+
+#. Key:	204E794243C023D9B87CA28A5465D927
+#. SourceLocation:	/Game/UI/Widgets/WBP_OptionSetting.WBP_OptionSetting_C:WidgetTree.Txt_PreviousOption.Text
+#: /Game/UI/Widgets/WBP_OptionSetting.WBP_OptionSetting_C:WidgetTree.Txt_PreviousOption.Text
+msgctxt ",204E794243C023D9B87CA28A5465D927"
+msgid "P"
+msgstr "P"
+
+#. Key:	22272C6B41B0C935872BAD9D02D5F7BA
+#. SourceLocation:	/Game/UI/Widgets/WBP_OptionSetting.WBP_OptionSetting_C:WidgetTree.Txt_Value.Text
+#: /Game/UI/Widgets/WBP_OptionSetting.WBP_OptionSetting_C:WidgetTree.Txt_Value.Text
+msgctxt ",22272C6B41B0C935872BAD9D02D5F7BA"
+msgid "Value"
+msgstr "Value"
+
+#. Key:	1FEA01D14B953A510E1BC8B15EA5C852
+#. SourceLocation:	/Game/UI/Widgets/WBP_SliderSetting.WBP_SliderSetting_C:WidgetTree.Txt_DisplayName.Text
+#: /Game/UI/Widgets/WBP_SliderSetting.WBP_SliderSetting_C:WidgetTree.Txt_DisplayName.Text
+msgctxt ",1FEA01D14B953A510E1BC8B15EA5C852"
+msgid "Setting"
+msgstr "Setting"
+
+#. Key:	F76AE7094BDC1B56274873B89C99953B
+#. SourceLocation:	/Game/UI/Widgets/WBP_SliderSetting.WBP_SliderSetting_C:WidgetTree.Txt_Value.Text
+#: /Game/UI/Widgets/WBP_SliderSetting.WBP_SliderSetting_C:WidgetTree.Txt_Value.Text
+msgctxt ",F76AE7094BDC1B56274873B89C99953B"
+msgid "Value"
+msgstr "Value"
+
+#. Key:	6B3F45EC4C12F0E21DC9808C8EB03516
+#. SourceLocation:	/Game/UI/Widgets/WBP_TabButton.WBP_TabButton_C:WidgetTree.Txt_DisplayName.Text
+#: /Game/UI/Widgets/WBP_TabButton.WBP_TabButton_C:WidgetTree.Txt_DisplayName.Text
+msgctxt ",6B3F45EC4C12F0E21DC9808C8EB03516"
+msgid "Tab"
+msgstr "Tab"
+
+#. Key:	CB9AC7C24E4BFBDA77BFCF867DF6B637
+#. SourceLocation:	/Game/UI/Widgets/WBP_ToggleSetting.WBP_ToggleSetting_C:WidgetTree.Txt_DisplayName.Text
+#: /Game/UI/Widgets/WBP_ToggleSetting.WBP_ToggleSetting_C:WidgetTree.Txt_DisplayName.Text
+msgctxt ",CB9AC7C24E4BFBDA77BFCF867DF6B637"
+msgid "Setting"
+msgstr "Setting"
+
+#. Key:	F2D88ECC4D2A2E2C49975EBC54648FD1
+#. SourceLocation:	/Game/UI/Widgets/WBP_ToggleSetting.WBP_ToggleSetting_C:WidgetTree.Txt_Value.Text
+#: /Game/UI/Widgets/WBP_ToggleSetting.WBP_ToggleSetting_C:WidgetTree.Txt_Value.Text
+msgctxt ",F2D88ECC4D2A2E2C49975EBC54648FD1"
+msgid "Value"
+msgstr "Value"
+
+#. Key:	AccessibilityTabDisplayName
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Tab name
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,AccessibilityTabDisplayName"
+msgid "Accessibility"
+msgstr "Accessibility"
+
+#. Key:	Apply
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Action button
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,Apply"
+msgid "Apply"
+msgstr "Apply"
+
+#. Key:	AudioTabDisplayName
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Tab name
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,AudioTabDisplayName"
+msgid "Audio"
+msgstr "Audio"
+
+#. Key:	Cancel
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Dialog button
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,Cancel"
+msgid "Cancel"
+msgstr "Cancel"
+
+#. Key:	ColorblindDeuteranopia
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Colorblind mode option
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,ColorblindDeuteranopia"
+msgid "Deuteranopia"
+msgstr "Deuteranopia"
+
+#. Key:	ColorblindMode
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Setting name
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,ColorblindMode"
+msgid "Colorblind Mode"
+msgstr "Colorblind Mode"
+
+#. Key:	ColorblindOff
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Colorblind mode option
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,ColorblindOff"
+msgid "Off"
+msgstr "Off"
+
+#. Key:	ColorblindProtanopia
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Colorblind mode option
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,ColorblindProtanopia"
+msgid "Protanopia"
+msgstr "Protanopia"
+
+#. Key:	ColorblindTritanopia
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Colorblind mode option
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,ColorblindTritanopia"
+msgid "Tritanopia"
+msgstr "Tritanopia"
+
+#. Key:	ControlsTabDisplayName
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Tab name
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,ControlsTabDisplayName"
+msgid "Controls"
+msgstr "Controls"
+
+#. Key:	DialogueVolume
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Setting name
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,DialogueVolume"
+msgid "Dialogue Volume"
+msgstr "Dialogue Volume"
+
+#. Key:	Discard
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Dialog button
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,Discard"
+msgid "Discard"
+msgstr "Discard"
+
+#. Key:	DiscardChangesBody
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Dialog message
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,DiscardChangesBody"
+msgid "You have unsaved changes. Discard them?"
+msgstr "You have unsaved changes. Discard them?"
+
+#. Key:	DiscardChangesTitle
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Dialog title
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,DiscardChangesTitle"
+msgid "Discard Changes?"
+msgstr "Discard Changes?"
+
+#. Key:	EffectsQuality
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Setting name
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,EffectsQuality"
+msgid "Effects"
+msgstr "Effects"
+
+#. Key:	EffectsVolume
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Setting name
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,EffectsVolume"
+msgid "Effects Volume"
+msgstr "Effects Volume"
+
+#. Key:	FrameRate120
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Frame rate option
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,FrameRate120"
+msgid "120 FPS"
+msgstr "120 FPS"
+
+#. Key:	FrameRate144
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Frame rate option
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,FrameRate144"
+msgid "144 FPS"
+msgstr "144 FPS"
+
+#. Key:	FrameRate30
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Frame rate option
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,FrameRate30"
+msgid "30 FPS"
+msgstr "30 FPS"
+
+#. Key:	FrameRate60
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Frame rate option
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,FrameRate60"
+msgid "60 FPS"
+msgstr "60 FPS"
+
+#. Key:	FrameRateLimit
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Setting name
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,FrameRateLimit"
+msgid "Frame Rate Limit"
+msgstr "Frame Rate Limit"
+
+#. Key:	FrameRateUnlimited
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Frame rate option
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,FrameRateUnlimited"
+msgid "Unlimited"
+msgstr "Unlimited"
+
+#. Key:	GraphicsTabDisplayName
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Tab name
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,GraphicsTabDisplayName"
+msgid "Graphics"
+msgstr "Graphics"
+
+#. Key:	InvertY
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Setting name
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,InvertY"
+msgid "Invert Y Axis"
+msgstr "Invert Y Axis"
+
+#. Key:	LookSensitivity
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Setting name
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,LookSensitivity"
+msgid "Look Sensitivity"
+msgstr "Look Sensitivity"
+
+#. Key:	MasterVolume
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Setting name
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,MasterVolume"
+msgid "Master Volume"
+msgstr "Master Volume"
+
+#. Key:	MusicVolume
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Setting name
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,MusicVolume"
+msgid "Music Volume"
+msgstr "Music Volume"
+
+#. Key:	QualityCustom
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Shown when the individual qualities don't match a preset
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,QualityCustom"
+msgid "Custom"
+msgstr "Custom"
+
+#. Key:	QualityEpic
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Quality level
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,QualityEpic"
+msgid "Epic"
+msgstr "Epic"
+
+#. Key:	QualityHigh
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Quality level
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,QualityHigh"
+msgid "High"
+msgstr "High"
+
+#. Key:	QualityLow
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Quality level
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,QualityLow"
+msgid "Low"
+msgstr "Low"
+
+#. Key:	QualityMedium
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Quality level
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,QualityMedium"
+msgid "Medium"
+msgstr "Medium"
+
+#. Key:	QualityPreset
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Setting name
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,QualityPreset"
+msgid "Quality Preset"
+msgstr "Quality Preset"
+
+#. Key:	ResetToDefaults
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Action button
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,ResetToDefaults"
+msgid "Reset to Defaults"
+msgstr "Reset to Defaults"
+
+#. Key:	Resolution
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Setting name
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,Resolution"
+msgid "Resolution"
+msgstr "Resolution"
+
+#. Key:	ResolutionFormat
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Resolution option. {0} is the width, {1} the height
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,ResolutionFormat"
+msgid "{0} x {1}"
+msgstr "{0} x {1}"
+
+#. Key:	Revert
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Action button
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,Revert"
+msgid "Revert"
+msgstr "Revert"
+
+#. Key:	ShadowQuality
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Setting name
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,ShadowQuality"
+msgid "Shadows"
+msgstr "Shadows"
+
+#. Key:	SubtitleBackground
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Setting name
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,SubtitleBackground"
+msgid "Subtitle Background"
+msgstr "Subtitle Background"
+
+#. Key:	Subtitles
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Setting name
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,Subtitles"
+msgid "Subtitles"
+msgstr "Subtitles"
+
+#. Key:	TextSize
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Setting name
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,TextSize"
+msgid "Text Size"
+msgstr "Text Size"
+
+#. Key:	TextSizeDefault
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Text size option
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,TextSizeDefault"
+msgid "Default"
+msgstr "Default"
+
+#. Key:	TextSizeExtraLarge
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Text size option
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,TextSizeExtraLarge"
+msgid "Extra Large"
+msgstr "Extra Large"
+
+#. Key:	TextSizeLarge
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Text size option
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,TextSizeLarge"
+msgid "Large"
+msgstr "Large"
+
+#. Key:	TextSizeSmall
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Text size option
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,TextSizeSmall"
+msgid "Small"
+msgstr "Small"
+
+#. Key:	TextureQuality
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Setting name
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,TextureQuality"
+msgid "Textures"
+msgstr "Textures"
+
+#. Key:	ToggleOff
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Toggle value
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,ToggleOff"
+msgid "Off"
+msgstr "Off"
+
+#. Key:	ToggleOn
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Toggle value
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,ToggleOn"
+msgid "On"
+msgstr "On"
+
+#. Key:	Vibration
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Setting name
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,Vibration"
+msgid "Vibration"
+msgstr "Vibration"
+
+#. Key:	ViewDistanceQuality
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Setting name
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,ViewDistanceQuality"
+msgid "View Distance"
+msgstr "View Distance"
+
+#. Key:	VSync
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Setting name
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,VSync"
+msgid "VSync"
+msgstr "VSync"
+
+#. Key:	WindowMode
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Setting name
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,WindowMode"
+msgid "Window Mode"
+msgstr "Window Mode"
+
+#. Key:	WindowModeFullscreen
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Window mode option
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,WindowModeFullscreen"
+msgid "Fullscreen"
+msgstr "Fullscreen"
+
+#. Key:	WindowModeWindowed
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Window mode option
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,WindowModeWindowed"
+msgid "Windowed"
+msgstr "Windowed"
+
+#. Key:	WindowModeWindowedFullscreen
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Window mode option
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,WindowModeWindowedFullscreen"
+msgid "Windowed Fullscreen"
+msgstr "Windowed Fullscreen"
+

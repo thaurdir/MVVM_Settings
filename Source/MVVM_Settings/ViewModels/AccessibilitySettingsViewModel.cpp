@@ -3,42 +3,41 @@
 #include "ViewModels/AccessibilitySettingsViewModel.h"
 
 #include "Settings/SettingsGameUserSettings.h"
+#include "Settings/SettingsText.h"
 #include "ViewModels/OptionSettingViewModel.h"
 #include "ViewModels/ToggleSettingViewModel.h"
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(AccessibilitySettingsViewModel)
 
-#define LOCTEXT_NAMESPACE "Settings"
-
 void UAccessibilitySettingsViewModel::Initialize()
 {
-	SetDisplayName(LOCTEXT("AccessibilityTabDisplayName", "Accessibility"));
+	SetDisplayName(SETTINGS_TEXT("AccessibilityTabDisplayName"));
 	SetTabNameId("AccessibilitySettings");
 
 	// Option order matches ESettingsTextSize and ESettingsColorblindMode
-	TextSize = CreateSetting<UOptionSettingViewModel>(LOCTEXT("TextSize", "Text Size"));
+	TextSize = CreateSetting<UOptionSettingViewModel>(SETTINGS_TEXT("TextSize"));
 	TextSize->Configure(
 		{
-			LOCTEXT("TextSizeSmall", "Small"),
-			LOCTEXT("TextSizeDefault", "Default"),
-			LOCTEXT("TextSizeLarge", "Large"),
-			LOCTEXT("TextSizeExtraLarge", "Extra Large")
+			SETTINGS_TEXT("TextSizeSmall"),
+			SETTINGS_TEXT("TextSizeDefault"),
+			SETTINGS_TEXT("TextSizeLarge"),
+			SETTINGS_TEXT("TextSizeExtraLarge")
 		},
 		1);
 
-	Subtitles = CreateSetting<UToggleSettingViewModel>(LOCTEXT("Subtitles", "Subtitles"));
+	Subtitles = CreateSetting<UToggleSettingViewModel>(SETTINGS_TEXT("Subtitles"));
 	Subtitles->Configure(true);
 
-	SubtitleBackground = CreateSetting<UToggleSettingViewModel>(LOCTEXT("SubtitleBackground", "Subtitle Background"));
+	SubtitleBackground = CreateSetting<UToggleSettingViewModel>(SETTINGS_TEXT("SubtitleBackground"));
 	SubtitleBackground->Configure(true);
 
-	ColorblindMode = CreateSetting<UOptionSettingViewModel>(LOCTEXT("ColorblindMode", "Colorblind Mode"));
+	ColorblindMode = CreateSetting<UOptionSettingViewModel>(SETTINGS_TEXT("ColorblindMode"));
 	ColorblindMode->Configure(
 		{
-			LOCTEXT("ColorblindOff", "Off"),
-			LOCTEXT("ColorblindDeuteranopia", "Deuteranopia"),
-			LOCTEXT("ColorblindProtanopia", "Protanopia"),
-			LOCTEXT("ColorblindTritanopia", "Tritanopia")
+			SETTINGS_TEXT("ColorblindOff"),
+			SETTINGS_TEXT("ColorblindDeuteranopia"),
+			SETTINGS_TEXT("ColorblindProtanopia"),
+			SETTINGS_TEXT("ColorblindTritanopia")
 		},
 		0);
 
@@ -67,4 +66,3 @@ void UAccessibilitySettingsViewModel::HandleSubtitlesChanged(USettingViewModelBa
 	SubtitleBackground->SetIsEditable(Subtitles->GetValue());
 }
 
-#undef LOCTEXT_NAMESPACE

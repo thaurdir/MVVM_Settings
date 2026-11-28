@@ -4,28 +4,27 @@
 
 #include "HAL/IConsoleManager.h"
 #include "Settings/SettingsGameUserSettings.h"
+#include "Settings/SettingsText.h"
 #include "UObject/UObjectIterator.h"
 #include "ViewModels/SliderSettingViewModel.h"
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(AudioSettingsViewModel)
 
-#define LOCTEXT_NAMESPACE "Settings"
-
 void UAudioSettingsViewModel::Initialize()
 {
-	SetDisplayName(LOCTEXT("AudioTabDisplayName", "Audio"));
+	SetDisplayName(SETTINGS_TEXT("AudioTabDisplayName"));
 	SetTabNameId("AudioSettings");
 
-	MasterVolume = CreateSetting<USliderSettingViewModel>(LOCTEXT("MasterVolume", "Master Volume"));
+	MasterVolume = CreateSetting<USliderSettingViewModel>(SETTINGS_TEXT("MasterVolume"));
 	MasterVolume->Configure(0.0f, 1.0f, 0.01f, 1.0f, ESliderValueFormat::Percent);
 
-	MusicVolume = CreateSetting<USliderSettingViewModel>(LOCTEXT("MusicVolume", "Music Volume"));
+	MusicVolume = CreateSetting<USliderSettingViewModel>(SETTINGS_TEXT("MusicVolume"));
 	MusicVolume->Configure(0.0f, 1.0f, 0.01f, 1.0f, ESliderValueFormat::Percent);
 
-	EffectsVolume = CreateSetting<USliderSettingViewModel>(LOCTEXT("EffectsVolume", "Effects Volume"));
+	EffectsVolume = CreateSetting<USliderSettingViewModel>(SETTINGS_TEXT("EffectsVolume"));
 	EffectsVolume->Configure(0.0f, 1.0f, 0.01f, 1.0f, ESliderValueFormat::Percent);
 
-	DialogueVolume = CreateSetting<USliderSettingViewModel>(LOCTEXT("DialogueVolume", "Dialogue Volume"));
+	DialogueVolume = CreateSetting<USliderSettingViewModel>(SETTINGS_TEXT("DialogueVolume"));
 	DialogueVolume->Configure(0.0f, 1.0f, 0.01f, 1.0f, ESliderValueFormat::Percent);
 }
 
@@ -46,7 +45,6 @@ void UAudioSettingsViewModel::SaveToSettings(USettingsGameUserSettings& UserSett
 	UserSettings.DialogueVolume = DialogueVolume->GetValue();
 }
 
-#undef LOCTEXT_NAMESPACE
 
 #if !UE_BUILD_SHIPPING
 // Debug-only console command for testing the C++ -> UI direction

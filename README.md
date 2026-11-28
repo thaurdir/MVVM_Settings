@@ -2,7 +2,7 @@
 
 A game settings menu for Unreal Engine 5.8, built with **CommonUI** and the **UMG Viewmodel (MVVM)** plugin. I'm building it as a hands-on way to learn Unreal's viewmodel workflow and data binding. The goal is a small, polished, fully navigable menu whose logic lives in C++ viewmodels instead of Blueprint.
 
-> **Status:** Work in progress. All four tabs are built and bound to C++ viewmodels. Apply, Revert, and Reset to defaults work, settings are saved to `GameUserSettings.ini` and survive a restart, and backing out with unsaved changes asks for confirmation. The menu is fully navigable with a gamepad, keyboard, or mouse, with button prompts for Xbox, PlayStation, Nintendo, and keyboard. Localization and text scaling (the rest of Phase 5) are next. See [Roadmap](#roadmap).
+> **Status:** Work in progress. All four tabs are built and bound to C++ viewmodels. Apply, Revert, and Reset to defaults work, settings are saved to `GameUserSettings.ini` and survive a restart, and backing out with unsaved changes asks for confirmation. The menu is fully navigable with a gamepad, keyboard, or mouse, with button prompts for Xbox, PlayStation, Nintendo, and keyboard. All menu text comes from a string table, with German as a test language for longer text. Text scaling and the subtitle and colorblind options (the rest of Phase 5) are next. See [Roadmap](#roadmap).
 
 ## What it will include
 
@@ -66,6 +66,26 @@ Examples of settings that depend on others:
 - **Button prompts:** one controller data asset per input type (keyboard and mouse, Xbox, PlayStation, Nintendo) maps each key to an icon, and CommonUI swaps the prompts when the active input changes.
 - **Gamepad-only settings:** the screen listens for input method changes and tells the Controls viewmodel, which makes Vibration editable only while a gamepad is in use.
 
+### Localization
+
+- **String table:** every menu string lives in `Content/Localization/StringTables/SettingsStrings.csv`, registered from C++ when the game module starts. The viewmodels read it with `SETTINGS_TEXT("Key")`, and widgets reference it directly. Because it's a CSV, text changes show up as readable diffs.
+- **Placeholder text isn't localized:** the text blocks in `WBP_SliderSetting`, `WBP_ToggleSetting`, and `WBP_OptionSetting` ("Setting", "Value", and so on) only fill the designer preview. At runtime their bindings replace them with text from the row viewmodels, which already comes from the string table. They're marked as not localizable so the gatherer skips them and translators never see them.
+- **German is a layout test:** it's there to check that the menu handles longer text. The translations were drafted with AI help, and I'm not fluent in German, so some may be inaccurate or unnatural. Corrections are welcome.
+
+#### Updating translations after adding text
+
+These steps apply to every translated language (German, culture code `de`, is the current test language). To add a new language, first add its culture in the Localization Dashboard's **Cultures** list, then follow the same steps.
+
+1. **Add the text.** Add a row to `SettingsStrings.csv` and use it with `SETTINGS_TEXT("Key")` in C++, or pick the key from the string table in a widget's text field. Mark preview-only placeholder text as not localizable.
+2. **Gather.** In Tools → Localization Dashboard, on the Game target, click **Gather Text**. This updates `Game.manifest` and each culture's `Game.archive` with the new strings.
+3. **Export.** On each language's row, click **Export Text** to update `Content/Localization/Game/<culture>/Game.po`. New strings have an empty `msgstr`.
+4. **Translate.** Fill in the empty `msgstr` entries in each `.po` file, or use the dashboard's Translation Editor instead of steps 3 and 5.
+5. **Import.** Click **Import Text** on each language's row and pick its `.po` file.
+6. **Compile.** Click **Compile Text**. This writes the `.locres` files the game actually loads; until you compile, the game keeps showing the old text.
+7. **Check.** Set Editor Preferences → Region & Language → *Preview Game Language* to the language (or launch standalone with `-culture=<culture>`) and look for anything that clips.
+
+Commit the CSV, the `.manifest`, `.archive`, `.po`, and `.locres` files together.
+
 _A diagram and a walkthrough of how one setting flows from the save file to the screen will be added later._
 
 ### Lessons learned so far
@@ -77,6 +97,9 @@ _A diagram and a walkthrough of how one setting flows from the save file to the 
 - **Sliders need *Requires Controller Lock* turned off** to change value with left and right on a gamepad. Otherwise they wait for an Accept press first, which CommonUI consumes.
 - **Keeping buttons out of gamepad focus beat tuning the layout:** making the tab and action buttons non-focusable fixed focus jumping to the wrong place, and *Wrap* navigation on each tab's list handles looping.
 - **If a *Desired Focus Widget* change reverts on compile,** close and reopen the widget. The editor's preview can go stale and write the value to an old class.
+- ***Default Gamepad Name* must match a controller data's *Gamepad Name*,** not its display name. The valid names are the ones in the controller data's *Gamepad Name* dropdown (`Generic` plus each platform with a dedicated gamepad, such as `XSX`, `PS5`, and `Switch2`). The Common Input Settings field is typed in by hand and isn't checked, so a typo just leaves the prompts blank.
+- **`LOCTABLE_FROMFILE_GAME` needs literal arguments:** the localization gatherer reads that line as text to find the CSV, so passing the table ID or path through a macro or variable breaks the gather.
+- **Packaged builds don't include the string table CSV by default:** it isn't an asset, so its folder is added to *Directories to Always Stage as UFS* in the packaging settings.
 
 ## Getting started
 
@@ -92,16 +115,20 @@ _A diagram and a walkthrough of how one setting flows from the save file to the 
 2. Right-click `MVVM_Settings.uproject` and choose **Generate Visual Studio project files**.
 3. Open `MVVM_Settings.sln`, set the configuration to **Development Editor**, and build.
 4. Launch the editor from Visual Studio, or open `MVVM_Settings.uproject` directly.
+5. To see the menu in German, set Editor Preferences → Region & Language → *Preview Game Language* to German before playing, or launch a standalone game with `-culture=de`.
 
 ## Project layout
 
 ```
 Config/                            Engine, game, and editor settings
+Config/Localization/               Localization Dashboard step configs (generated)
+Content/Localization/StringTables/ Settings string table (CSV)
+Content/Localization/Game/         Gathered text, translations (.po), and compiled .locres per culture
 Content/Maps/                      MainMenu startup map
 Content/UI/Input/                  CommonUI input data, input action table, and controller data
 Content/UI/Input/Icons/            Button prompt icons per input type
 Content/UI/Widgets/                Settings screen, tab list and buttons, tab widgets, row widgets
-Source/MVVM_Settings/Settings/     User settings class (the model)
+Source/MVVM_Settings/Settings/     User settings class (the model) and the string table macro
 Source/MVVM_Settings/ViewModels/   Root, tab, and row viewmodels
 Source/MVVM_Settings/UI/           C++ base classes for widgets
 ```
@@ -122,6 +149,7 @@ Binary assets under `Content/` are stored in Git LFS.
 - [ ] **Key remapping** with Enhanced Input
 - [ ] **Button Prompts option** to pick the gamepad icon style (Auto, Xbox, PlayStation, Nintendo)
 - [ ] **Tab switching prompts:** action widgets beside the tab buttons showing Q/E and LB/RB
+- [ ] **Language setting** to switch the game's language at runtime, listing every culture with compiled translations
 - [ ] **Enhanced Input comparison:** CommonUI's data-table input actions versus its Enhanced Input support
 - [ ] **Brightness calibration screen**
 - [ ] **Automated viewmodel tests**

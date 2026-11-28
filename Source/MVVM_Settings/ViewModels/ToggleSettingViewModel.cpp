@@ -2,9 +2,9 @@
 
 #include "ViewModels/ToggleSettingViewModel.h"
 
-#include UE_INLINE_GENERATED_CPP_BY_NAME(ToggleSettingViewModel)
+#include "Settings/SettingsText.h"
 
-#define LOCTEXT_NAMESPACE "Settings"
+#include UE_INLINE_GENERATED_CPP_BY_NAME(ToggleSettingViewModel)
 
 void UToggleSettingViewModel::Configure(bool bInitialValue)
 {
@@ -32,7 +32,6 @@ void UToggleSettingViewModel::Toggle()
 
 FText UToggleSettingViewModel::GetValueText() const
 {
-	return bValue ? LOCTEXT("ToggleOn", "On") : LOCTEXT("ToggleOff", "Off");
+	return bValue ? SETTINGS_TEXT("ToggleOn") : SETTINGS_TEXT("ToggleOff");
 }
 
-#undef LOCTEXT_NAMESPACE

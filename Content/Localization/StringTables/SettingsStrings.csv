@@ -1,0 +1,56 @@
+Key,SourceString,DevNotes
+GraphicsTabDisplayName,Graphics,Tab name
+AudioTabDisplayName,Audio,Tab name
+ControlsTabDisplayName,Controls,Tab name
+AccessibilityTabDisplayName,Accessibility,Tab name
+ToggleOn,On,Toggle value
+ToggleOff,Off,Toggle value
+WindowMode,Window Mode,Setting name
+WindowModeFullscreen,Fullscreen,Window mode option
+WindowModeWindowedFullscreen,Windowed Fullscreen,Window mode option
+WindowModeWindowed,Windowed,Window mode option
+Resolution,Resolution,Setting name
+ResolutionFormat,{0} x {1},"Resolution option. {0} is the width, {1} the height"
+FrameRateLimit,Frame Rate Limit,Setting name
+FrameRate30,30 FPS,Frame rate option
+FrameRate60,60 FPS,Frame rate option
+FrameRate120,120 FPS,Frame rate option
+FrameRate144,144 FPS,Frame rate option
+FrameRateUnlimited,Unlimited,Frame rate option
+VSync,VSync,Setting name
+QualityPreset,Quality Preset,Setting name
+QualityCustom,Custom,Shown when the individual qualities don't match a preset
+QualityLow,Low,Quality level
+QualityMedium,Medium,Quality level
+QualityHigh,High,Quality level
+QualityEpic,Epic,Quality level
+ViewDistanceQuality,View Distance,Setting name
+ShadowQuality,Shadows,Setting name
+TextureQuality,Textures,Setting name
+EffectsQuality,Effects,Setting name
+MasterVolume,Master Volume,Setting name
+MusicVolume,Music Volume,Setting name
+EffectsVolume,Effects Volume,Setting name
+DialogueVolume,Dialogue Volume,Setting name
+LookSensitivity,Look Sensitivity,Setting name
+InvertY,Invert Y Axis,Setting name
+Vibration,Vibration,Setting name
+TextSize,Text Size,Setting name
+TextSizeSmall,Small,Text size option
+TextSizeDefault,Default,Text size option
+TextSizeLarge,Large,Text size option
+TextSizeExtraLarge,Extra Large,Text size option
+Subtitles,Subtitles,Setting name
+SubtitleBackground,Subtitle Background,Setting name
+ColorblindMode,Colorblind Mode,Setting name
+ColorblindOff,Off,Colorblind mode option
+ColorblindDeuteranopia,Deuteranopia,Colorblind mode option
+ColorblindProtanopia,Protanopia,Colorblind mode option
+ColorblindTritanopia,Tritanopia,Colorblind mode option
+Apply,Apply,Action button
+Revert,Revert,Action button
+ResetToDefaults,Reset to Defaults,Action button
+DiscardChangesTitle,Discard Changes?,Dialog title
+DiscardChangesBody,You have unsaved changes. Discard them?,Dialog message
+Discard,Discard,Dialog button
+Cancel,Cancel,Dialog button

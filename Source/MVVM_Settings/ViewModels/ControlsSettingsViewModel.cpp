@@ -3,25 +3,24 @@
 #include "ViewModels/ControlsSettingsViewModel.h"
 
 #include "Settings/SettingsGameUserSettings.h"
+#include "Settings/SettingsText.h"
 #include "ViewModels/SliderSettingViewModel.h"
 #include "ViewModels/ToggleSettingViewModel.h"
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(ControlsSettingsViewModel)
 
-#define LOCTEXT_NAMESPACE "Settings"
-
 void UControlsSettingsViewModel::Initialize()
 {
-	SetDisplayName(LOCTEXT("ControlsTabDisplayName", "Controls"));
+	SetDisplayName(SETTINGS_TEXT("ControlsTabDisplayName"));
 	SetTabNameId("ControlsSettings");
 
-	LookSensitivity = CreateSetting<USliderSettingViewModel>(LOCTEXT("LookSensitivity", "Look Sensitivity"));
+	LookSensitivity = CreateSetting<USliderSettingViewModel>(SETTINGS_TEXT("LookSensitivity"));
 	LookSensitivity->Configure(0.1f, 5.0f, 0.1f, 1.0f, ESliderValueFormat::Decimal);
 
-	InvertY = CreateSetting<UToggleSettingViewModel>(LOCTEXT("InvertY", "Invert Y Axis"));
+	InvertY = CreateSetting<UToggleSettingViewModel>(SETTINGS_TEXT("InvertY"));
 	InvertY->Configure(false);
 
-	Vibration = CreateSetting<UToggleSettingViewModel>(LOCTEXT("Vibration", "Vibration"));
+	Vibration = CreateSetting<UToggleSettingViewModel>(SETTINGS_TEXT("Vibration"));
 	Vibration->Configure(true);
 }
 
@@ -45,4 +44,3 @@ void UControlsSettingsViewModel::SetUsingGamepad(bool bUsingGamepad)
 	Vibration->SetIsEditable(bUsingGamepad);
 }
 
-#undef LOCTEXT_NAMESPACE

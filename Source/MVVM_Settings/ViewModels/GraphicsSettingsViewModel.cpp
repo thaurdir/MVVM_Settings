@@ -5,12 +5,11 @@
 #include "Engine/Engine.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "Settings/SettingsGameUserSettings.h"
+#include "Settings/SettingsText.h"
 #include "ViewModels/OptionSettingViewModel.h"
 #include "ViewModels/ToggleSettingViewModel.h"
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(GraphicsSettingsViewModel)
-
-#define LOCTEXT_NAMESPACE "Settings"
 
 namespace GraphicsSettings
 {
@@ -20,10 +19,10 @@ namespace GraphicsSettings
 	TArray<FText> GetQualityLevelOptions()
 	{
 		return {
-			LOCTEXT("QualityLow", "Low"),
-			LOCTEXT("QualityMedium", "Medium"),
-			LOCTEXT("QualityHigh", "High"),
-			LOCTEXT("QualityEpic", "Epic")
+			SETTINGS_TEXT("QualityLow"),
+			SETTINGS_TEXT("QualityMedium"),
+			SETTINGS_TEXT("QualityHigh"),
+			SETTINGS_TEXT("QualityEpic")
 		};
 	}
 
@@ -35,16 +34,16 @@ namespace GraphicsSettings
 
 void UGraphicsSettingsViewModel::Initialize()
 {
-	SetDisplayName(LOCTEXT("GraphicsTabDisplayName", "Graphics"));
+	SetDisplayName(SETTINGS_TEXT("GraphicsTabDisplayName"));
 	SetTabNameId("GraphicsSettings");
 
 	// Window mode: option order matches EWindowMode (Fullscreen, WindowedFullscreen, Windowed).
-	WindowMode = CreateSetting<UOptionSettingViewModel>(LOCTEXT("WindowMode", "Window Mode"));
+	WindowMode = CreateSetting<UOptionSettingViewModel>(SETTINGS_TEXT("WindowMode"));
 	WindowMode->Configure(
 		{
-			LOCTEXT("WindowModeFullscreen", "Fullscreen"),
-			LOCTEXT("WindowModeWindowedFullscreen", "Windowed Fullscreen"),
-			LOCTEXT("WindowModeWindowed", "Windowed")
+			SETTINGS_TEXT("WindowModeFullscreen"),
+			SETTINGS_TEXT("WindowModeWindowedFullscreen"),
+			SETTINGS_TEXT("WindowModeWindowed")
 		},
 		static_cast<int32>(EWindowMode::Windowed));
 
@@ -62,38 +61,38 @@ void UGraphicsSettingsViewModel::Initialize()
 	TArray<FText> ResolutionOptions;
 	for (const FIntPoint& Value : ResolutionValues)
 	{
-		ResolutionOptions.Add(FText::Format(LOCTEXT("ResolutionFormat", "{0} x {1}"),
+		ResolutionOptions.Add(FText::Format(SETTINGS_TEXT("ResolutionFormat"),
 			FText::AsNumber(Value.X, &FNumberFormattingOptions::DefaultNoGrouping()),
 			FText::AsNumber(Value.Y, &FNumberFormattingOptions::DefaultNoGrouping())));
 	}
-	Resolution = CreateSetting<UOptionSettingViewModel>(LOCTEXT("Resolution", "Resolution"));
+	Resolution = CreateSetting<UOptionSettingViewModel>(SETTINGS_TEXT("Resolution"));
 	Resolution->Configure(ResolutionOptions, INDEX_NONE);
 
 	// Frame rate limit: 0 means unlimited.
 	FrameRateLimitValues = { 30.0f, 60.0f, 120.0f, 144.0f, 0.0f };
-	FrameRateLimit = CreateSetting<UOptionSettingViewModel>(LOCTEXT("FrameRateLimit", "Frame Rate Limit"));
+	FrameRateLimit = CreateSetting<UOptionSettingViewModel>(SETTINGS_TEXT("FrameRateLimit"));
 	FrameRateLimit->Configure(
 		{
-			LOCTEXT("FrameRate30", "30 FPS"),
-			LOCTEXT("FrameRate60", "60 FPS"),
-			LOCTEXT("FrameRate120", "120 FPS"),
-			LOCTEXT("FrameRate144", "144 FPS"),
-			LOCTEXT("FrameRateUnlimited", "Unlimited")
+			SETTINGS_TEXT("FrameRate30"),
+			SETTINGS_TEXT("FrameRate60"),
+			SETTINGS_TEXT("FrameRate120"),
+			SETTINGS_TEXT("FrameRate144"),
+			SETTINGS_TEXT("FrameRateUnlimited")
 		},
 		FrameRateLimitValues.Num() - 1);
 
-	VSync = CreateSetting<UToggleSettingViewModel>(LOCTEXT("VSync", "VSync"));
+	VSync = CreateSetting<UToggleSettingViewModel>(SETTINGS_TEXT("VSync"));
 	VSync->Configure(false);
 
 	// Quality: the preset first, then the individual settings it controls.
 	const TArray<FText> QualityOptions = GraphicsSettings::GetQualityLevelOptions();
-	QualityPreset = CreateSetting<UOptionSettingViewModel>(LOCTEXT("QualityPreset", "Quality Preset"));
-	QualityPreset->Configure(QualityOptions, GraphicsSettings::MaxQualityLevel, LOCTEXT("QualityCustom", "Custom"));
+	QualityPreset = CreateSetting<UOptionSettingViewModel>(SETTINGS_TEXT("QualityPreset"));
+	QualityPreset->Configure(QualityOptions, GraphicsSettings::MaxQualityLevel, SETTINGS_TEXT("QualityCustom"));
 
-	ViewDistanceQuality = CreateSetting<UOptionSettingViewModel>(LOCTEXT("ViewDistanceQuality", "View Distance"));
-	ShadowQuality = CreateSetting<UOptionSettingViewModel>(LOCTEXT("ShadowQuality", "Shadows"));
-	TextureQuality = CreateSetting<UOptionSettingViewModel>(LOCTEXT("TextureQuality", "Textures"));
-	EffectsQuality = CreateSetting<UOptionSettingViewModel>(LOCTEXT("EffectsQuality", "Effects"));
+	ViewDistanceQuality = CreateSetting<UOptionSettingViewModel>(SETTINGS_TEXT("ViewDistanceQuality"));
+	ShadowQuality = CreateSetting<UOptionSettingViewModel>(SETTINGS_TEXT("ShadowQuality"));
+	TextureQuality = CreateSetting<UOptionSettingViewModel>(SETTINGS_TEXT("TextureQuality"));
+	EffectsQuality = CreateSetting<UOptionSettingViewModel>(SETTINGS_TEXT("EffectsQuality"));
 	for (UOptionSettingViewModel* QualitySetting : GetIndividualQualitySettings())
 	{
 		QualitySetting->Configure(QualityOptions, GraphicsSettings::MaxQualityLevel);
@@ -223,4 +222,3 @@ TArray<UOptionSettingViewModel*, TInlineAllocator<4>> UGraphicsSettingsViewModel
 	return { ViewDistanceQuality, ShadowQuality, TextureQuality, EffectsQuality };
 }
 
-#undef LOCTEXT_NAMESPACE
