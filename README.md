@@ -2,7 +2,7 @@
 
 A game settings menu for Unreal Engine 5.8, built with **CommonUI** and the **UMG Viewmodel (MVVM)** plugin. I'm building it as a hands-on way to learn Unreal's viewmodel workflow and data binding. The goal is a small, polished, fully navigable menu whose logic lives in C++ viewmodels instead of Blueprint.
 
-> **Status:** Work in progress. All four tabs are built and bound to C++ viewmodels. Apply, Revert, and Reset to defaults work, settings are saved to `GameUserSettings.ini` and survive a restart, and backing out with unsaved changes asks for confirmation. Input, localization, and accessibility (Phase 5) are next. See [Roadmap](#roadmap).
+> **Status:** Work in progress. All four tabs are built and bound to C++ viewmodels. Apply, Revert, and Reset to defaults work, settings are saved to `GameUserSettings.ini` and survive a restart, and backing out with unsaved changes asks for confirmation. The menu is fully navigable with a gamepad, keyboard, or mouse, with button prompts for Xbox, PlayStation, Nintendo, and keyboard. Localization and text scaling (the rest of Phase 5) are next. See [Roadmap](#roadmap).
 
 ## What it will include
 
@@ -56,8 +56,17 @@ Examples of settings that depend on others:
 - **`WBP_SettingsScreen`** registers each tab with `WBP_SettingsTabList` (a `UCommonTabListWidgetBase`), linked to a widget switcher that holds the four tab widgets. Its bindings pass each tab viewmodel down to its tab widget.
 - **Tab buttons** are created by the tab list. When each one is created, the screen looks up its viewmodel with `FindTabByNameId`, and the button's label binds to the tab's `DisplayName`.
 - **Row widgets** (`WBP_SliderSetting`, `WBP_ToggleSetting`, `WBP_OptionSetting`) each bind to a single row viewmodel. Every tab is built from these three pieces.
+- **Action buttons** (`WBP_ActionButton`, a `UCommonButtonBase`) run Apply, Revert, and Reset. Each one has a triggering input action, so it works from anywhere on the screen and shows the matching button prompt.
 
-_A diagram and a walkthrough of how one setting flows from the save file to the screen will be added once saving is in place._
+### Input and navigation
+
+- **Focus:** each tab returns its first row from *Get Desired Focus Target*, so focus lands there when the screen opens and when tabs switch. Each row widget forwards focus to its inner slider or button through *Desired Focus Widget*.
+- **Navigation:** up and down wrap around each tab's settings list. Tab buttons and action buttons aren't focusable, so gamepad focus always stays on the settings rows.
+- **Shortcuts:** the shoulder buttons (or Q/E) switch tabs. Apply, Revert, and Reset have their own input actions in `DT_UIInputActions`.
+- **Button prompts:** one controller data asset per input type (keyboard and mouse, Xbox, PlayStation, Nintendo) maps each key to an icon, and CommonUI swaps the prompts when the active input changes.
+- **Gamepad-only settings:** the screen listens for input method changes and tells the Controls viewmodel, which makes Vibration editable only while a gamepad is in use.
+
+_A diagram and a walkthrough of how one setting flows from the save file to the screen will be added later._
 
 ### Lessons learned so far
 
@@ -65,6 +74,9 @@ _A diagram and a walkthrough of how one setting flows from the save file to the 
 - **Late viewmodels are fine:** setting a *Manual* viewmodel after Construct still works, because MVVM runs that viewmodel's bindings as soon as it's set.
 - **`RegisterTab` doesn't place the button:** it creates the button and adds it to the tab list's selection group, but putting it on screen is up to you (in `HandleTabCreation`). Leave `TabIndex` at `-1` to append; any other value inserts the tab and rebuilds the list, which re-registers tabs in an unpredictable order.
 - **The tab list clears its tabs on Destruct**, so guard registration with "tab count is 0" rather than a Do Once.
+- **Sliders need *Requires Controller Lock* turned off** to change value with left and right on a gamepad. Otherwise they wait for an Accept press first, which CommonUI consumes.
+- **Keeping buttons out of gamepad focus beat tuning the layout:** making the tab and action buttons non-focusable fixed focus jumping to the wrong place, and *Wrap* navigation on each tab's list handles looping.
+- **If a *Desired Focus Widget* change reverts on compile,** close and reopen the widget. The editor's preview can go stale and write the value to an old class.
 
 ## Getting started
 
@@ -86,7 +98,8 @@ _A diagram and a walkthrough of how one setting flows from the save file to the 
 ```
 Config/                            Engine, game, and editor settings
 Content/Maps/                      MainMenu startup map
-Content/UI/Input/                  CommonUI input data and input action table
+Content/UI/Input/                  CommonUI input data, input action table, and controller data
+Content/UI/Input/Icons/            Button prompt icons per input type
 Content/UI/Widgets/                Settings screen, tab list and buttons, tab widgets, row widgets
 Source/MVVM_Settings/Settings/     User settings class (the model)
 Source/MVVM_Settings/ViewModels/   Root, tab, and row viewmodels
@@ -104,7 +117,15 @@ Binary assets under `Content/` are stored in Git LFS.
 - [ ] **5. Input, localization, and accessibility:** full navigation, string tables, German test language, text scaling
 - [ ] **6. Polish and profile:** transitions and focus states, an Unreal Insights profiling pass, and a short demo video
 
-**Stretch goals:** key remapping with Enhanced Input, a comparison of CommonUI's data-table input actions with its Enhanced Input support, a brightness calibration screen, automated viewmodel tests, and a second compact view bound to the same viewmodels.
+### Stretch goals
+
+- [ ] **Key remapping** with Enhanced Input
+- [ ] **Button Prompts option** to pick the gamepad icon style (Auto, Xbox, PlayStation, Nintendo)
+- [ ] **Tab switching prompts:** action widgets beside the tab buttons showing Q/E and LB/RB
+- [ ] **Enhanced Input comparison:** CommonUI's data-table input actions versus its Enhanced Input support
+- [ ] **Brightness calibration screen**
+- [ ] **Automated viewmodel tests**
+- [ ] **A second compact view** bound to the same viewmodels
 
 ## Credits
 
