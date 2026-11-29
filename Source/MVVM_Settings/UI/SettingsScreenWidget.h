@@ -9,6 +9,7 @@
 
 class UCommonActivatableWidgetStack;
 class UConfirmationDialogWidget;
+class USettingViewModelBase;
 class USettingsViewModel;
 
 // Base class for the settings screen (WBP_SettingsScreen)
@@ -40,6 +41,7 @@ protected:
 private:
 	void HandleDiscardChangesResult(bool bConfirmed);
 	void HandleInputMethodChanged(ECommonInputType InputType);
+	void HandleTextSizeChanged(USettingViewModelBase* Setting);
 
 	UPROPERTY(Transient)
 	TObjectPtr<USettingsViewModel> SettingsViewModel;

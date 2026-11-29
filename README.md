@@ -2,7 +2,7 @@
 
 A game settings menu for Unreal Engine 5.8, built with **CommonUI** and the **UMG Viewmodel (MVVM)** plugin. I'm building it as a hands-on way to learn Unreal's viewmodel workflow and data binding. The goal is a small, polished, fully navigable menu whose logic lives in C++ viewmodels instead of Blueprint.
 
-> **Status:** Work in progress. All four tabs are built and bound to C++ viewmodels. Apply, Revert, and Reset to defaults work, settings are saved to `GameUserSettings.ini` and survive a restart, and backing out with unsaved changes asks for confirmation. The menu is fully navigable with a gamepad, keyboard, or mouse, with button prompts for Xbox, PlayStation, Nintendo, and keyboard. All menu text comes from a string table, with German as a test language for longer text. Text scaling and the subtitle and colorblind options (the rest of Phase 5) are next. See [Roadmap](#roadmap).
+> **Status:** Work in progress. All four tabs are built and bound to C++ viewmodels. Apply, Revert, and Reset to defaults work, settings are saved to `GameUserSettings.ini` and survive a restart, and backing out with unsaved changes asks for confirmation. The menu is fully navigable with a gamepad, keyboard, or mouse, with button prompts for Xbox, PlayStation, Nintendo, and keyboard. All menu text comes from a string table, with German as a test language for longer text. A Text Size setting scales every label in the menu live. Polish and profiling (Phase 6) are next. See [Roadmap](#roadmap).
 
 ## What it will include
 
@@ -66,6 +66,12 @@ Examples of settings that depend on others:
 - **Button prompts:** one controller data asset per input type (keyboard and mouse, Xbox, PlayStation, Nintendo) maps each key to an icon, and CommonUI swaps the prompts when the active input changes.
 - **Gamepad-only settings:** the screen listens for input method changes and tells the Controls viewmodel, which makes Vibration editable only while a gamepad is in use.
 
+### Text scaling
+
+- **Global viewmodel:** `UTextScaleViewModel` holds one `FieldNotify` value, `TextScale`. `USettingsUISubsystem` (a game instance subsystem) creates it from the saved Text Size and registers it in MVVM's global viewmodel collection as `TextScale`.
+- **Scalable text:** `USettingsTextBlock` is a `UCommonTextBlock` that multiplies its font size by `TextScale`, leaving the designer's font as the base size. Every text block in the menu is one, with its *Text Scale* bound to the global viewmodel, so layouts reflow around larger text.
+- **Live preview:** the settings screen updates the global viewmodel whenever the Text Size option changes, so the menu resizes as you pick a size. Revert, Reset, and discarding changes all go through the same option, so they restore the scale too.
+
 ### Localization
 
 - **String table:** every menu string lives in `Content/Localization/StringTables/SettingsStrings.csv`, registered from C++ when the game module starts. The viewmodels read it with `SETTINGS_TEXT("Key")`, and widgets reference it directly. Because it's a CSV, text changes show up as readable diffs.
@@ -100,6 +106,9 @@ _A diagram and a walkthrough of how one setting flows from the save file to the 
 - ***Default Gamepad Name* must match a controller data's *Gamepad Name*,** not its display name. The valid names are the ones in the controller data's *Gamepad Name* dropdown (`Generic` plus each platform with a dedicated gamepad, such as `XSX`, `PS5`, and `Switch2`). The Common Input Settings field is typed in by hand and isn't checked, so a typo just leaves the prompts blank.
 - **`LOCTABLE_FROMFILE_GAME` needs literal arguments:** the localization gatherer reads that line as text to find the CSV, so passing the table ID or path through a macro or variable breaks the gather.
 - **Packaged builds don't include the string table CSV by default:** it isn't an asset, so its folder is added to *Directories to Always Stage as UFS* in the packaging settings.
+- **The global viewmodel collection shares one instance with every widget that asks for it.** `UMVVMGameSubsystem` (a game instance subsystem from the MVVM plugin) owns the collection, and instances are registered by class and name with `AddViewModelInstance`. A widget whose viewmodel uses *Creation Type: Global Viewmodel Collection* looks up that name when its view initializes, so one FieldNotify change (like `TextScale`) updates every bound widget without passing the viewmodel down the tree.
+- **Register global viewmodels before any widget initializes.** `USettingsUISubsystem` registers them in its own `Initialize`, with `InitializeDependency<UMVVMGameSubsystem>()` so the collection exists first. The widget's *Global Viewmodel Identifier* is typed by hand and isn't checked, so a mismatch only shows up as a binding error in the Message Log.
+- **Use global viewmodels for app-wide state, not per-screen or per-player data.** UI-wide settings, a wallet, or connection status fit; settings rows belong on Manual or Property Path viewmodels, and per-player data in split-screen needs a per-player source because the collection is shared across local players.
 
 ## Getting started
 
@@ -128,9 +137,9 @@ Content/Maps/                      MainMenu startup map
 Content/UI/Input/                  CommonUI input data, input action table, and controller data
 Content/UI/Input/Icons/            Button prompt icons per input type
 Content/UI/Widgets/                Settings screen, tab list and buttons, tab widgets, row widgets
-Source/MVVM_Settings/Settings/     User settings class (the model) and the string table macro
+Source/MVVM_Settings/Settings/     User settings class (the model), UI subsystem, and the string table macro
 Source/MVVM_Settings/ViewModels/   Root, tab, and row viewmodels
-Source/MVVM_Settings/UI/           C++ base classes for widgets
+Source/MVVM_Settings/UI/           C++ base classes for widgets and the scalable text block
 ```
 
 Binary assets under `Content/` are stored in Git LFS.
@@ -141,7 +150,7 @@ Binary assets under `Content/` are stored in Git LFS.
 - [x] **2. One working binding:** an audio viewmodel with one `FieldNotify` property, bound two-way to a slider
 - [x] **3. All four tabs:** per-tab viewmodels, a CommonUI tabbed screen, reusable row widgets, graphics preset logic
 - [x] **4. Apply, revert, and save:** persistence and an unsaved-changes confirmation dialog
-- [ ] **5. Input, localization, and accessibility:** full navigation, string tables, German test language, text scaling
+- [x] **5. Input, localization, and accessibility:** full navigation, string tables, German test language, text scaling
 - [ ] **6. Polish and profile:** transitions and focus states, an Unreal Insights profiling pass, and a short demo video
 
 ### Stretch goals

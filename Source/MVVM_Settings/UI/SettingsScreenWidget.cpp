@@ -6,11 +6,15 @@
 #include "CommonInputSubsystem.h"
 #include "Input/UIActionBindingHandle.h"
 #include "MVVMSubsystem.h"
+#include "Settings/SettingsUISubsystem.h"
 #include "UI/ConfirmationDialogWidget.h"
 #include "View/MVVMView.h"
 #include "Widgets/CommonActivatableWidgetContainer.h"
+#include "ViewModels/AccessibilitySettingsViewModel.h"
 #include "ViewModels/ControlsSettingsViewModel.h"
+#include "ViewModels/OptionSettingViewModel.h"
 #include "ViewModels/SettingsViewModel.h"
+#include "ViewModels/TextScaleViewModel.h"
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(SettingsScreenWidget)
 
@@ -38,6 +42,9 @@ void USettingsScreenWidget::NativeOnInitialized()
 			TEXT("%s: couldn't set the Settings Viewmodel. Add one in the widget's Viewmodels panel with Creation Type 'Manual'."),
 			*GetName());
 	}
+
+	// Text size changes preview live. Revert and Reset change the option too, so they restore the scale
+	SettingsViewModel->GetAccessibility()->GetTextSize()->OnValueChanged.AddUObject(this, &ThisClass::HandleTextSizeChanged);
 
 	// Gamepad-only settings follow the active input method
 	if (UCommonInputSubsystem* InputSubsystem = UCommonInputSubsystem::Get(GetOwningLocalPlayer()))
@@ -84,4 +91,15 @@ void USettingsScreenWidget::HandleDiscardChangesResult(bool bConfirmed)
 void USettingsScreenWidget::HandleInputMethodChanged(ECommonInputType InputType)
 {
 	SettingsViewModel->GetControls()->SetUsingGamepad(InputType == ECommonInputType::Gamepad);
+}
+
+void USettingsScreenWidget::HandleTextSizeChanged(USettingViewModelBase* Setting)
+{
+	const UGameInstance* GameInstance = GetGameInstance();
+	const USettingsUISubsystem* UISubsystem = GameInstance ? GameInstance->GetSubsystem<USettingsUISubsystem>() : nullptr;
+	if (UTextScaleViewModel* TextScale = UISubsystem ? UISubsystem->GetTextScaleViewModel() : nullptr)
+	{
+		const int32 SelectedIndex = CastChecked<UOptionSettingViewModel>(Setting)->GetSelectedIndex();
+		TextScale->SetTextSize(static_cast<ESettingsTextSize>(SelectedIndex));
+	}
 }
