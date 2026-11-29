@@ -2,7 +2,7 @@
 
 A game settings menu for Unreal Engine 5.8, built with **CommonUI** and the **UMG Viewmodel (MVVM)** plugin. I'm building it as a hands-on way to learn Unreal's viewmodel workflow and data binding. The goal is a small, polished, fully navigable menu whose logic lives in C++ viewmodels instead of Blueprint.
 
-> **Status:** Work in progress. All four tabs are built and bound to C++ viewmodels. Apply, Revert, and Reset to defaults work, settings are saved to `GameUserSettings.ini` and survive a restart, and backing out with unsaved changes asks for confirmation. The menu is fully navigable with a gamepad, keyboard, or mouse, with button prompts for Xbox, PlayStation, Nintendo, and keyboard. All menu text comes from a string table, with German as a test language for longer text. A Text Size setting scales every label in the menu live. Polish and profiling (Phase 6) are next. See [Roadmap](#roadmap).
+> **Status:** Work in progress. All four tabs are built and bound to C++ viewmodels. Apply, Revert, and Reset to defaults work, settings are saved to `GameUserSettings.ini` and survive a restart, and backing out with unsaved changes asks for confirmation. The menu is fully navigable with a gamepad, keyboard, or mouse, with button prompts for Xbox, PlayStation, Nintendo, and keyboard. All menu text comes from a string table, with German as a test language for longer text. A Text Size setting scales every label in the menu live, and the layout holds up in German at every text size. Polish and profiling (Phase 6) are in progress. See [Roadmap](#roadmap).
 
 ## What it will include
 
@@ -54,9 +54,9 @@ Examples of settings that depend on others:
 
 - **`USettingsScreenWidget`** (C++ base of `WBP_SettingsScreen`) is a `UCommonActivatableWidget`. It creates the root viewmodel and hands it to the Blueprint's *Manual* viewmodel slot through `UMVVMView::SetViewModelByClass`. It also requests menu input mode and handles Back.
 - **`WBP_SettingsScreen`** registers each tab with `WBP_SettingsTabList` (a `UCommonTabListWidgetBase`), linked to a widget switcher that holds the four tab widgets. Its bindings pass each tab viewmodel down to its tab widget.
-- **Tab buttons** are created by the tab list. When each one is created, the screen looks up its viewmodel with `FindTabByNameId`, and the button's label binds to the tab's `DisplayName`.
-- **Row widgets** (`WBP_SliderSetting`, `WBP_ToggleSetting`, `WBP_OptionSetting`) each bind to a single row viewmodel. Every tab is built from these three pieces.
-- **Action buttons** (`WBP_ActionButton`, a `UCommonButtonBase`) run Apply, Revert, and Reset. Each one has a triggering input action, so it works from anywhere on the screen and shows the matching button prompt.
+- **Tab buttons** are created by the tab list. When each one is created, the screen looks up its viewmodel with `FindTabByNameId`, and the button's label binds to the tab's `DisplayName`. Every tab uses the same font size and grows to fit its label, with padding from the `BS_TabButton` button style.
+- **Row widgets** (`WBP_SliderSetting`, `WBP_ToggleSetting`, `WBP_OptionSetting`) each bind to a single row viewmodel. Every tab is built from these three pieces. They share the same label and control column widths, so rows line up across a tab, and the toggle's value is centered like the option row's.
+- **Action buttons** (`WBP_ActionButton`, a `UCommonButtonBase`) run Apply, Revert, and Reset. Each one has a triggering input action, so it works from anywhere on the screen and shows the matching button prompt before its label.
 
 ### Input and navigation
 
@@ -71,6 +71,7 @@ Examples of settings that depend on others:
 - **Global viewmodel:** `UTextScaleViewModel` holds one `FieldNotify` value, `TextScale`. `USettingsUISubsystem` (a game instance subsystem) creates it from the saved Text Size and registers it in MVVM's global viewmodel collection as `TextScale`.
 - **Scalable text:** `USettingsTextBlock` is a `UCommonTextBlock` that multiplies its font size by `TextScale`, leaving the designer's font as the base size. Every text block in the menu is one, with its *Text Scale* bound to the global viewmodel, so layouts reflow around larger text.
 - **Live preview:** the settings screen updates the global viewmodel whenever the Text Size option changes, so the menu resizes as you pick a size. Revert, Reset, and discarding changes all go through the same option, so they restore the scale too.
+- **Scaled columns:** each row widget's label and control columns sit in Size Boxes whose *Width Override* is bound to `TextScale` through a conversion function (`BaseDisplayLabelWidth` 400 and `BaseValueLabelWidth` 480, multiplied by the scale). The columns grow with the text and still line up between rows. Spacing between rows is fixed padding inside each row widget, since the rows already grow with their text.
 
 ### Localization
 
@@ -109,6 +110,8 @@ _A diagram and a walkthrough of how one setting flows from the save file to the 
 - **The global viewmodel collection shares one instance with every widget that asks for it.** `UMVVMGameSubsystem` (a game instance subsystem from the MVVM plugin) owns the collection, and instances are registered by class and name with `AddViewModelInstance`. A widget whose viewmodel uses *Creation Type: Global Viewmodel Collection* looks up that name when its view initializes, so one FieldNotify change (like `TextScale`) updates every bound widget without passing the viewmodel down the tree.
 - **Register global viewmodels before any widget initializes.** `USettingsUISubsystem` registers them in its own `Initialize`, with `InitializeDependency<UMVVMGameSubsystem>()` so the collection exists first. The widget's *Global Viewmodel Identifier* is typed by hand and isn't checked, so a mismatch only shows up as a binding error in the Message Log.
 - **Use global viewmodels for app-wide state, not per-screen or per-player data.** UI-wide settings, a wallet, or connection status fit; settings rows belong on Manual or Property Path viewmodels, and per-player data in split-screen needs a per-player source because the collection is shared across local players.
+- **Pad a CommonUI button through its style:** padding set on a `UCommonButtonBase`'s root widget resets on compile, because the root has no parent slot inside that widget. The button style's *Button Padding* holds, and keeps the padding as the button grows with its text.
+- **Size Boxes can scale with the text too:** a conversion function (a pure, const widget function) turns the global `TextScale` into a *Width Override*, so fixed-width columns grow with the font instead of clipping or shrinking it.
 
 ## Getting started
 
