@@ -2,7 +2,7 @@
 
 A game settings menu for Unreal Engine 5.8, built with **CommonUI** and the **UMG Viewmodel (MVVM)** plugin. I'm building it as a hands-on way to learn Unreal's viewmodel workflow and data binding. The goal is a small, polished, fully navigable menu whose logic lives in C++ viewmodels instead of Blueprint.
 
-> **Status:** Work in progress. All four tabs are built and bound to C++ viewmodels. Apply, Revert, and Reset to defaults work, settings are saved to `GameUserSettings.ini` and survive a restart, and backing out with unsaved changes asks for confirmation. The menu is fully navigable with a gamepad, keyboard, or mouse, with button prompts for Xbox, PlayStation, Nintendo, and keyboard. All menu text comes from a string table, with German as a test language for longer text. A Text Size setting scales every label in the menu live, and the layout holds up in German at every text size. Polish and profiling (Phase 6) are in progress. See [Roadmap](#roadmap).
+> **Status:** Work in progress. All four tabs are built and bound to C++ viewmodels. Apply, Revert, and Reset to defaults work, settings are saved to `GameUserSettings.ini` and survive a restart, and backing out with unsaved changes asks for confirmation. The menu is fully navigable with a gamepad, keyboard, or mouse, with button prompts for Xbox, PlayStation, Nintendo, and keyboard. All menu text comes from a string table, with German as a test language for longer text. A Text Size setting scales every label in the menu live, and the layout holds up in German at every text size. Tabs slide in when switched, and the focused or hovered row is highlighted. Polish and profiling (Phase 6) are in progress. See [Roadmap](#roadmap).
 
 ## What it will include
 
@@ -55,13 +55,15 @@ Examples of settings that depend on others:
 - **`USettingsScreenWidget`** (C++ base of `WBP_SettingsScreen`) is a `UCommonActivatableWidget`. It creates the root viewmodel and hands it to the Blueprint's *Manual* viewmodel slot through `UMVVMView::SetViewModelByClass`. It also requests menu input mode and handles Back.
 - **`WBP_SettingsScreen`** registers each tab with `WBP_SettingsTabList` (a `UCommonTabListWidgetBase`), linked to a widget switcher that holds the four tab widgets. Its bindings pass each tab viewmodel down to its tab widget.
 - **Tab buttons** are created by the tab list. When each one is created, the screen looks up its viewmodel with `FindTabByNameId`, and the button's label binds to the tab's `DisplayName`. Every tab uses the same font size and grows to fit its label, with padding from the `BS_TabButton` button style.
-- **Row widgets** (`WBP_SliderSetting`, `WBP_ToggleSetting`, `WBP_OptionSetting`) each bind to a single row viewmodel. Every tab is built from these three pieces. They share the same label and control column widths, so rows line up across a tab, and the toggle's value is centered like the option row's.
+- **Row widgets** (`WBP_SliderSetting`, `WBP_ToggleSetting`, `WBP_OptionSetting`) each bind to a single row viewmodel. Every tab is built from these three pieces. They share the same label and control column widths, so rows line up across a tab, and the toggle's value is centered like the option row's. All three derive from `USettingRowWidget`, which highlights the row (see [Input and navigation](#input-and-navigation)).
 - **Action buttons** (`WBP_ActionButton`, a `UCommonButtonBase`) run Apply, Revert, and Reset. Each one has a triggering input action, so it works from anywhere on the screen and shows the matching button prompt before its label.
 
 ### Input and navigation
 
 - **Focus:** each tab returns its first row from *Get Desired Focus Target*, so focus lands there when the screen opens and when tabs switch. Each row widget forwards focus to its inner slider or button through *Desired Focus Widget*.
 - **Navigation:** up and down wrap around each tab's settings list. Tab buttons and action buttons aren't focusable, so gamepad focus always stays on the settings rows.
+- **Focus state:** `USettingRowWidget`, the C++ base of every row widget, highlights a row while anything inside it has focus or the mouse is over it, and calls `OnHighlightChanged` only when that changes. Each row fades in a Common Border behind its content, styled by `BS_SettingRowHighlight`, so the slider and button rows share one look that a reskin can change in one asset. Slate's own focus rectangle is turned off (*Render Focus Rule: Never*) since the highlight replaces it.
+- **Tab transitions:** the tab switcher slides between tabs horizontally with a short *Cubic Out* transition.
 - **Shortcuts:** the shoulder buttons (or Q/E) switch tabs. Apply, Revert, and Reset have their own input actions in `DT_UIInputActions`.
 - **Button prompts:** one controller data asset per input type (keyboard and mouse, Xbox, PlayStation, Nintendo) maps each key to an icon, and CommonUI swaps the prompts when the active input changes.
 - **Gamepad-only settings:** the screen listens for input method changes and tells the Controls viewmodel, which makes Vibration editable only while a gamepad is in use.
@@ -111,6 +113,8 @@ _A diagram and a walkthrough of how one setting flows from the save file to the 
 - **Register global viewmodels before any widget initializes.** `USettingsUISubsystem` registers them in its own `Initialize`, with `InitializeDependency<UMVVMGameSubsystem>()` so the collection exists first. The widget's *Global Viewmodel Identifier* is typed by hand and isn't checked, so a mismatch only shows up as a binding error in the Message Log.
 - **Use global viewmodels for app-wide state, not per-screen or per-player data.** UI-wide settings, a wallet, or connection status fit; settings rows belong on Manual or Property Path viewmodels, and per-player data in split-screen needs a per-player source because the collection is shared across local players.
 - **Pad a CommonUI button through its style:** padding set on a `UCommonButtonBase`'s root widget resets on compile, because the root has no parent slot inside that widget. The button style's *Button Padding* holds, and keeps the padding as the button grows with its text.
+- **A Border's Render Opacity fades its children too,** so the row highlight sits behind the content as a sibling in an Overlay instead of wrapping it.
+- **Slate's focus rectangle only shows after navigation:** with the default *Render Focus Rule* (*Navigation Only*), a row focused by a tab switch had no outline but a row reached with the D-pad did, and only the slider drew one. With a custom focus state in place, *Never* removes the mismatch.
 - **Size Boxes can scale with the text too:** a conversion function (a pure, const widget function) turns the global `TextScale` into a *Width Override*, so fixed-width columns grow with the font instead of clipping or shrinking it.
 
 ## Getting started
