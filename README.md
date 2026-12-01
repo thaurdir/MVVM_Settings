@@ -150,7 +150,11 @@ Content/Localization/Game/         Gathered text, translations (.po), and compil
 Content/Maps/                      MainMenu startup map
 Content/UI/Input/                  CommonUI input data, input action table, and controller data
 Content/UI/Input/Icons/            Button prompt icons per input type
-Content/UI/Widgets/                Settings screen, tab list and buttons, tab widgets, row widgets
+Content/UI/Menu/                   Menu root, settings screen, and discard changes dialog
+Content/UI/Tabs/                   Tab list and tab button, with their button and text styles
+Content/UI/Pages/                  One page widget per settings tab
+Content/UI/Rows/                   Option, slider, and toggle rows, the row button, and their styles
+Content/UI/ActionBar/              Action button, with its button and text styles
 Source/MVVM_Settings/Settings/     User settings class (the model), UI subsystem, and the string table macro
 Source/MVVM_Settings/ViewModels/   Root, tab, and row viewmodels
 Source/MVVM_Settings/UI/           C++ base classes for widgets and the scalable text block
