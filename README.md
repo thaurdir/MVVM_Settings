@@ -2,7 +2,7 @@
 
 A game settings menu for Unreal Engine 5.8, built with **CommonUI** and the **UMG Viewmodel (MVVM)** plugin. I'm building it as a hands-on way to learn Unreal's viewmodel workflow and data binding. The goal is a small, polished, fully navigable menu whose logic lives in C++ viewmodels instead of Blueprint.
 
-> **Status:** Work in progress. All four tabs are built and bound to C++ viewmodels. Apply, Revert, and Reset to defaults work, settings are saved to `GameUserSettings.ini` and survive a restart, and backing out with unsaved changes asks for confirmation. The menu is fully navigable with a gamepad, keyboard, or mouse, with button prompts for Xbox, PlayStation, Nintendo, and keyboard. All menu text comes from a string table, with German as a test language for longer text. A Text Size setting scales every label in the menu live, and the layout holds up in German at every text size. Tabs slide in when switched, and the focused or hovered row is highlighted. Every button (tabs, actions, option arrows, and toggles) has its own button style with hover and selected states, and Apply and Revert only appear when there are unsaved changes. Rows, buttons, sliders, and the discard-changes dialog play UI sounds routed through a sound class tree. Polish and profiling (Phase 6) are in progress. See [Roadmap](#roadmap).
+> **Status:** Work in progress. All four tabs are built and bound to C++ viewmodels. Apply, Revert, and Reset to defaults work, settings are saved to `GameUserSettings.ini` and survive a restart, and backing out with unsaved changes asks for confirmation. The menu is fully navigable with a gamepad, keyboard, or mouse, with button prompts for Xbox, PlayStation, Nintendo, and keyboard. All menu text comes from a string table, with German as a test language for longer text. A Text Size setting scales every label in the menu live, and the layout holds up in German at every text size. Tabs slide in when switched, and the focused or hovered row is highlighted. Every button (tabs, actions, option arrows, and toggles) has its own button style with hover and selected states, and Apply and Revert only appear when there are unsaved changes. Rows, buttons, sliders, and the discard-changes dialog play UI sounds routed through a sound class tree, and the volume sliders control that tree live through a sound mix. Polish and profiling (Phase 6) are in progress. See [Roadmap](#roadmap).
 
 ## What it will include
 
@@ -77,6 +77,13 @@ Examples of settings that depend on others:
 - **Live preview:** the settings screen updates the global viewmodel whenever the Text Size option changes, so the menu resizes as you pick a size. Revert, Reset, and discarding changes all go through the same option, so they restore the scale too.
 - **Scaled columns:** each row widget's label and control columns sit in Size Boxes whose *Width Override* is bound to `TextScale` through a conversion function (`BaseDisplayLabelWidth` 400 and `BaseValueLabelWidth` 480, multiplied by the scale). The columns grow with the text and still line up between rows. Spacing between rows is fixed padding inside each row widget, since the rows already grow with their text.
 
+### Volume
+
+- **Sound mix:** `USettingsAudioSubsystem` (a world subsystem for game and PIE worlds) pushes `SMX_Settings` and sets each volume as a class override on `SC_Master`, `SC_Music`, `SC_Effects`, and `SC_Dialogue`. Overrides include child classes and multiply down the tree, so Master scales every sound and Effects also scales the menu's own `SC_UI` sounds.
+- **Saved volumes:** the subsystem applies the volumes from `GameUserSettings.ini` when each world begins play, and removes its mix when the world shuts down.
+- **Live preview:** the settings screen listens to the four volume sliders, like the Text Size option, and applies their current values with no fade, so the slider's own ticks get quieter while it's dragged. Revert, Reset, and discarding changes move the sliders back, so the volume follows.
+- **Configuration:** the mix and sound classes are set in *Project Settings → Game → Settings Audio* (`USettingsAudioConfig`, a `UDeveloperSettings` saved to `DefaultGame.ini`) instead of asset paths in code. A missing entry logs a `LogSettingsAudio` warning.
+
 ### Localization
 
 - **String table:** every menu string lives in `Content/Localization/StringTables/SettingsStrings.csv`, registered from C++ when the game module starts. The viewmodels read it with `SETTINGS_TEXT("Key")`, and widgets reference it directly. Because it's a CSV, text changes show up as readable diffs.
@@ -126,6 +133,8 @@ _A diagram and a walkthrough of how one setting flows from the save file to the 
 - **CommonUI's Hovered sound only plays for the mouse:** gamepad and keyboard focus don't count as hovering, so the row focus sound comes from the row's own highlight logic instead of the button style.
 - **Pressed vs. Clicked sounds:** *Pressed* plays as soon as the button goes down, while *Clicked* plays only when the press completes (a mouse press released off the button never clicks). Pressed feels more responsive, so every button style uses it.
 - **A slider's On Value Changed fires for every step of a drag:** the slider tracks mouse capture and skips the tick while dragging, then plays one tick when the drag ends. Values set by MVVM bindings (opening a tab, Revert, Reset) don't fire it, so they stay silent.
+- **A sound class's parent is set from the parent:** a Sound Class has no editable Parent Class, so the tree is built by adding children to each parent's *Child Classes*.
+- **The Sound Mix asset is listed as *Sound Class Mix* under *Audio → Legacy*:** Epic now points new projects to Audio Modulation's Control Bus Mixes, but class overrides on a sound mix are still supported and are all a volume menu needs.
 - **Size Boxes can scale with the text too:** a conversion function (a pure, const widget function) turns the global `TextScale` into a *Width Override*, so fixed-width columns grow with the font instead of clipping or shrinking it.
 
 ## Getting started
@@ -150,6 +159,7 @@ _A diagram and a walkthrough of how one setting flows from the save file to the 
 Config/                            Engine, game, and editor settings
 Config/Localization/               Localization Dashboard step configs (generated)
 Content/Audio/Classes/             Sound class tree for the volume sliders
+Content/Audio/Mixes/               Sound mix the volume settings are applied through
 Content/Audio/UI/                  Menu sound waves
 Content/Localization/StringTables/ Settings string table (CSV)
 Content/Localization/Game/         Gathered text, translations (.po), and compiled .locres per culture
@@ -161,7 +171,7 @@ Content/UI/Tabs/                   Tab list and tab button, with their button an
 Content/UI/Pages/                  One page widget per settings tab
 Content/UI/Rows/                   Option, slider, and toggle rows, the row button, and their styles
 Content/UI/ActionBar/              Action button, with its button and text styles
-Source/MVVM_Settings/Settings/     User settings class (the model), UI subsystem, and the string table macro
+Source/MVVM_Settings/Settings/     User settings class (the model), UI and audio subsystems, audio project settings, and the string table macro
 Source/MVVM_Settings/ViewModels/   Root, tab, and row viewmodels
 Source/MVVM_Settings/UI/           C++ base classes for widgets and the scalable text block
 SourceAssets/Audio/                Original sound files the menu sounds were imported from

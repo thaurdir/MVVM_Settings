@@ -42,6 +42,7 @@ private:
 	void HandleDiscardChangesResult(bool bConfirmed);
 	void HandleInputMethodChanged(ECommonInputType InputType);
 	void HandleTextSizeChanged(USettingViewModelBase* Setting);
+	void HandleVolumeChanged(USettingViewModelBase* Setting);
 
 	UPROPERTY(Transient)
 	TObjectPtr<USettingsViewModel> SettingsViewModel;

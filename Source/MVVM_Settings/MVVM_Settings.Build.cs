@@ -17,6 +17,7 @@ public class MVVM_Settings : ModuleRules
 			"CoreUObject",
 			"Engine",
 			"InputCore",
+			"DeveloperSettings",
 
 			// UI
 			"UMG",

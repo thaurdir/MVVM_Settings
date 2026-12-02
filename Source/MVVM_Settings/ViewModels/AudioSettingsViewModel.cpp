@@ -3,6 +3,7 @@
 #include "ViewModels/AudioSettingsViewModel.h"
 
 #include "HAL/IConsoleManager.h"
+#include "Settings/SettingsAudioSubsystem.h"
 #include "Settings/SettingsGameUserSettings.h"
 #include "Settings/SettingsText.h"
 #include "UObject/UObjectIterator.h"
@@ -38,11 +39,22 @@ void UAudioSettingsViewModel::LoadFromSettings(const USettingsGameUserSettings& 
 
 void UAudioSettingsViewModel::SaveToSettings(USettingsGameUserSettings& UserSettings) const
 {
-	// TODO: Apply the volumes to sound classes. For now they're only saved
+	// The sound classes already follow the sliders through the settings screen's preview, and
+	// USettingsAudioSubsystem applies the saved volumes when a world begins play
 	UserSettings.MasterVolume = MasterVolume->GetValue();
 	UserSettings.MusicVolume = MusicVolume->GetValue();
 	UserSettings.EffectsVolume = EffectsVolume->GetValue();
 	UserSettings.DialogueVolume = DialogueVolume->GetValue();
+}
+
+FSettingsVolumes UAudioSettingsViewModel::GetVolumes() const
+{
+	FSettingsVolumes Volumes;
+	Volumes.Master = MasterVolume->GetValue();
+	Volumes.Music = MusicVolume->GetValue();
+	Volumes.Effects = EffectsVolume->GetValue();
+	Volumes.Dialogue = DialogueVolume->GetValue();
+	return Volumes;
 }
 
 

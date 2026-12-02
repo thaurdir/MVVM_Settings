@@ -6,14 +6,17 @@
 #include "CommonInputSubsystem.h"
 #include "Input/UIActionBindingHandle.h"
 #include "MVVMSubsystem.h"
+#include "Settings/SettingsAudioSubsystem.h"
 #include "Settings/SettingsUISubsystem.h"
 #include "UI/ConfirmationDialogWidget.h"
 #include "View/MVVMView.h"
 #include "Widgets/CommonActivatableWidgetContainer.h"
 #include "ViewModels/AccessibilitySettingsViewModel.h"
+#include "ViewModels/AudioSettingsViewModel.h"
 #include "ViewModels/ControlsSettingsViewModel.h"
 #include "ViewModels/OptionSettingViewModel.h"
 #include "ViewModels/SettingsViewModel.h"
+#include "ViewModels/SliderSettingViewModel.h"
 #include "ViewModels/TextScaleViewModel.h"
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(SettingsScreenWidget)
@@ -45,6 +48,13 @@ void USettingsScreenWidget::NativeOnInitialized()
 
 	// Text size changes preview live. Revert and Reset change the option too, so they restore the scale
 	SettingsViewModel->GetAccessibility()->GetTextSize()->OnValueChanged.AddUObject(this, &ThisClass::HandleTextSizeChanged);
+
+	// Volume changes preview live the same way, so a slider can be heard while it's dragged
+	const UAudioSettingsViewModel* Audio = SettingsViewModel->GetAudio();
+	for (USliderSettingViewModel* Volume : { Audio->GetMasterVolume(), Audio->GetMusicVolume(), Audio->GetEffectsVolume(), Audio->GetDialogueVolume() })
+	{
+		Volume->OnValueChanged.AddUObject(this, &ThisClass::HandleVolumeChanged);
+	}
 
 	// Gamepad-only settings follow the active input method
 	if (UCommonInputSubsystem* InputSubsystem = UCommonInputSubsystem::Get(GetOwningLocalPlayer()))
@@ -91,6 +101,14 @@ void USettingsScreenWidget::HandleDiscardChangesResult(bool bConfirmed)
 void USettingsScreenWidget::HandleInputMethodChanged(ECommonInputType InputType)
 {
 	SettingsViewModel->GetControls()->SetUsingGamepad(InputType == ECommonInputType::Gamepad);
+}
+
+void USettingsScreenWidget::HandleVolumeChanged(USettingViewModelBase* Setting)
+{
+	if (USettingsAudioSubsystem* AudioSubsystem = USettingsAudioSubsystem::Get(this))
+	{
+		AudioSubsystem->ApplyVolumes(SettingsViewModel->GetAudio()->GetVolumes());
+	}
 }
 
 void USettingsScreenWidget::HandleTextSizeChanged(USettingViewModelBase* Setting)

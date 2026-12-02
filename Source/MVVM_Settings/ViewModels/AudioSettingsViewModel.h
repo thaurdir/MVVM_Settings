@@ -7,6 +7,7 @@
 #include "AudioSettingsViewModel.generated.h"
 
 class USliderSettingViewModel;
+struct FSettingsVolumes;
 
 // Viewmodel for the Audio tab
 UCLASS(BlueprintType, DisplayName = "Audio Settings Viewmodel")
@@ -23,6 +24,8 @@ public:
 	USliderSettingViewModel* GetMusicVolume() const { return MusicVolume; }
 	USliderSettingViewModel* GetEffectsVolume() const { return EffectsVolume; }
 	USliderSettingViewModel* GetDialogueVolume() const { return DialogueVolume; }
+
+	FSettingsVolumes GetVolumes() const;
 
 private:
 	UPROPERTY(BlueprintReadOnly, FieldNotify, Category = "Audio", meta = (AllowPrivateAccess))
