@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "CommonUserWidget.h"
+#include "Sound/SlateSound.h"
 #include "SettingRowWidget.generated.h"
 
 /**
@@ -32,8 +33,14 @@ protected:
 	UFUNCTION(BlueprintImplementableEvent, Category = "Setting Row")
 	void OnHighlightChanged(bool bIsHighlighted);
 
+	// Played when the row becomes highlighted by navigation or mouse hover. Not played when focus is set
+	// directly, like the first row on a tab switch, so it doesn't overlap the tab sound
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Setting Row|Sound")
+	FSlateSound HighlightSound;
+
 private:
-	void UpdateHighlight();
+	// Plays the highlight sound for that user if the highlight turns on and bPlaySound is true
+	void UpdateHighlight(bool bPlaySound = false, int32 UserIndex = 0);
 
 	// The Slate widget focus should go to when navigating into this row, or null if the row can't take focus now
 	TSharedPtr<SWidget> GetNavigationTarget() const;

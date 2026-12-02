@@ -3,6 +3,7 @@
 #include "UI/SettingRowWidget.h"
 
 #include "Components/PanelWidget.h"
+#include "Framework/Application/SlateApplication.h"
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(SettingRowWidget)
 
@@ -28,7 +29,7 @@ void USettingRowWidget::NativeOnAddedToFocusPath(const FFocusEvent& InFocusEvent
 {
 	Super::NativeOnAddedToFocusPath(InFocusEvent);
 	bInFocusPath = true;
-	UpdateHighlight();
+	UpdateHighlight(InFocusEvent.GetCause() == EFocusCause::Navigation, InFocusEvent.GetUser());
 }
 
 void USettingRowWidget::NativeOnRemovedFromFocusPath(const FFocusEvent& InFocusEvent)
@@ -42,7 +43,7 @@ void USettingRowWidget::NativeOnMouseEnter(const FGeometry& InGeometry, const FP
 {
 	Super::NativeOnMouseEnter(InGeometry, InMouseEvent);
 	bHovered = true;
-	UpdateHighlight();
+	UpdateHighlight(true, InMouseEvent.GetUserIndex());
 }
 
 void USettingRowWidget::NativeOnMouseLeave(const FPointerEvent& InMouseEvent)
@@ -124,12 +125,17 @@ TSharedPtr<SWidget> USettingRowWidget::FindAdjacentRowTarget(int32 Step) const
 	return nullptr;
 }
 
-void USettingRowWidget::UpdateHighlight()
+void USettingRowWidget::UpdateHighlight(bool bPlaySound, int32 UserIndex)
 {
 	const bool bShouldHighlight = bInFocusPath || bHovered;
 	if (bHighlighted != bShouldHighlight)
 	{
 		bHighlighted = bShouldHighlight;
 		OnHighlightChanged(bHighlighted);
+
+		if (bHighlighted && bPlaySound && HighlightSound.GetResourceObject())
+		{
+			FSlateApplication::Get().PlaySound(HighlightSound, UserIndex);
+		}
 	}
 }

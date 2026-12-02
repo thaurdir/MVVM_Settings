@@ -2,7 +2,7 @@
 
 A game settings menu for Unreal Engine 5.8, built with **CommonUI** and the **UMG Viewmodel (MVVM)** plugin. I'm building it as a hands-on way to learn Unreal's viewmodel workflow and data binding. The goal is a small, polished, fully navigable menu whose logic lives in C++ viewmodels instead of Blueprint.
 
-> **Status:** Work in progress. All four tabs are built and bound to C++ viewmodels. Apply, Revert, and Reset to defaults work, settings are saved to `GameUserSettings.ini` and survive a restart, and backing out with unsaved changes asks for confirmation. The menu is fully navigable with a gamepad, keyboard, or mouse, with button prompts for Xbox, PlayStation, Nintendo, and keyboard. All menu text comes from a string table, with German as a test language for longer text. A Text Size setting scales every label in the menu live, and the layout holds up in German at every text size. Tabs slide in when switched, and the focused or hovered row is highlighted. Every button (tabs, actions, option arrows, and toggles) has its own button style with hover and selected states, and Apply and Revert only appear when there are unsaved changes. Polish and profiling (Phase 6) are in progress. See [Roadmap](#roadmap).
+> **Status:** Work in progress. All four tabs are built and bound to C++ viewmodels. Apply, Revert, and Reset to defaults work, settings are saved to `GameUserSettings.ini` and survive a restart, and backing out with unsaved changes asks for confirmation. The menu is fully navigable with a gamepad, keyboard, or mouse, with button prompts for Xbox, PlayStation, Nintendo, and keyboard. All menu text comes from a string table, with German as a test language for longer text. A Text Size setting scales every label in the menu live, and the layout holds up in German at every text size. Tabs slide in when switched, and the focused or hovered row is highlighted. Every button (tabs, actions, option arrows, and toggles) has its own button style with hover and selected states, and Apply and Revert only appear when there are unsaved changes. Rows, buttons, sliders, and the discard-changes dialog play UI sounds routed through a sound class tree. Polish and profiling (Phase 6) are in progress. See [Roadmap](#roadmap).
 
 ## What it will include
 
@@ -64,6 +64,7 @@ Examples of settings that depend on others:
 - **Focus:** each tab returns its first row from *Get Desired Focus Target*, so focus lands there when the screen opens and when tabs switch. Each row widget forwards focus to its inner slider or button through *Desired Focus Widget*.
 - **Navigation:** up and down move one row at a time and wrap around each tab's settings list. `USettingRowWidget` handles them in `NativeOnNavigation`: it finds the next row in the tab's panel that can take focus, skipping hidden or disabled rows, and sends focus to that row's *Desired Focus Widget*. Left and right keep Slate's default, moving between an option row's arrows. Tab buttons and action buttons aren't focusable, so gamepad focus always stays on the settings rows.
 - **Focus state:** `USettingRowWidget`, the C++ base of every row widget, highlights a row while anything inside it has focus or the mouse is over it, and calls `OnHighlightChanged` only when that changes. Each row fades in a Common Border behind its content, styled by `BS_SettingRowHighlight`, so the slider and button rows share one look that a reskin can change in one asset. Slate's own focus rectangle is turned off (*Render Focus Rule: Never*) since the highlight replaces it.
+- **UI sounds:** `USettingRowWidget` plays its *Highlight Sound* when a row is highlighted by navigation or mouse hover, but not when focus is set directly (like the first row on a tab switch), so it never overlaps the tab sound. Buttons play their style's *Pressed* sound, which covers clicks, gamepad Accept, and input action shortcuts; the toggle's style plays one sound for turning on (*Pressed*) and another for turning off (*Selected Pressed*). Sliders tick once per gamepad or keyboard step and once at the end of a mouse drag, and the discard-changes dialog plays a sound when it opens. Every UI sound is in `SC_UI`, part of a sound class tree that mirrors the Audio tab's volume sliders (`SC_Master` → `SC_Music`, `SC_Effects` → `SC_UI`, `SC_Dialogue`).
 - **Tab transitions:** the tab switcher slides between tabs horizontally with a short *Cubic Out* transition.
 - **Shortcuts:** the shoulder buttons (or Q/E) switch tabs. Apply, Revert, and Reset have their own input actions in `DT_UIInputActions`.
 - **Button prompts:** one controller data asset per input type (keyboard and mouse, Xbox, PlayStation, Nintendo) maps each key to an icon, and CommonUI swaps the prompts when the active input changes.
@@ -122,6 +123,9 @@ _A diagram and a walkthrough of how one setting flows from the save file to the 
 - **Navigation skips widgets that aren't hit-testable:** setting focus directly ignores hit-testability, but up, down, left, and right only move to widgets that are both focusable and hit-testable. The row buttons need *Visible*, while the action buttons stay *Not Hit-Testable (Self Only)* to keep them out of navigation.
 - **A Border's Render Opacity fades its children too,** so the row highlight sits behind the content as a sibling in an Overlay instead of wrapping it.
 - **Slate's focus rectangle only shows after navigation:** with the default *Render Focus Rule* (*Navigation Only*), a row focused by a tab switch had no outline but a row reached with the D-pad did, and only the slider drew one. With a custom focus state in place, *Never* removes the mismatch.
+- **CommonUI's Hovered sound only plays for the mouse:** gamepad and keyboard focus don't count as hovering, so the row focus sound comes from the row's own highlight logic instead of the button style.
+- **Pressed vs. Clicked sounds:** *Pressed* plays as soon as the button goes down, while *Clicked* plays only when the press completes (a mouse press released off the button never clicks). Pressed feels more responsive, so every button style uses it.
+- **A slider's On Value Changed fires for every step of a drag:** the slider tracks mouse capture and skips the tick while dragging, then plays one tick when the drag ends. Values set by MVVM bindings (opening a tab, Revert, Reset) don't fire it, so they stay silent.
 - **Size Boxes can scale with the text too:** a conversion function (a pure, const widget function) turns the global `TextScale` into a *Width Override*, so fixed-width columns grow with the font instead of clipping or shrinking it.
 
 ## Getting started
@@ -145,6 +149,8 @@ _A diagram and a walkthrough of how one setting flows from the save file to the 
 ```
 Config/                            Engine, game, and editor settings
 Config/Localization/               Localization Dashboard step configs (generated)
+Content/Audio/Classes/             Sound class tree for the volume sliders
+Content/Audio/UI/                  Menu sound waves
 Content/Localization/StringTables/ Settings string table (CSV)
 Content/Localization/Game/         Gathered text, translations (.po), and compiled .locres per culture
 Content/Maps/                      MainMenu startup map
@@ -158,9 +164,10 @@ Content/UI/ActionBar/              Action button, with its button and text style
 Source/MVVM_Settings/Settings/     User settings class (the model), UI subsystem, and the string table macro
 Source/MVVM_Settings/ViewModels/   Root, tab, and row viewmodels
 Source/MVVM_Settings/UI/           C++ base classes for widgets and the scalable text block
+SourceAssets/Audio/                Original sound files the menu sounds were imported from
 ```
 
-Binary assets under `Content/` are stored in Git LFS.
+Binary assets under `Content/` and the source audio are stored in Git LFS.
 
 ## Roadmap
 
@@ -169,7 +176,7 @@ Binary assets under `Content/` are stored in Git LFS.
 - [x] **3. All four tabs:** per-tab viewmodels, a CommonUI tabbed screen, reusable row widgets, graphics preset logic
 - [x] **4. Apply, revert, and save:** persistence and an unsaved-changes confirmation dialog
 - [x] **5. Input, localization, and accessibility:** full navigation, string tables, German test language, text scaling
-- [ ] **6. Polish and profile:** transitions and focus states, an Unreal Insights profiling pass, and a short demo video
+- [ ] **6. Polish and profile:** transitions, focus states, and UI sounds, an Unreal Insights profiling pass, and a short demo video
 
 ### Stretch goals
 
@@ -185,6 +192,7 @@ Binary assets under `Content/` are stored in Git LFS.
 ## Credits
 
 - Input prompt icons from the [Input Prompts](https://kenney.nl/assets/input-prompts) pack by [Kenney](https://kenney.nl), released under CC0
+- Menu sounds from the [Interface Sounds](https://kenney.nl/assets/interface-sounds) pack by [Kenney](https://kenney.nl), released under CC0
 
 ## Resources
 
