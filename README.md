@@ -52,6 +52,7 @@ Examples of settings that depend on others:
 
 ### Views
 
+- **`WBP_MenuRoot`** holds a `UCommonActivatableWidgetStack` and starts it with **`WBP_StartScreen`**, whose only content is an *Open Settings* action button. The button's triggering input action (`OpenSettings`: P, or Start / Options on a gamepad) works from anywhere on the screen and shows the matching button prompt. Clicking it calls the start screen's `OnOpenSettingsMenu` event dispatcher, and the menu root, which binds to it when it adds the start screen, pushes `WBP_SettingsScreen` onto the stack. The start screen never references the menu root, so screen flow stays with the stack's owner. Back pops the settings screen and the start screen becomes active again.
 - **`USettingsScreenWidget`** (C++ base of `WBP_SettingsScreen`) is a `UCommonActivatableWidget`. It creates the root viewmodel and hands it to the Blueprint's *Manual* viewmodel slot through `UMVVMView::SetViewModelByClass`. It also requests menu input mode and handles Back.
 - **`WBP_SettingsScreen`** registers each tab with `WBP_SettingsTabList` (a `UCommonTabListWidgetBase`), linked to a widget switcher that holds the four tab widgets. Its bindings pass each tab viewmodel down to its tab widget.
 - **Tab buttons** are created by the tab list. When each one is created, the screen looks up its viewmodel with `FindTabByNameId`, and the button's label binds to the tab's `DisplayName`. Every tab uses the same font size and grows to fit its label, with padding from the `BS_TabButton` button style. The style also gives each state its own background and text style (`TS_TabButton*`), with an accent color marking the selected tab.
@@ -66,7 +67,7 @@ Examples of settings that depend on others:
 - **Focus state:** `USettingRowWidget`, the C++ base of every row widget, highlights a row while anything inside it has focus or the mouse is over it, and calls `OnHighlightChanged` only when that changes. Each row fades in a Common Border behind its content, styled by `BS_SettingRowHighlight`, so the slider and button rows share one look that a reskin can change in one asset. Slate's own focus rectangle is turned off (*Render Focus Rule: Never*) since the highlight replaces it.
 - **UI sounds:** `USettingRowWidget` plays its *Highlight Sound* when a row is highlighted by navigation or mouse hover, but not when focus is set directly (like the first row on a tab switch), so it never overlaps the tab sound. Buttons play their style's *Pressed* sound, which covers clicks, gamepad Accept, and input action shortcuts; the toggle's style plays one sound for turning on (*Pressed*) and another for turning off (*Selected Pressed*). Sliders tick once per gamepad or keyboard step and once at the end of a mouse drag, and the discard-changes dialog plays a sound when it opens. Every UI sound is in `SC_UI`, part of a sound class tree that mirrors the Audio tab's volume sliders (`SC_Master` → `SC_Music`, `SC_Effects` → `SC_UI`, `SC_Dialogue`).
 - **Tab transitions:** the tab switcher slides between tabs horizontally with a short *Cubic Out* transition.
-- **Shortcuts:** the shoulder buttons (or Q/E) switch tabs. Apply, Revert, and Reset have their own input actions in `DT_UIInputActions`.
+- **Shortcuts:** P (or Start / Options) opens the settings from the start screen. The shoulder buttons (or Q/E) switch tabs. Apply, Revert, and Reset have their own input actions in `DT_UIInputActions`.
 - **Button prompts:** one controller data asset per input type (keyboard and mouse, Xbox, PlayStation, Nintendo) maps each key to an icon, and CommonUI swaps the prompts when the active input changes.
 - **Gamepad-only settings:** the screen listens for input method changes and tells the Controls viewmodel, which makes Vibration editable only while a gamepad is in use.
 
@@ -133,6 +134,7 @@ _A diagram and a walkthrough of how one setting flows from the save file to the 
 - **CommonUI's Hovered sound only plays for the mouse:** gamepad and keyboard focus don't count as hovering, so the row focus sound comes from the row's own highlight logic instead of the button style.
 - **Pressed vs. Clicked sounds:** *Pressed* plays as soon as the button goes down, while *Clicked* plays only when the press completes (a mouse press released off the button never clicks). Pressed feels more responsive, so every button style uses it.
 - **A slider's On Value Changed fires for every step of a drag:** the slider tracks mouse capture and skips the tick while dragging, then plays one tick when the drag ends. Values set by MVVM bindings (opening a tab, Revert, Reset) don't fire it, so they stay silent.
+- **Open menus with a CommonUI action, not a separate Enhanced Input action, when there's no gameplay:** the data table row sets both the key and its on-screen prompt, so they can't drift apart. And because only the active widget's actions respond, the start screen's action is inactive while settings is on top of it, so a second press can't open a second screen and no guard is needed.
 - **A sound class's parent is set from the parent:** a Sound Class has no editable Parent Class, so the tree is built by adding children to each parent's *Child Classes*.
 - **The Sound Mix asset is listed as *Sound Class Mix* under *Audio → Legacy*:** Epic now points new projects to Audio Modulation's Control Bus Mixes, but class overrides on a sound mix are still supported and are all a volume menu needs.
 - **Size Boxes can scale with the text too:** a conversion function (a pure, const widget function) turns the global `TextScale` into a *Width Override*, so fixed-width columns grow with the font instead of clipping or shrinking it.
@@ -166,7 +168,7 @@ Content/Localization/Game/         Gathered text, translations (.po), and compil
 Content/Maps/                      MainMenu startup map
 Content/UI/Input/                  CommonUI input data, input action table, and controller data
 Content/UI/Input/Icons/            Button prompt icons per input type
-Content/UI/Menu/                   Menu root, settings screen, and discard changes dialog
+Content/UI/Menu/                   Menu root, start screen, settings screen, and discard changes dialog
 Content/UI/Tabs/                   Tab list and tab button, with their button and text styles
 Content/UI/Pages/                  One page widget per settings tab
 Content/UI/Rows/                   Option, slider, and toggle rows, the row button, and their styles
