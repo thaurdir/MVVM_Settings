@@ -4,6 +4,7 @@
 
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
+#include "ProfilingDebugging/CpuProfilerTrace.h"
 #include "Settings/SettingsAudioConfig.h"
 #include "Settings/SettingsGameUserSettings.h"
 #include "Sound/SoundClass.h"
@@ -56,6 +57,7 @@ void USettingsAudioSubsystem::ApplySavedVolumes()
 
 void USettingsAudioSubsystem::ApplyVolumes(const FSettingsVolumes& Volumes)
 {
+	TRACE_CPUPROFILER_EVENT_SCOPE(USettingsAudioSubsystem::ApplyVolumes);
 	if (!EnsureMixPushed())
 	{
 		return;

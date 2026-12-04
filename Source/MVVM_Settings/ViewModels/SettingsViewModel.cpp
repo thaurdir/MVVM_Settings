@@ -3,6 +3,8 @@
 #include "ViewModels/SettingsViewModel.h"
 
 #include "Settings/SettingsGameUserSettings.h"
+#include "ProfilingDebugging/CpuProfilerTrace.h"
+#include "ProfilingDebugging/MiscTrace.h"
 #include "ViewModels/AccessibilitySettingsViewModel.h"
 #include "ViewModels/AudioSettingsViewModel.h"
 #include "ViewModels/ControlsSettingsViewModel.h"
@@ -14,6 +16,7 @@ DEFINE_LOG_CATEGORY_STATIC(LogSettingsViewModel, Log, All);
 
 void USettingsViewModel::Initialize()
 {
+	TRACE_CPUPROFILER_EVENT_SCOPE(USettingsViewModel::Initialize);
 	Graphics = NewObject<UGraphicsSettingsViewModel>(this);
 	Audio = NewObject<UAudioSettingsViewModel>(this);
 	Controls = NewObject<UControlsSettingsViewModel>(this);
@@ -45,6 +48,8 @@ void USettingsViewModel::Initialize()
 
 void USettingsViewModel::ApplyChanges()
 {
+	TRACE_CPUPROFILER_EVENT_SCOPE(USettingsViewModel::ApplyChanges);
+	TRACE_BOOKMARK(TEXT("Settings: apply"));
 	USettingsGameUserSettings* UserSettings = USettingsGameUserSettings::Get();
 	if (!UserSettings)
 	{
@@ -69,6 +74,8 @@ void USettingsViewModel::ApplyChanges()
 
 void USettingsViewModel::RevertChanges()
 {
+	TRACE_CPUPROFILER_EVENT_SCOPE(USettingsViewModel::RevertChanges);
+	TRACE_BOOKMARK(TEXT("Settings: revert"));
 	for (USettingsTabViewModelBase* Tab : GetTabs())
 	{
 		Tab->RevertToBaseline();
@@ -78,6 +85,8 @@ void USettingsViewModel::RevertChanges()
 
 void USettingsViewModel::ResetToDefaults()
 {
+	TRACE_CPUPROFILER_EVENT_SCOPE(USettingsViewModel::ResetToDefaults);
+	TRACE_BOOKMARK(TEXT("Settings: reset to defaults"));
 	// A temporary settings object holding the defaults, so the tabs can load from it like from saved settings.
 	USettingsGameUserSettings* Defaults = NewObject<USettingsGameUserSettings>(GetTransientPackage());
 	Defaults->SetToDefaults();
@@ -96,6 +105,7 @@ void USettingsViewModel::HandleSettingValueChanged(USettingViewModelBase* Settin
 
 void USettingsViewModel::RefreshUnsavedChanges()
 {
+	TRACE_CPUPROFILER_EVENT_SCOPE(USettingsViewModel::RefreshUnsavedChanges);
 	// Compares against baselines instead of just setting a flag, so changing a setting
 	// back to its original value clears the unsaved state.
 	bool bAnyDirty = false;

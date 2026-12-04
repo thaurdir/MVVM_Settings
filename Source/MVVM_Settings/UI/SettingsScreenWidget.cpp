@@ -6,6 +6,8 @@
 #include "CommonInputSubsystem.h"
 #include "Input/UIActionBindingHandle.h"
 #include "MVVMSubsystem.h"
+#include "ProfilingDebugging/CpuProfilerTrace.h"
+#include "ProfilingDebugging/MiscTrace.h"
 #include "Settings/SettingsAudioSubsystem.h"
 #include "Settings/SettingsUISubsystem.h"
 #include "UI/ConfirmationDialogWidget.h"
@@ -30,8 +32,22 @@ USettingsScreenWidget::USettingsScreenWidget(const FObjectInitializer& ObjectIni
 	bIsBackHandler = true;
 }
 
+void USettingsScreenWidget::TraceTabSelected(FName TabNameId) const
+{
+	TRACE_BOOKMARK(TEXT("Settings: tab %s"), *TabNameId.ToString());
+}
+
+void USettingsScreenWidget::NativeOnActivated()
+{
+	TRACE_BOOKMARK(TEXT("Settings: open"));
+	Super::NativeOnActivated();
+}
+
 void USettingsScreenWidget::NativeOnInitialized()
 {
+	TRACE_CPUPROFILER_EVENT_SCOPE(USettingsScreenWidget::NativeOnInitialized);
+	// Runs once per widget instance, when the screen is first built. "Settings: open" comes later, after the stack's push transition
+	TRACE_BOOKMARK(TEXT("Settings: build"));
 	Super::NativeOnInitialized();
 
 	SettingsViewModel = NewObject<USettingsViewModel>(this);
@@ -105,6 +121,7 @@ void USettingsScreenWidget::HandleInputMethodChanged(ECommonInputType InputType)
 
 void USettingsScreenWidget::HandleVolumeChanged(USettingViewModelBase* Setting)
 {
+	TRACE_CPUPROFILER_EVENT_SCOPE(USettingsScreenWidget::HandleVolumeChanged);
 	if (USettingsAudioSubsystem* AudioSubsystem = USettingsAudioSubsystem::Get(this))
 	{
 		AudioSubsystem->ApplyVolumes(SettingsViewModel->GetAudio()->GetVolumes());
@@ -113,6 +130,8 @@ void USettingsScreenWidget::HandleVolumeChanged(USettingViewModelBase* Setting)
 
 void USettingsScreenWidget::HandleTextSizeChanged(USettingViewModelBase* Setting)
 {
+	TRACE_CPUPROFILER_EVENT_SCOPE(USettingsScreenWidget::HandleTextSizeChanged);
+	TRACE_BOOKMARK(TEXT("Settings: text size changed"));
 	const UGameInstance* GameInstance = GetGameInstance();
 	const USettingsUISubsystem* UISubsystem = GameInstance ? GameInstance->GetSubsystem<USettingsUISubsystem>() : nullptr;
 	if (UTextScaleViewModel* TextScale = UISubsystem ? UISubsystem->GetTextScaleViewModel() : nullptr)

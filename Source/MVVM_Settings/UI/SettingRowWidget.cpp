@@ -4,6 +4,7 @@
 
 #include "Components/PanelWidget.h"
 #include "Framework/Application/SlateApplication.h"
+#include "ProfilingDebugging/CpuProfilerTrace.h"
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(SettingRowWidget)
 
@@ -55,6 +56,7 @@ void USettingRowWidget::NativeOnMouseLeave(const FPointerEvent& InMouseEvent)
 
 FNavigationReply USettingRowWidget::NativeOnNavigation(const FGeometry& MyGeometry, const FNavigationEvent& InNavigationEvent, const FNavigationReply& InDefaultReply)
 {
+	TRACE_CPUPROFILER_EVENT_SCOPE(USettingRowWidget::NativeOnNavigation);
 	// Navigation bubbles up from the focused button or slider, so every row sees up and down first.
 	// Slate's default picks the nearest widget by screen position, which skips rows whose controls don't overlap
 	const EUINavigation Direction = InNavigationEvent.GetNavigationType();

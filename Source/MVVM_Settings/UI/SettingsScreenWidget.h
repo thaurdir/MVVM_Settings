@@ -24,8 +24,13 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Settings")
 	USettingsViewModel* GetSettingsViewModel() const { return SettingsViewModel; }
 
+	// Marks a tab switch in Unreal Insights traces. Call from the tab list's On Tab Selected
+	UFUNCTION(BlueprintCallable, Category = "Settings|Profiling")
+	void TraceTabSelected(FName TabNameId) const;
+
 protected:
 	virtual void NativeOnInitialized() override;
+	virtual void NativeOnActivated() override;
 	virtual TOptional<FUIInputConfig> GetDesiredInputConfig() const override;
 
 	// With unsaved changes, asks before closing. Otherwise closes the screen

@@ -4,6 +4,7 @@
 
 #include "Engine/Engine.h"
 #include "Kismet/KismetSystemLibrary.h"
+#include "ProfilingDebugging/CpuProfilerTrace.h"
 #include "Settings/SettingsGameUserSettings.h"
 #include "Settings/SettingsText.h"
 #include "ViewModels/OptionSettingViewModel.h"
@@ -48,7 +49,11 @@ void UGraphicsSettingsViewModel::Initialize()
 		static_cast<int32>(EWindowMode::Windowed));
 
 	// Resolution: supported fullscreen resolutions, plus the current one if it isn't in the list.
-	UKismetSystemLibrary::GetSupportedFullscreenResolutions(ResolutionValues);
+	{
+		// Asks the graphics driver for every display mode, so it gets its own scope in traces
+		TRACE_CPUPROFILER_EVENT_SCOPE(GetSupportedFullscreenResolutions);
+		UKismetSystemLibrary::GetSupportedFullscreenResolutions(ResolutionValues);
+	}
 	if (const UGameUserSettings* CurrentSettings = GEngine ? GEngine->GetGameUserSettings() : nullptr)
 	{
 		ResolutionValues.AddUnique(CurrentSettings->GetScreenResolution());

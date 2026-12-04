@@ -2,7 +2,7 @@
 
 A game settings menu for Unreal Engine 5.8, built with **CommonUI** and the **UMG Viewmodel (MVVM)** plugin. I'm building it as a hands-on way to learn Unreal's viewmodel workflow and data binding. The goal is a small, polished, fully navigable menu whose logic lives in C++ viewmodels instead of Blueprint.
 
-> **Status:** Work in progress. All four tabs are built and bound to C++ viewmodels. Apply, Revert, and Reset to defaults work, settings are saved to `GameUserSettings.ini` and survive a restart, and backing out with unsaved changes asks for confirmation. The menu is fully navigable with a gamepad, keyboard, or mouse, with button prompts for Xbox, PlayStation, Nintendo, and keyboard. All menu text comes from a string table, with German as a test language for longer text. A Text Size setting scales every label in the menu live, and the layout holds up in German at every text size. Tabs slide in when switched, and the focused or hovered row is highlighted. Every button (tabs, actions, option arrows, and toggles) has its own button style with hover and selected states, and Apply and Revert only appear when there are unsaved changes. Rows, buttons, sliders, and the discard-changes dialog play UI sounds routed through a sound class tree, and the volume sliders control that tree live through a sound mix. Polish and profiling (Phase 6) are in progress. See [Roadmap](#roadmap).
+> **Status:** Work in progress. All four tabs are built and bound to C++ viewmodels. Apply, Revert, and Reset to defaults work, settings are saved to `GameUserSettings.ini` and survive a restart, and backing out with unsaved changes asks for confirmation. The menu is fully navigable with a gamepad, keyboard, or mouse, with button prompts for Xbox, PlayStation, Nintendo, and keyboard. All menu text comes from a string table, with German as a test language for longer text. A Text Size setting scales every label in the menu live, and the layout holds up in German at every text size. Tabs slide in when switched, and the focused or hovered row is highlighted. Every button (tabs, actions, option arrows, and toggles) has its own button style with hover and selected states, and Apply and Revert only appear when there are unsaved changes. Rows, buttons, sliders, and the discard-changes dialog play UI sounds routed through a sound class tree, and the volume sliders control that tree live through a sound mix. An Unreal Insights profiling pass found every case within one 60 fps frame (see [Performance](#performance)). A short demo video is the last part of Phase 6. See [Roadmap](#roadmap).
 
 ## What it will include
 
@@ -107,12 +107,44 @@ Commit the CSV, the `.manifest`, `.archive`, `.po`, and `.locres` files together
 
 _A diagram and a walkthrough of how one setting flows from the save file to the screen will be added later._
 
+### Performance
+
+The menu was profiled with Unreal Insights in a Development editor build run with `-game`, which is slower than a packaged build. Every case fits within one 60 fps frame (16.67 ms).
+
+| Case | Frame (`FEngineLoop::Tick`) |
+|---|---|
+| Idle on the start screen (average of 951 frames) | 2.94 ms |
+| First open of the settings screen | ~13.5 to 15.75 ms |
+| Reopening the settings screen | 9.86 ms |
+| Tab switch | 3.2 ms |
+| Text Size change, to a size not used yet / used before | ~3.8 to 4.1 ms / 2.93 ms |
+| Dragging the Master volume slider (average of 467 frames) | 2.72 ms |
+
+- **First open:** about 10.5 to 12 ms of the frame is `AddWidget`. Most of that is the engine building the screen: about 750 UObjects for all four pages and their rows, and their Slate widgets. The project's own code is about 2.6 ms of it: creating the viewmodels (`NativeOnInitialized`, 0.9 ms), the MVVM views connecting their bindings (0.9 ms), and registering the four tabs (0.8 ms). About 1 ms of the viewmodel setup is one call, `GetSupportedFullscreenResolutions`, which asks the graphics driver for every display mode. It's kept where it is, so the list matches the monitor the game is on when the menu opens.
+- **Reopen:** CommonUI's stack reuses the screen's UObjects but rebuilds its Slate widgets (see [Lessons learned](#lessons-learned-so-far)), so a reopen costs about 60% of the first open instead of almost nothing.
+- **Text Size:** each change costs about 1 ms for the click and about 53 MVVM bindings updating. The first time a size is used, Slate also lays out and shapes the text again, about 0.7 ms more. Going back to a size used before reuses Slate's cached shaped text.
+- **Volume:** `ApplyVolumes` takes about 11 µs per call while a slider is dragged, so the drag doesn't add a measurable cost.
+- **Two optimizations that weren't made:**
+  - **Keeping the sound classes in variables** instead of calling `LoadSynchronous` on every volume change. The trace showed that `LoadSynchronous` on a loaded asset only looks up the object, so this would save microseconds.
+  - **Registering the tabs once** in On Initialized instead of Construct, to save about 0.8 ms per reopen. The engine source showed that `UCommonTabListWidgetBase::NativeDestruct` removes every tab, so the tabs have to be registered again on every Construct.
+
+To capture a trace, launch the game with tracing enabled (the SlateInsights plugin is enabled for the `slate` channel):
+
+```
+UnrealEditor.exe MVVM_Settings.uproject -game -windowed -resx=1920 -resy=1080 "-trace=default,slate" -statnamedevents
+```
+
+The settings screen adds bookmarks that show up in the Insights Log view (`Settings: build`, `open`, `tab <name>`, `text size changed`, `apply`, `revert`, and `reset to defaults`), and CPU trace scopes on the viewmodel and audio functions, so each case can be found without searching the timeline.
+
+_Screenshots of the traces will be added later._
+
 ### Lessons learned so far
 
 - **Order of events:** a widget's MVVM view is created during `UUserWidget::NativeOnInitialized`, and its bindings first run at Construct. Anything in Blueprint that needs the viewmodel or bindings belongs in Event Construct, not On Initialized.
 - **Late viewmodels are fine:** setting a *Manual* viewmodel after Construct still works, because MVVM runs that viewmodel's bindings as soon as it's set.
 - **`RegisterTab` doesn't place the button:** it creates the button and adds it to the tab list's selection group, but putting it on screen is up to you (in `HandleTabCreation`). Leave `TabIndex` at `-1` to append; any other value inserts the tab and rebuilds the list, which re-registers tabs in an unpredictable order.
 - **The tab list clears its tabs on Destruct**, so guard registration with "tab count is 0" rather than a Do Once.
+- **CommonUI's widget stack pools the UObjects but not the Slate widgets:** when a screen is removed, the stack releases it with its Slate widgets, so the next `AddWidget` returns the same UObject (On Initialized doesn't run again) but rebuilds the Slate tree and runs Construct again. Anything set up in Construct, like registering tabs, runs on every open, and a reopen still costs about 60% of the first open.
 - **Sliders need *Requires Controller Lock* turned off** to change value with left and right on a gamepad. Otherwise they wait for an Accept press first, which CommonUI consumes.
 - **Keeping buttons out of gamepad focus beat tuning the layout:** making the tab and action buttons non-focusable fixed focus jumping to the wrong place, and *Wrap* navigation on each tab's list handles looping.
 - **If a *Desired Focus Widget* change reverts on compile,** close and reopen the widget. The editor's preview can go stale and write the value to an old class.
@@ -138,6 +170,9 @@ _A diagram and a walkthrough of how one setting flows from the save file to the 
 - **A sound class's parent is set from the parent:** a Sound Class has no editable Parent Class, so the tree is built by adding children to each parent's *Child Classes*.
 - **The Sound Mix asset is listed as *Sound Class Mix* under *Audio → Legacy*:** Epic now points new projects to Audio Modulation's Control Bus Mixes, but class overrides on a sound mix are still supported and are all a volume menu needs.
 - **Size Boxes can scale with the text too:** a conversion function (a pure, const widget function) turns the global `TextScale` into a *Width Override*, so fixed-width columns grow with the font instead of clipping or shrinking it.
+- **Slate caches shaped text by font and size:** the first change to a new text size spends about 0.45 ms shaping the text, but going back to a size already used skips it.
+- **Measure before optimizing:** both obvious fixes in the profiling pass (caching the sound classes and registering the tabs once) turned out not to be worth making, one from the trace and one from the engine source.
+- **Report a whole frame, not one event:** in Insights, a selection that only covers an event cuts `FEngineLoop::Tick` off at the event's length. Select the frame with its *Frame* bar or the time ruler, and check that Tick shows Count 1. Bookmarks (`TRACE_BOOKMARK`) in the Log view make the frames easy to find.
 
 ## Getting started
 
@@ -188,7 +223,7 @@ Binary assets under `Content/` and the source audio are stored in Git LFS.
 - [x] **3. All four tabs:** per-tab viewmodels, a CommonUI tabbed screen, reusable row widgets, graphics preset logic
 - [x] **4. Apply, revert, and save:** persistence and an unsaved-changes confirmation dialog
 - [x] **5. Input, localization, and accessibility:** full navigation, string tables, German test language, text scaling
-- [ ] **6. Polish and profile:** transitions, focus states, and UI sounds, an Unreal Insights profiling pass, and a short demo video
+- [ ] **6. Polish and profile:** transitions, focus states, and UI sounds, an Unreal Insights profiling pass (done), and a short demo video
 
 ### Stretch goals
 
