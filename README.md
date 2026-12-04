@@ -136,7 +136,34 @@ UnrealEditor.exe MVVM_Settings.uproject -game -windowed -resx=1920 -resy=1080 "-
 
 The settings screen adds bookmarks that show up in the Insights Log view (`Settings: build`, `open`, `tab <name>`, `text size changed`, `apply`, `revert`, and `reset to defaults`), and CPU trace scopes on the viewmodel and audio functions, so each case can be found without searching the timeline.
 
-_Screenshots of the traces will be added later._
+<details>
+<summary>Trace screenshots</summary>
+
+**First open:** the `Settings: build` frame. `AddWidget` creates the settings screen, and most of its time is the engine constructing about 750 UObjects.
+
+![First open frame in Unreal Insights, with the callees of AddWidget expanded down to the settings screen's ConstructObject calls](Docs/Images/profiling-first-open.png)
+
+**Resolution lookup:** in the same frame, `GetSupportedFullscreenResolutions` is 74% of the settings viewmodel's `Initialize`.
+
+![Callees of USettingsViewModel::Initialize, with GetSupportedFullscreenResolutions at 987 µs](Docs/Images/profiling-resolution-lookup.png)
+
+**Reopen:** no settings screen is created, but `Construct` registers the tabs again and creates new tab buttons, and 4.93 ms of `AddWidget` is Slate rebuilding the screen's widgets.
+
+![Reopen frame, with the callees of AddWidget showing RegisterSettingsTab creating WBP_TabButton_C](Docs/Images/profiling-reopen.png)
+
+**Text Size, first use of a size:** shaping the text takes 439 µs.
+
+![Text size change to a new size, with Kerning Only Text Shaping at 439 µs](Docs/Images/profiling-text-size.png)
+
+**Text Size, a size used before:** Slate's cache drops shaping to 55 µs.
+
+![Text size change back to a size used before, with Kerning Only Text Shaping at 55 µs](Docs/Images/profiling-text-size-cached.png)
+
+**Master volume drag:** 141 calls to `ApplyVolumes` take 1.6 ms in total, about 11 µs each. About a quarter of that is waking another thread to process the change.
+
+![Callers and callees of ApplyVolumes over the whole drag, with a count of 141 and 1.6 ms in total](Docs/Images/profiling-volume-drag.png)
+
+</details>
 
 ### Lessons learned so far
 
@@ -170,7 +197,7 @@ _Screenshots of the traces will be added later._
 - **A sound class's parent is set from the parent:** a Sound Class has no editable Parent Class, so the tree is built by adding children to each parent's *Child Classes*.
 - **The Sound Mix asset is listed as *Sound Class Mix* under *Audio → Legacy*:** Epic now points new projects to Audio Modulation's Control Bus Mixes, but class overrides on a sound mix are still supported and are all a volume menu needs.
 - **Size Boxes can scale with the text too:** a conversion function (a pure, const widget function) turns the global `TextScale` into a *Width Override*, so fixed-width columns grow with the font instead of clipping or shrinking it.
-- **Slate caches shaped text by font and size:** the first change to a new text size spends about 0.45 ms shaping the text, but going back to a size already used skips it.
+- **Slate caches shaped text by font and size:** the first change to a new text size spends about 0.45 ms shaping the text, but going back to a size already used drops that to about 0.05 ms.
 - **Measure before optimizing:** both obvious fixes in the profiling pass (caching the sound classes and registering the tabs once) turned out not to be worth making, one from the trace and one from the engine source.
 - **Report a whole frame, not one event:** in Insights, a selection that only covers an event cuts `FEngineLoop::Tick` off at the event's length. Select the frame with its *Frame* bar or the time ruler, and check that Tick shows Count 1. Bookmarks (`TRACE_BOOKMARK`) in the Log view make the frames easy to find.
 
