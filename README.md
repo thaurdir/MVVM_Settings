@@ -4,7 +4,7 @@ A game settings menu for Unreal Engine 5.8, built with **CommonUI** and the **UM
 
 > **Status:** Work in progress. All four tabs are built and bound to C++ viewmodels. Apply, Revert, and Reset to defaults work, settings are saved to `GameUserSettings.ini` and survive a restart, and backing out with unsaved changes asks for confirmation. The menu is fully navigable with a gamepad, keyboard, or mouse, with button prompts for Xbox, PlayStation, Nintendo, and keyboard. All menu text comes from a string table, with German as a test language for longer text. A Text Size setting scales every label in the menu live, and the layout holds up in German at every text size. Tabs slide in when switched, and the focused or hovered row is highlighted. Every button (tabs, actions, option arrows, and toggles) has its own button style with hover and selected states, and Apply and Revert only appear when there are unsaved changes. Rows, buttons, sliders, and the discard-changes dialog play UI sounds routed through a sound class tree, and the volume sliders control that tree live through a sound mix. An Unreal Insights profiling pass found every case within one 60 fps frame (see [Performance](#performance)). A short demo video is the last part of Phase 6. See [Roadmap](#roadmap).
 
-## What it will include
+## What it includes
 
 A pause-menu style settings screen with four tabs:
 
@@ -31,6 +31,8 @@ The menu follows Model–View–ViewModel:
 - **Views:** CommonUI widgets that bind to viewmodel properties. Properties are marked `FieldNotify`, so the UI updates automatically when a value changes. Widgets call viewmodel setters when the player changes something and never touch save data directly.
 
 Keeping the logic out of the widgets means the viewmodels can be tested without any UI, and a second view could reuse the same viewmodels.
+
+_A diagram and a walkthrough of how one setting flows from the save file to the screen will be added later._
 
 ### Viewmodels
 
@@ -105,9 +107,7 @@ These steps apply to every translated language (German, culture code `de`, is th
 
 Commit the CSV, the `.manifest`, `.archive`, `.po`, and `.locres` files together.
 
-_A diagram and a walkthrough of how one setting flows from the save file to the screen will be added later._
-
-### Performance
+## Performance
 
 The menu was profiled with Unreal Insights in a Development editor build run with `-game`, which is slower than a packaged build. Every case fits within one 60 fps frame (16.67 ms).
 
@@ -121,7 +121,7 @@ The menu was profiled with Unreal Insights in a Development editor build run wit
 | Dragging the Master volume slider (average of 467 frames) | 2.72 ms |
 
 - **First open:** about 10.5 to 12 ms of the frame is `AddWidget`. Most of that is the engine building the screen: about 750 UObjects for all four pages and their rows, and their Slate widgets. The project's own code is about 2.6 ms of it: creating the viewmodels (`NativeOnInitialized`, 0.9 ms), the MVVM views connecting their bindings (0.9 ms), and registering the four tabs (0.8 ms). About 1 ms of the viewmodel setup is one call, `GetSupportedFullscreenResolutions`, which asks the graphics driver for every display mode. It's kept where it is, so the list matches the monitor the game is on when the menu opens.
-- **Reopen:** CommonUI's stack reuses the screen's UObjects but rebuilds its Slate widgets (see [Lessons learned](#lessons-learned-so-far)), so a reopen costs about 60% of the first open instead of almost nothing.
+- **Reopen:** CommonUI's stack reuses the screen's UObjects but rebuilds its Slate widgets (see [Lessons learned](#commonui-screens-and-tabs)), so a reopen costs about 60% of the first open instead of almost nothing.
 - **Text Size:** each change costs about 1 ms for the click and about 53 MVVM bindings updating. The first time a size is used, Slate also lays out and shapes the text again, about 0.7 ms more. Going back to a size used before reuses Slate's cached shaped text.
 - **Volume:** `ApplyVolumes` takes about 11 µs per call while a slider is dragged, so the drag doesn't add a measurable cost.
 - **Two optimizations that weren't made:**
@@ -165,41 +165,64 @@ The settings screen adds bookmarks that show up in the Insights Log view (`Setti
 
 </details>
 
-### Lessons learned so far
+## Lessons learned so far
+
+### MVVM
 
 - **Order of events:** a widget's MVVM view is created during `UUserWidget::NativeOnInitialized`, and its bindings first run at Construct. Anything in Blueprint that needs the viewmodel or bindings belongs in Event Construct, not On Initialized.
 - **Late viewmodels are fine:** setting a *Manual* viewmodel after Construct still works, because MVVM runs that viewmodel's bindings as soon as it's set.
-- **`RegisterTab` doesn't place the button:** it creates the button and adds it to the tab list's selection group, but putting it on screen is up to you (in `HandleTabCreation`). Leave `TabIndex` at `-1` to append; any other value inserts the tab and rebuilds the list, which re-registers tabs in an unpredictable order.
-- **The tab list clears its tabs on Destruct**, so guard registration with "tab count is 0" rather than a Do Once.
-- **CommonUI's widget stack pools the UObjects but not the Slate widgets:** when a screen is removed, the stack releases it with its Slate widgets, so the next `AddWidget` returns the same UObject (On Initialized doesn't run again) but rebuilds the Slate tree and runs Construct again. Anything set up in Construct, like registering tabs, runs on every open, and a reopen still costs about 60% of the first open.
-- **Sliders need *Requires Controller Lock* turned off** to change value with left and right on a gamepad. Otherwise they wait for an Accept press first, which CommonUI consumes.
-- **Keeping buttons out of gamepad focus beat tuning the layout:** making the tab and action buttons non-focusable fixed focus jumping to the wrong place, and *Wrap* navigation on each tab's list handles looping.
-- **If a *Desired Focus Widget* change reverts on compile,** close and reopen the widget. The editor's preview can go stale and write the value to an old class.
-- ***Default Gamepad Name* must match a controller data's *Gamepad Name*,** not its display name. The valid names are the ones in the controller data's *Gamepad Name* dropdown (`Generic` plus each platform with a dedicated gamepad, such as `XSX`, `PS5`, and `Switch2`). The Common Input Settings field is typed in by hand and isn't checked, so a typo just leaves the prompts blank.
-- **`LOCTABLE_FROMFILE_GAME` needs literal arguments:** the localization gatherer reads that line as text to find the CSV, so passing the table ID or path through a macro or variable breaks the gather.
-- **Packaged builds don't include the string table CSV by default:** it isn't an asset, so its folder is added to *Directories to Always Stage as UFS* in the packaging settings.
 - **The global viewmodel collection shares one instance with every widget that asks for it.** `UMVVMGameSubsystem` (a game instance subsystem from the MVVM plugin) owns the collection, and instances are registered by class and name with `AddViewModelInstance`. A widget whose viewmodel uses *Creation Type: Global Viewmodel Collection* looks up that name when its view initializes, so one FieldNotify change (like `TextScale`) updates every bound widget without passing the viewmodel down the tree.
 - **Register global viewmodels before any widget initializes.** `USettingsUISubsystem` registers them in its own `Initialize`, with `InitializeDependency<UMVVMGameSubsystem>()` so the collection exists first. The widget's *Global Viewmodel Identifier* is typed by hand and isn't checked, so a mismatch only shows up as a binding error in the Message Log.
 - **Use global viewmodels for app-wide state, not per-screen or per-player data.** UI-wide settings, a wallet, or connection status fit; settings rows belong on Manual or Property Path viewmodels, and per-player data in split-screen needs a per-player source because the collection is shared across local players.
+
+### CommonUI screens and tabs
+
+- **Open menus with a CommonUI action, not a separate Enhanced Input action, when there's no gameplay:** the data table row sets both the key and its on-screen prompt, so they can't drift apart. And because only the active widget's actions respond, the start screen's action is inactive while settings is on top of it, so a second press can't open a second screen and no guard is needed.
+- **CommonUI's widget stack pools the UObjects but not the Slate widgets:** when a screen is removed, the stack releases it with its Slate widgets, so the next `AddWidget` returns the same UObject (On Initialized doesn't run again) but rebuilds the Slate tree and runs Construct again. Anything set up in Construct, like registering tabs, runs on every open, and a reopen still costs about 60% of the first open.
+- **`RegisterTab` doesn't place the button:** it creates the button and adds it to the tab list's selection group, but putting it on screen is up to you (in `HandleTabCreation`). Leave `TabIndex` at `-1` to append; any other value inserts the tab and rebuilds the list, which re-registers tabs in an unpredictable order.
+- **The tab list clears its tabs on Destruct**, so guard registration with "tab count is 0" rather than a Do Once.
+
+### Buttons and styles
+
 - **Pad a CommonUI button through its style:** padding set on a `UCommonButtonBase`'s root widget resets on compile, because the root has no parent slot inside that widget. The button style's *Button Padding* holds, and keeps the padding as the button grows with its text.
 - **A CommonButtonStyle's text styles aren't applied automatically:** the button only reports which text style is current. Each button widget handles *On Current Text Style Changed* and passes *Get Current Text Style Class* to its label's *Set Style*.
-- **Hide buttons with Visibility, block them with Is Enabled:** Apply and Revert keep their Is Enabled binding alongside the Visibility binding, since disabling is what reliably stops their keyboard and gamepad shortcuts. They're *Hidden* rather than *Collapsed* so Reset to Defaults doesn't shift in the centered bar.
 - **Button style brushes can be textures:** the toggle's Off and On images live in its style's Normal and Selected brushes, so toggling only changes the button's selected state and the style does the rest, including hover and pressed tints.
+- **Hide buttons with Visibility, block them with Is Enabled:** Apply and Revert keep their Is Enabled binding alongside the Visibility binding, since disabling is what reliably stops their keyboard and gamepad shortcuts. They're *Hidden* rather than *Collapsed* so Reset to Defaults doesn't shift in the centered bar.
+
+### Input and navigation
+
 - **Slate's default navigation goes by screen position, not by row:** it moves to the nearest focusable widget whose position overlaps the focused one in that direction. From an option row's right arrow, the toggle below sat outside that column and was skipped (from a wide slider it wasn't). Handling up and down in the row base class makes navigation follow the rows instead of the layout.
-- **A row instance can keep a stale *Desired Focus Widget*:** the property is saved on each row placed in a tab, but the instance doesn't show it in the Details panel, so after the toggle's button was replaced its instances still pointed at nothing. `USettingRowWidget` falls back to the row class's own setting when the instance's doesn't resolve, and logs a warning if neither is set.
 - **Navigation skips widgets that aren't hit-testable:** setting focus directly ignores hit-testability, but up, down, left, and right only move to widgets that are both focusable and hit-testable. The row buttons need *Visible*, while the action buttons stay *Not Hit-Testable (Self Only)* to keep them out of navigation.
-- **A Border's Render Opacity fades its children too,** so the row highlight sits behind the content as a sibling in an Overlay instead of wrapping it.
+- **Keeping buttons out of gamepad focus beat tuning the layout:** making the tab and action buttons non-focusable fixed focus jumping to the wrong place, and *Wrap* navigation on each tab's list handles looping.
+- **Sliders need *Requires Controller Lock* turned off** to change value with left and right on a gamepad. Otherwise they wait for an Accept press first, which CommonUI consumes.
+- **A row instance can keep a stale *Desired Focus Widget*:** the property is saved on each row placed in a tab, but the instance doesn't show it in the Details panel, so after the toggle's button was replaced its instances still pointed at nothing. `USettingRowWidget` falls back to the row class's own setting when the instance's doesn't resolve, and logs a warning if neither is set.
+- **If a *Desired Focus Widget* change reverts on compile,** close and reopen the widget. The editor's preview can go stale and write the value to an old class.
 - **Slate's focus rectangle only shows after navigation:** with the default *Render Focus Rule* (*Navigation Only*), a row focused by a tab switch had no outline but a row reached with the D-pad did, and only the slider drew one. With a custom focus state in place, *Never* removes the mismatch.
-- **CommonUI's Hovered sound only plays for the mouse:** gamepad and keyboard focus don't count as hovering, so the row focus sound comes from the row's own highlight logic instead of the button style.
-- **Pressed vs. Clicked sounds:** *Pressed* plays as soon as the button goes down, while *Clicked* plays only when the press completes (a mouse press released off the button never clicks). Pressed feels more responsive, so every button style uses it.
-- **A slider's On Value Changed fires for every step of a drag:** the slider tracks mouse capture and skips the tick while dragging, then plays one tick when the drag ends. Values set by MVVM bindings (opening a tab, Revert, Reset) don't fire it, so they stay silent.
-- **Open menus with a CommonUI action, not a separate Enhanced Input action, when there's no gameplay:** the data table row sets both the key and its on-screen prompt, so they can't drift apart. And because only the active widget's actions respond, the start screen's action is inactive while settings is on top of it, so a second press can't open a second screen and no guard is needed.
+- ***Default Gamepad Name* must match a controller data's *Gamepad Name*,** not its display name. The valid names are the ones in the controller data's *Gamepad Name* dropdown (`Generic` plus each platform with a dedicated gamepad, such as `XSX`, `PS5`, and `Switch2`). The Common Input Settings field is typed in by hand and isn't checked, so a typo just leaves the prompts blank.
+
+### Layout and text scaling
+
+- **Size Boxes can scale with the text too:** a conversion function (a pure, const widget function) turns the global `TextScale` into a *Width Override*, so fixed-width columns grow with the font instead of clipping or shrinking it.
+- **A Border's Render Opacity fades its children too,** so the row highlight sits behind the content as a sibling in an Overlay instead of wrapping it.
+
+### Audio
+
 - **A sound class's parent is set from the parent:** a Sound Class has no editable Parent Class, so the tree is built by adding children to each parent's *Child Classes*.
 - **The Sound Mix asset is listed as *Sound Class Mix* under *Audio → Legacy*:** Epic now points new projects to Audio Modulation's Control Bus Mixes, but class overrides on a sound mix are still supported and are all a volume menu needs.
-- **Size Boxes can scale with the text too:** a conversion function (a pure, const widget function) turns the global `TextScale` into a *Width Override*, so fixed-width columns grow with the font instead of clipping or shrinking it.
-- **Slate caches shaped text by font and size:** the first change to a new text size spends about 0.45 ms shaping the text, but going back to a size already used drops that to about 0.05 ms.
+- **Pressed vs. Clicked sounds:** *Pressed* plays as soon as the button goes down, while *Clicked* plays only when the press completes (a mouse press released off the button never clicks). Pressed feels more responsive, so every button style uses it.
+- **CommonUI's Hovered sound only plays for the mouse:** gamepad and keyboard focus don't count as hovering, so the row focus sound comes from the row's own highlight logic instead of the button style.
+- **A slider's On Value Changed fires for every step of a drag:** the slider tracks mouse capture and skips the tick while dragging, then plays one tick when the drag ends. Values set by MVVM bindings (opening a tab, Revert, Reset) don't fire it, so they stay silent.
+
+### Localization
+
+- **`LOCTABLE_FROMFILE_GAME` needs literal arguments:** the localization gatherer reads that line as text to find the CSV, so passing the table ID or path through a macro or variable breaks the gather.
+- **Packaged builds don't include the string table CSV by default:** it isn't an asset, so its folder is added to *Directories to Always Stage as UFS* in the packaging settings.
+
+### Profiling
+
 - **Measure before optimizing:** both obvious fixes in the profiling pass (caching the sound classes and registering the tabs once) turned out not to be worth making, one from the trace and one from the engine source.
 - **Report a whole frame, not one event:** in Insights, a selection that only covers an event cuts `FEngineLoop::Tick` off at the event's length. Select the frame with its *Frame* bar or the time ruler, and check that Tick shows Count 1. Bookmarks (`TRACE_BOOKMARK`) in the Log view make the frames easy to find.
+- **Slate caches shaped text by font and size:** the first change to a new text size spends about 0.45 ms shaping the text, but going back to a size already used drops that to about 0.05 ms.
 
 ## Getting started
 
