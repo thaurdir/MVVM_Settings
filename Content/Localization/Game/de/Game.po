@@ -1,31 +1,18 @@
-﻿# Game German translation.
 # Fill out your copyright notice in the Description page of Project Settings.
-# 
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-11-28 21:06\n"
-"PO-Revision-Date: 2026-11-28 21:06\n"
+"POT-Creation-Date: 2026-12-05 23:21\n"
+"PO-Revision-Date: 2026-12-05 15:24-0800\n"
+"Last-Translator: \n"
 "Language-Team: \n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
-
-#. Key:	6FBABF4A49C507D99E3654BCF85CE931
-#. SourceLocation:	/Game/UI/Input/BP_ControllerData_Nintendo.Default__BP_ControllerData_Nintendo_C.GamepadDisplayName
-#: /Game/UI/Input/BP_ControllerData_Nintendo.Default__BP_ControllerData_Nintendo_C.GamepadDisplayName
-msgctxt ",6FBABF4A49C507D99E3654BCF85CE931"
-msgid "Switch2"
-msgstr ""
-
-#. Key:	F9E470014929D9692DCA549AFA0C8527
-#. SourceLocation:	/Game/UI/Input/BP_ControllerData_PlayStation.Default__BP_ControllerData_PlayStation_C.GamepadDisplayName
-#: /Game/UI/Input/BP_ControllerData_PlayStation.Default__BP_ControllerData_PlayStation_C.GamepadDisplayName
-msgctxt ",F9E470014929D9692DCA549AFA0C8527"
-msgid "PS5"
-msgstr ""
+"X-Generator: Poedit 3.10\n"
 
 #. Key:	B05224FC4D859C635E3A8DA8E2011641
 #. SourceLocation:	/Game/UI/Input/DT_UIInputActions.DT_UIInputActions.Apply.DisplayName
@@ -55,6 +42,13 @@ msgctxt ",29D711EC4C1B014A34F4C39849A79D87"
 msgid "NextTab"
 msgstr "Nächster Tab"
 
+#. Key:	9D054FCA4BA4EEDE5CAA3FA9A662A184
+#. SourceLocation:	/Game/UI/Input/DT_UIInputActions.DT_UIInputActions.OpenSettings.DisplayName
+#: /Game/UI/Input/DT_UIInputActions.DT_UIInputActions.OpenSettings.DisplayName
+msgctxt ",9D054FCA4BA4EEDE5CAA3FA9A662A184"
+msgid "OpenSettings"
+msgstr "Einstellungen öffnen"
+
 #. Key:	10E74F1744152ABC67758097738D80CE
 #. SourceLocation:	/Game/UI/Input/DT_UIInputActions.DT_UIInputActions.PreviousTab.DisplayName
 #: /Game/UI/Input/DT_UIInputActions.DT_UIInputActions.PreviousTab.DisplayName
@@ -75,76 +69,6 @@ msgstr "Zurücksetzen"
 msgctxt ",FEF1D25548BEF797C223BA910AF1FC25"
 msgid "Revert"
 msgstr "Rückgängig"
-
-#. Key:	7F0A8B124492B08886262686516E6C67
-#. SourceLocation:	/Game/UI/Widgets/WBP_ActionButton.WBP_ActionButton_C:WidgetTree.Txt_Label.Text
-#: /Game/UI/Widgets/WBP_ActionButton.WBP_ActionButton_C:WidgetTree.Txt_Label.Text
-msgctxt ",7F0A8B124492B08886262686516E6C67"
-msgid "Action"
-msgstr ""
-
-#. Key:	E0AF70254903CC007C2474887B2F39E6
-#. SourceLocation:	/Game/UI/Widgets/WBP_OptionSetting.WBP_OptionSetting_C:WidgetTree.Txt_DisplayName.Text
-#: /Game/UI/Widgets/WBP_OptionSetting.WBP_OptionSetting_C:WidgetTree.Txt_DisplayName.Text
-msgctxt ",E0AF70254903CC007C2474887B2F39E6"
-msgid "Setting"
-msgstr ""
-
-#. Key:	6A8866494E4703E5D98F1F92127306C2
-#. SourceLocation:	/Game/UI/Widgets/WBP_OptionSetting.WBP_OptionSetting_C:WidgetTree.Txt_NextOption.Text
-#: /Game/UI/Widgets/WBP_OptionSetting.WBP_OptionSetting_C:WidgetTree.Txt_NextOption.Text
-msgctxt ",6A8866494E4703E5D98F1F92127306C2"
-msgid "N"
-msgstr ""
-
-#. Key:	204E794243C023D9B87CA28A5465D927
-#. SourceLocation:	/Game/UI/Widgets/WBP_OptionSetting.WBP_OptionSetting_C:WidgetTree.Txt_PreviousOption.Text
-#: /Game/UI/Widgets/WBP_OptionSetting.WBP_OptionSetting_C:WidgetTree.Txt_PreviousOption.Text
-msgctxt ",204E794243C023D9B87CA28A5465D927"
-msgid "P"
-msgstr ""
-
-#. Key:	22272C6B41B0C935872BAD9D02D5F7BA
-#. SourceLocation:	/Game/UI/Widgets/WBP_OptionSetting.WBP_OptionSetting_C:WidgetTree.Txt_Value.Text
-#: /Game/UI/Widgets/WBP_OptionSetting.WBP_OptionSetting_C:WidgetTree.Txt_Value.Text
-msgctxt ",22272C6B41B0C935872BAD9D02D5F7BA"
-msgid "Value"
-msgstr ""
-
-#. Key:	1FEA01D14B953A510E1BC8B15EA5C852
-#. SourceLocation:	/Game/UI/Widgets/WBP_SliderSetting.WBP_SliderSetting_C:WidgetTree.Txt_DisplayName.Text
-#: /Game/UI/Widgets/WBP_SliderSetting.WBP_SliderSetting_C:WidgetTree.Txt_DisplayName.Text
-msgctxt ",1FEA01D14B953A510E1BC8B15EA5C852"
-msgid "Setting"
-msgstr ""
-
-#. Key:	F76AE7094BDC1B56274873B89C99953B
-#. SourceLocation:	/Game/UI/Widgets/WBP_SliderSetting.WBP_SliderSetting_C:WidgetTree.Txt_Value.Text
-#: /Game/UI/Widgets/WBP_SliderSetting.WBP_SliderSetting_C:WidgetTree.Txt_Value.Text
-msgctxt ",F76AE7094BDC1B56274873B89C99953B"
-msgid "Value"
-msgstr ""
-
-#. Key:	6B3F45EC4C12F0E21DC9808C8EB03516
-#. SourceLocation:	/Game/UI/Widgets/WBP_TabButton.WBP_TabButton_C:WidgetTree.Txt_DisplayName.Text
-#: /Game/UI/Widgets/WBP_TabButton.WBP_TabButton_C:WidgetTree.Txt_DisplayName.Text
-msgctxt ",6B3F45EC4C12F0E21DC9808C8EB03516"
-msgid "Tab"
-msgstr ""
-
-#. Key:	CB9AC7C24E4BFBDA77BFCF867DF6B637
-#. SourceLocation:	/Game/UI/Widgets/WBP_ToggleSetting.WBP_ToggleSetting_C:WidgetTree.Txt_DisplayName.Text
-#: /Game/UI/Widgets/WBP_ToggleSetting.WBP_ToggleSetting_C:WidgetTree.Txt_DisplayName.Text
-msgctxt ",CB9AC7C24E4BFBDA77BFCF867DF6B637"
-msgid "Setting"
-msgstr ""
-
-#. Key:	F2D88ECC4D2A2E2C49975EBC54648FD1
-#. SourceLocation:	/Game/UI/Widgets/WBP_ToggleSetting.WBP_ToggleSetting_C:WidgetTree.Txt_Value.Text
-#: /Game/UI/Widgets/WBP_ToggleSetting.WBP_ToggleSetting_C:WidgetTree.Txt_Value.Text
-msgctxt ",F2D88ECC4D2A2E2C49975EBC54648FD1"
-msgid "Value"
-msgstr ""
 
 #. Key:	AccessibilityTabDisplayName
 #. SourceLocation:	Localization/StringTables/SettingsStrings.csv
@@ -361,6 +285,14 @@ msgstr "Gesamtlautstärke"
 msgctxt "Settings,MusicVolume"
 msgid "Music Volume"
 msgstr "Musiklautstärke"
+
+#. Key:	OpenSettings
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Start screen button
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,OpenSettings"
+msgid "Open Settings"
+msgstr "Einstellungen öffnen"
 
 #. Key:	QualityCustom
 #. SourceLocation:	Localization/StringTables/SettingsStrings.csv
@@ -585,4 +517,3 @@ msgstr "Fenster"
 msgctxt "Settings,WindowModeWindowedFullscreen"
 msgid "Windowed Fullscreen"
 msgstr "Randloses Vollbild"
-

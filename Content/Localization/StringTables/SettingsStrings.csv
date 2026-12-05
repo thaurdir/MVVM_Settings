@@ -54,3 +54,4 @@ DiscardChangesTitle,Discard Changes?,Dialog title
 DiscardChangesBody,You have unsaved changes. Discard them?,Dialog message
 Discard,Discard,Dialog button
 Cancel,Cancel,Dialog button
+OpenSettings,Open Settings,Start screen button
