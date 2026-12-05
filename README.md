@@ -2,7 +2,13 @@
 
 A game settings menu for Unreal Engine 5.8, built with **CommonUI** and the **UMG Viewmodel (MVVM)** plugin. I'm building it as a hands-on way to learn Unreal's viewmodel workflow and data binding. The goal is a small, polished, fully navigable menu whose logic lives in C++ viewmodels instead of Blueprint.
 
-> **Status:** Work in progress. All four tabs are built and bound to C++ viewmodels. Apply, Revert, and Reset to defaults work, settings are saved to `GameUserSettings.ini` and survive a restart, and backing out with unsaved changes asks for confirmation. The menu is fully navigable with a gamepad, keyboard, or mouse, with button prompts for Xbox, PlayStation, Nintendo, and keyboard. All menu text comes from a string table, with German as a test language for longer text. A Text Size setting scales every label in the menu live, and the layout holds up in German at every text size. Tabs slide in when switched, and the focused or hovered row is highlighted. Every button (tabs, actions, option arrows, and toggles) has its own button style with hover and selected states, and Apply and Revert only appear when there are unsaved changes. Rows, buttons, sliders, and the discard-changes dialog play UI sounds routed through a sound class tree, and the volume sliders control that tree live through a sound mix. An Unreal Insights profiling pass found every case within one 60 fps frame (see [Performance](#performance)). A short demo video is the last part of Phase 6. See [Roadmap](#roadmap).
+> **Status:** Phases 1 to 6 are complete, and the stretch goals are next. All four tabs are built and bound to C++ viewmodels. Apply, Revert, and Reset to defaults work, settings are saved to `GameUserSettings.ini` and survive a restart, and backing out with unsaved changes asks for confirmation. The menu is fully navigable with a gamepad, keyboard, or mouse, with button prompts for Xbox, PlayStation, Nintendo, and keyboard. All menu text comes from a string table, with German as a test language for longer text. A Text Size setting scales every label in the menu live, and the layout holds up in German at every text size. Tabs slide in when switched, and the focused or hovered row is highlighted. Every button (tabs, actions, option arrows, and toggles) has its own button style with hover and selected states, and Apply and Revert only appear when there are unsaved changes. Rows, buttons, sliders, and the discard-changes dialog play UI sounds routed through a sound class tree, and the volume sliders control that tree live through a sound mix. An Unreal Insights profiling pass found every case within one 60 fps frame (see [Performance](#performance)). See [Roadmap](#roadmap).
+
+## Demo
+
+The whole menu with a gamepad: quality presets, live volume, input-aware prompts, Text Size reflowing the layout, Revert, and the discard-changes prompt, then the same menu in German at the largest text size.
+
+https://github.com/user-attachments/assets/401e72e4-9ece-4665-9315-d8db6577330d
 
 ## What it includes
 
@@ -273,7 +279,7 @@ Binary assets under `Content/` and the source audio are stored in Git LFS.
 - [x] **3. All four tabs:** per-tab viewmodels, a CommonUI tabbed screen, reusable row widgets, graphics preset logic
 - [x] **4. Apply, revert, and save:** persistence and an unsaved-changes confirmation dialog
 - [x] **5. Input, localization, and accessibility:** full navigation, string tables, German test language, text scaling
-- [ ] **6. Polish and profile:** transitions, focus states, and UI sounds, an Unreal Insights profiling pass (done), and a short demo video
+- [x] **6. Polish and profile:** transitions, focus states, and UI sounds, an Unreal Insights profiling pass, and a short [demo video](#demo)
 
 ### Stretch goals
 
