@@ -1,0 +1,306 @@
+// Fill out your copyright notice in the Description page of Project Settings.
+
+#include "Misc/AutomationTest.h"
+#include "Settings/SettingsGameUserSettings.h"
+#include "Settings/SettingsText.h"
+#include "UObject/StrongObjectPtr.h"
+#include "ViewModels/AccessibilitySettingsViewModel.h"
+#include "ViewModels/AudioSettingsViewModel.h"
+#include "ViewModels/ControlsSettingsViewModel.h"
+#include "ViewModels/GraphicsSettingsViewModel.h"
+#include "ViewModels/OptionSettingViewModel.h"
+#include "ViewModels/SliderSettingViewModel.h"
+#include "ViewModels/ToggleSettingViewModel.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+namespace SettingsTests
+{
+	// A settings object that isn't the engine's, so loading and saving never touch GameUserSettings.ini
+	USettingsGameUserSettings* MakeDefaultSettings()
+	{
+		USettingsGameUserSettings* Settings = NewObject<USettingsGameUserSettings>(GetTransientPackage());
+		Settings->SetToDefaults();
+		return Settings;
+	}
+}
+
+BEGIN_DEFINE_SPEC(FGraphicsSettingsViewModelSpec, "MVVM_Settings.Viewmodels.Tabs.Graphics", EAutomationTestFlags::ProductFilter | EAutomationTestFlags_ApplicationContextMask)
+	TStrongObjectPtr<UGraphicsSettingsViewModel> Graphics;
+	TArray<UOptionSettingViewModel*> GetIndividualQualities() const
+	{
+		return { Graphics->GetViewDistanceQuality(), Graphics->GetShadowQuality(), Graphics->GetTextureQuality(), Graphics->GetEffectsQuality() };
+	}
+END_DEFINE_SPEC(FGraphicsSettingsViewModelSpec)
+
+void FGraphicsSettingsViewModelSpec::Define()
+{
+	BeforeEach([this]()
+	{
+		Graphics.Reset(NewObject<UGraphicsSettingsViewModel>());
+		Graphics->Initialize();
+	});
+
+	AfterEach([this]()
+	{
+		Graphics.Reset();
+	});
+
+	Describe("Quality Preset", [this]()
+	{
+		It("sets all four quality settings", [this]()
+		{
+			Graphics->GetQualityPreset()->SetSelectedIndex(0);
+			for (const UOptionSettingViewModel* Quality : GetIndividualQualities())
+			{
+				TestEqual(*Quality->GetDisplayName().ToString(), Quality->GetSelectedIndex(), 0);
+			}
+		});
+
+		It("switches to Custom when one quality setting changes", [this]()
+		{
+			Graphics->GetQualityPreset()->SetSelectedIndex(3);
+			Graphics->GetShadowQuality()->SetSelectedIndex(1);
+
+			TestEqual(TEXT("Preset index"), Graphics->GetQualityPreset()->GetSelectedIndex(), static_cast<int32>(INDEX_NONE));
+			TestEqual(TEXT("Preset text"), Graphics->GetQualityPreset()->GetSelectedOptionText().ToString(), SETTINGS_TEXT("QualityCustom").ToString());
+			TestEqual(TEXT("Other qualities stay"), Graphics->GetTextureQuality()->GetSelectedIndex(), 3);
+		});
+
+		It("picks the matching preset when all four match again", [this]()
+		{
+			Graphics->GetQualityPreset()->SetSelectedIndex(3);
+			for (UOptionSettingViewModel* Quality : GetIndividualQualities())
+			{
+				Quality->SetSelectedIndex(2);
+			}
+			TestEqual(TEXT("Preset index"), Graphics->GetQualityPreset()->GetSelectedIndex(), 2);
+		});
+	});
+
+	It("locks Resolution in Windowed Fullscreen", [this]()
+	{
+		Graphics->GetWindowMode()->SetSelectedIndex(static_cast<int32>(EWindowMode::WindowedFullscreen));
+		TestFalse(TEXT("Windowed Fullscreen"), Graphics->GetResolution()->IsEditable());
+
+		Graphics->GetWindowMode()->SetSelectedIndex(static_cast<int32>(EWindowMode::Windowed));
+		TestTrue(TEXT("Windowed"), Graphics->GetResolution()->IsEditable());
+	});
+
+	Describe("Loading and saving", [this]()
+	{
+		It("loads mixed qualities as a Custom preset", [this]()
+		{
+			USettingsGameUserSettings* Settings = SettingsTests::MakeDefaultSettings();
+			Settings->SetViewDistanceQuality(1);
+			Settings->SetShadowQuality(2);
+			Settings->SetTextureQuality(3);
+			Settings->SetVisualEffectQuality(0);
+			Graphics->LoadFromSettings(*Settings);
+
+			TestEqual(TEXT("View distance"), Graphics->GetViewDistanceQuality()->GetSelectedIndex(), 1);
+			TestEqual(TEXT("Shadows"), Graphics->GetShadowQuality()->GetSelectedIndex(), 2);
+			TestEqual(TEXT("Textures"), Graphics->GetTextureQuality()->GetSelectedIndex(), 3);
+			TestEqual(TEXT("Effects"), Graphics->GetEffectsQuality()->GetSelectedIndex(), 0);
+			TestEqual(TEXT("Preset"), Graphics->GetQualityPreset()->GetSelectedIndex(), static_cast<int32>(INDEX_NONE));
+		});
+
+		It("clamps Cinematic quality to Epic", [this]()
+		{
+			USettingsGameUserSettings* Settings = SettingsTests::MakeDefaultSettings();
+			Settings->SetShadowQuality(4);
+			Graphics->LoadFromSettings(*Settings);
+			TestEqual(TEXT("Shadows"), Graphics->GetShadowQuality()->GetSelectedIndex(), 3);
+		});
+
+		It("snaps a frame rate limit to the closest option", [this]()
+		{
+			USettingsGameUserSettings* Settings = SettingsTests::MakeDefaultSettings();
+
+			// Options: 30, 60, 120, 144, Unlimited
+			Settings->SetFrameRateLimit(100.0f);
+			Graphics->LoadFromSettings(*Settings);
+			TestEqual(TEXT("100 snaps to 120"), Graphics->GetFrameRateLimit()->GetSelectedIndex(), 2);
+
+			Settings->SetFrameRateLimit(0.0f);
+			Graphics->LoadFromSettings(*Settings);
+			TestEqual(TEXT("0 is Unlimited"), Graphics->GetFrameRateLimit()->GetSelectedIndex(), 4);
+		});
+
+		It("saves what it loaded", [this]()
+		{
+			USettingsGameUserSettings* Source = SettingsTests::MakeDefaultSettings();
+			Source->SetFullscreenMode(EWindowMode::Windowed);
+			Source->SetFrameRateLimit(60.0f);
+			Source->SetVSyncEnabled(true);
+			Source->SetViewDistanceQuality(1);
+			Source->SetShadowQuality(2);
+			Source->SetTextureQuality(0);
+			Source->SetVisualEffectQuality(3);
+			Graphics->LoadFromSettings(*Source);
+
+			USettingsGameUserSettings* Saved = SettingsTests::MakeDefaultSettings();
+			Graphics->SaveToSettings(*Saved);
+
+			TestEqual(TEXT("Window mode"), static_cast<int32>(Saved->GetFullscreenMode()), static_cast<int32>(EWindowMode::Windowed));
+			TestEqual(TEXT("Frame rate limit"), Saved->GetFrameRateLimit(), 60.0f);
+			TestTrue(TEXT("VSync"), Saved->IsVSyncEnabled());
+			TestEqual(TEXT("View distance"), Saved->GetViewDistanceQuality(), 1);
+			TestEqual(TEXT("Shadows"), Saved->GetShadowQuality(), 2);
+			TestEqual(TEXT("Textures"), Saved->GetTextureQuality(), 0);
+			TestEqual(TEXT("Effects"), Saved->GetVisualEffectQuality(), 3);
+		});
+	});
+}
+
+BEGIN_DEFINE_SPEC(FAudioSettingsViewModelSpec, "MVVM_Settings.Viewmodels.Tabs.Audio", EAutomationTestFlags::ProductFilter | EAutomationTestFlags_ApplicationContextMask)
+	TStrongObjectPtr<UAudioSettingsViewModel> Audio;
+END_DEFINE_SPEC(FAudioSettingsViewModelSpec)
+
+void FAudioSettingsViewModelSpec::Define()
+{
+	BeforeEach([this]()
+	{
+		Audio.Reset(NewObject<UAudioSettingsViewModel>());
+		Audio->Initialize();
+	});
+
+	AfterEach([this]()
+	{
+		Audio.Reset();
+	});
+
+	It("loads and saves the four volumes", [this]()
+	{
+		USettingsGameUserSettings* Source = SettingsTests::MakeDefaultSettings();
+		Source->MasterVolume = 0.8f;
+		Source->MusicVolume = 0.6f;
+		Source->EffectsVolume = 0.4f;
+		Source->DialogueVolume = 0.2f;
+		Audio->LoadFromSettings(*Source);
+
+		USettingsGameUserSettings* Saved = SettingsTests::MakeDefaultSettings();
+		Audio->SaveToSettings(*Saved);
+
+		TestEqual(TEXT("Master"), Saved->MasterVolume, 0.8f);
+		TestEqual(TEXT("Music"), Saved->MusicVolume, 0.6f);
+		TestEqual(TEXT("Effects"), Saved->EffectsVolume, 0.4f);
+		TestEqual(TEXT("Dialogue"), Saved->DialogueVolume, 0.2f);
+	});
+
+	It("clamps saved volumes outside 0 to 1", [this]()
+	{
+		USettingsGameUserSettings* Source = SettingsTests::MakeDefaultSettings();
+		Source->MasterVolume = 1.5f;
+		Source->MusicVolume = -0.5f;
+		Audio->LoadFromSettings(*Source);
+
+		TestEqual(TEXT("Master"), Audio->GetMasterVolume()->GetValue(), 1.0f);
+		TestEqual(TEXT("Music"), Audio->GetMusicVolume()->GetValue(), 0.0f);
+	});
+}
+
+BEGIN_DEFINE_SPEC(FControlsSettingsViewModelSpec, "MVVM_Settings.Viewmodels.Tabs.Controls", EAutomationTestFlags::ProductFilter | EAutomationTestFlags_ApplicationContextMask)
+	TStrongObjectPtr<UControlsSettingsViewModel> Controls;
+END_DEFINE_SPEC(FControlsSettingsViewModelSpec)
+
+void FControlsSettingsViewModelSpec::Define()
+{
+	BeforeEach([this]()
+	{
+		Controls.Reset(NewObject<UControlsSettingsViewModel>());
+		Controls->Initialize();
+	});
+
+	AfterEach([this]()
+	{
+		Controls.Reset();
+	});
+
+	It("only lets Vibration be edited while a gamepad is in use", [this]()
+	{
+		Controls->SetUsingGamepad(false);
+		TestFalse(TEXT("Mouse and keyboard"), Controls->GetVibration()->IsEditable());
+
+		Controls->SetUsingGamepad(true);
+		TestTrue(TEXT("Gamepad"), Controls->GetVibration()->IsEditable());
+	});
+
+	It("loads and saves its settings", [this]()
+	{
+		USettingsGameUserSettings* Source = SettingsTests::MakeDefaultSettings();
+		Source->LookSensitivity = 2.5f;
+		Source->bInvertY = true;
+		Source->bVibration = false;
+		Controls->LoadFromSettings(*Source);
+
+		USettingsGameUserSettings* Saved = SettingsTests::MakeDefaultSettings();
+		Controls->SaveToSettings(*Saved);
+
+		TestEqual(TEXT("Look sensitivity"), Saved->LookSensitivity, 2.5f);
+		TestTrue(TEXT("Invert Y"), Saved->bInvertY);
+		TestFalse(TEXT("Vibration"), Saved->bVibration);
+	});
+}
+
+BEGIN_DEFINE_SPEC(FAccessibilitySettingsViewModelSpec, "MVVM_Settings.Viewmodels.Tabs.Accessibility", EAutomationTestFlags::ProductFilter | EAutomationTestFlags_ApplicationContextMask)
+	TStrongObjectPtr<UAccessibilitySettingsViewModel> Accessibility;
+END_DEFINE_SPEC(FAccessibilitySettingsViewModelSpec)
+
+void FAccessibilitySettingsViewModelSpec::Define()
+{
+	BeforeEach([this]()
+	{
+		Accessibility.Reset(NewObject<UAccessibilitySettingsViewModel>());
+		Accessibility->Initialize();
+	});
+
+	AfterEach([this]()
+	{
+		Accessibility.Reset();
+	});
+
+	It("only lets Subtitle Background be edited while Subtitles is on", [this]()
+	{
+		Accessibility->GetSubtitles()->SetValue(false);
+		TestFalse(TEXT("Subtitles off"), Accessibility->GetSubtitleBackground()->IsEditable());
+
+		Accessibility->GetSubtitles()->SetValue(true);
+		TestTrue(TEXT("Subtitles on"), Accessibility->GetSubtitleBackground()->IsEditable());
+	});
+
+	It("loads and saves its settings", [this]()
+	{
+		USettingsGameUserSettings* Source = SettingsTests::MakeDefaultSettings();
+		Source->TextSize = ESettingsTextSize::ExtraLarge;
+		Source->bSubtitles = false;
+		Source->bSubtitleBackground = false;
+		Source->ColorblindMode = ESettingsColorblindMode::Tritanopia;
+		Accessibility->LoadFromSettings(*Source);
+
+		TestFalse(TEXT("Subtitle Background locked after loading"), Accessibility->GetSubtitleBackground()->IsEditable());
+
+		USettingsGameUserSettings* Saved = SettingsTests::MakeDefaultSettings();
+		Accessibility->SaveToSettings(*Saved);
+
+		TestEqual(TEXT("Text size"), static_cast<int32>(Saved->TextSize), static_cast<int32>(ESettingsTextSize::ExtraLarge));
+		TestFalse(TEXT("Subtitles"), Saved->bSubtitles);
+		TestFalse(TEXT("Subtitle background"), Saved->bSubtitleBackground);
+		TestEqual(TEXT("Colorblind mode"), static_cast<int32>(Saved->ColorblindMode), static_cast<int32>(ESettingsColorblindMode::Tritanopia));
+	});
+
+	It("selects the matching option when loading a colorblind mode", [this]()
+	{
+		USettingsGameUserSettings* Source = SettingsTests::MakeDefaultSettings();
+		Source->ColorblindMode = ESettingsColorblindMode::Protanopia;
+		Accessibility->LoadFromSettings(*Source);
+
+		TestEqual(TEXT("Protanopia's option index"), Accessibility->GetColorblindMode()->GetSelectedIndex(), 2);
+		// Catches the options list falling out of order with the enum
+		TestEqual(TEXT("Protanopia's option text"),
+			Accessibility->GetColorblindMode()->GetSelectedOptionText().ToString(),
+			SETTINGS_TEXT("ColorblindProtanopia").ToString());
+	});
+}
+
+#endif

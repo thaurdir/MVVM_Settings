@@ -36,7 +36,7 @@ The menu follows Model–View–ViewModel:
 - **Viewmodels:** C++ classes deriving from `UMVVMViewModelBase`, one per tab, owned by a parent `USettingsViewModel` that tracks unsaved changes. They load from the model and write back only on Apply.
 - **Views:** CommonUI widgets that bind to viewmodel properties. Properties are marked `FieldNotify`, so the UI updates automatically when a value changes. Widgets call viewmodel setters when the player changes something and never touch save data directly.
 
-Keeping the logic out of the widgets means the viewmodels can be tested without any UI, and a second view could reuse the same viewmodels.
+Keeping the logic out of the widgets means the viewmodels can be tested without any UI (see [Running the tests](#running-the-tests)), and a second view could reuse the same viewmodels.
 
 _A diagram and a walkthrough of how one setting flows from the save file to the screen will be added later._
 
@@ -246,6 +246,22 @@ The settings screen adds bookmarks that show up in the Insights Log view (`Setti
 4. Launch the editor from Visual Studio, or open `MVVM_Settings.uproject` directly.
 5. To see the menu in German, set Editor Preferences → Region & Language → *Preview Game Language* to German before playing, or launch a standalone game with `-culture=de`.
 
+### Running the tests
+
+The viewmodels have automation tests in `Source/MVVM_SettingsTests`, an editor-only module, so they never ship with the game. They create viewmodels directly, without any widgets, and cover:
+
+- **Rows:** clamping, dirty tracking, Revert and committing a baseline, option wrapping, and that a change notifies MVVM bindings once (through the same FieldNotify delegates the bindings use)
+- **Tabs:** the quality preset and its four settings, the settings that lock others (Resolution, Subtitle Background, Vibration), and loading and saving each tab
+- **Root:** unsaved-change tracking, Revert across tabs, Reset to defaults, and finding tabs by ID
+
+Loading and saving go through a temporary settings object, so the tests never change `GameUserSettings.ini`. `ApplyChanges` isn't tested for the same reason.
+
+To run them in the editor, open Tools → Session Frontend → Automation and run `MVVM_Settings`. From the command line:
+
+```
+UnrealEditor-Cmd.exe MVVM_Settings.uproject -ExecCmds="Automation RunTests MVVM_Settings; Quit" -unattended -nullrhi -nosplash
+```
+
 ## Project layout
 
 ```
@@ -267,6 +283,7 @@ Content/UI/ActionBar/              Action button, with its button and text style
 Source/MVVM_Settings/Settings/     User settings class (the model), UI and audio subsystems, audio project settings, and the string table macro
 Source/MVVM_Settings/ViewModels/   Root, tab, and row viewmodels
 Source/MVVM_Settings/UI/           C++ base classes for widgets and the scalable text block
+Source/MVVM_SettingsTests/         Editor-only automation tests for the viewmodels
 SourceAssets/Audio/                Original sound files the menu sounds were imported from
 ```
 
@@ -289,7 +306,7 @@ Binary assets under `Content/` and the source audio are stored in Git LFS.
 - [ ] **Language setting** to switch the game's language at runtime, listing every culture with compiled translations
 - [ ] **Enhanced Input comparison:** CommonUI's data-table input actions versus its Enhanced Input support
 - [ ] **Brightness calibration screen**
-- [ ] **Automated viewmodel tests**
+- [x] **Automated viewmodel tests** (see [Running the tests](#running-the-tests))
 - [ ] **A second compact view** bound to the same viewmodels
 
 ## Credits
