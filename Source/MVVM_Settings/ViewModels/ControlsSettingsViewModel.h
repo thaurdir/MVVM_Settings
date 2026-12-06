@@ -6,6 +6,7 @@
 #include "ViewModels/SettingsTabViewModelBase.h"
 #include "ControlsSettingsViewModel.generated.h"
 
+class UOptionSettingViewModel;
 class USliderSettingViewModel;
 class UToggleSettingViewModel;
 
@@ -23,6 +24,7 @@ public:
 	USliderSettingViewModel* GetLookSensitivity() const { return LookSensitivity; }
 	UToggleSettingViewModel* GetInvertY() const { return InvertY; }
 	UToggleSettingViewModel* GetVibration() const { return Vibration; }
+	UOptionSettingViewModel* GetButtonPrompts() const { return ButtonPrompts; }
 	
 	void SetUsingGamepad(bool bUsingGamepad);
 
@@ -35,4 +37,7 @@ private:
 	
 	UPROPERTY(BlueprintReadOnly, FieldNotify, Category = "Controls", meta = (AllowPrivateAccess))
 	TObjectPtr<UToggleSettingViewModel> Vibration;
+	
+	UPROPERTY(BlueprintReadOnly, FieldNotify, Category = "Controls", meta = (AllowPrivateAccess))
+	TObjectPtr<UOptionSettingViewModel> ButtonPrompts;
 };

@@ -9,6 +9,8 @@
 #include "ProfilingDebugging/CpuProfilerTrace.h"
 #include "ProfilingDebugging/MiscTrace.h"
 #include "Settings/SettingsAudioSubsystem.h"
+#include "Settings/SettingsGameUserSettings.h"
+#include "Settings/SettingsInputSubsystem.h"
 #include "Settings/SettingsUISubsystem.h"
 #include "UI/ConfirmationDialogWidget.h"
 #include "View/MVVMView.h"
@@ -72,6 +74,9 @@ void USettingsScreenWidget::NativeOnInitialized()
 		Volume->OnValueChanged.AddUObject(this, &ThisClass::HandleVolumeChanged);
 	}
 
+	// Button prompts preview live too, so the new icons show as soon as the option changes
+	SettingsViewModel->GetControls()->GetButtonPrompts()->OnValueChanged.AddUObject(this, &ThisClass::HandleButtonPromptsChanged);
+
 	// Gamepad-only settings follow the active input method
 	if (UCommonInputSubsystem* InputSubsystem = UCommonInputSubsystem::Get(GetOwningLocalPlayer()))
 	{
@@ -117,6 +122,15 @@ void USettingsScreenWidget::HandleDiscardChangesResult(bool bConfirmed)
 void USettingsScreenWidget::HandleInputMethodChanged(ECommonInputType InputType)
 {
 	SettingsViewModel->GetControls()->SetUsingGamepad(InputType == ECommonInputType::Gamepad);
+}
+
+void USettingsScreenWidget::HandleButtonPromptsChanged(USettingViewModelBase* Setting)
+{
+	if (USettingsInputSubsystem* InputSubsystem = USettingsInputSubsystem::Get(GetOwningLocalPlayer()))
+	{
+		const int32 SelectedIndex = CastChecked<UOptionSettingViewModel>(Setting)->GetSelectedIndex();
+		InputSubsystem->SetButtonPrompts(static_cast<ESettingsButtonPrompts>(SelectedIndex));
+	}
 }
 
 void USettingsScreenWidget::HandleVolumeChanged(USettingViewModelBase* Setting)

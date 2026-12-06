@@ -18,14 +18,14 @@ A pause-menu style settings screen with four tabs:
 | --- | --- | --- |
 | Graphics | Window mode, resolution, quality preset, frame-rate limit, VSync | Option lists and dependent values (a preset changes the individual settings) |
 | Audio | Master, music, effects, and dialogue volume | Two-way slider binding with live preview |
-| Controls | Look sensitivity, invert Y, vibration | Bools and floats; gamepad-only settings |
+| Controls | Look sensitivity, invert Y, vibration, button prompts | Bools, floats, and an option; gamepad-only settings |
 | Accessibility | Text size, subtitles, subtitle background, colorblind mode | Text scaling that reflows the whole menu |
 
 Plus:
 
 - **Apply, Revert, and Reset to defaults**, with a "discard changes?" prompt when backing out with unsaved edits
 - **Persistence** through a `UGameUserSettings` subclass: graphics use the engine's own fields, and the other tabs' settings are added as `Config` properties
-- **Gamepad, keyboard, and mouse navigation**, with shoulder-button tab switching and input-aware button prompts
+- **Gamepad, keyboard, and mouse navigation**, with shoulder-button tab switching and input-aware button prompts, plus a Button Prompts option to pick the gamepad icons
 - **Localization** through string tables, with a German test language to prove the layout holds up with longer text
 
 ## Architecture
@@ -76,8 +76,9 @@ Examples of settings that depend on others:
 - **UI sounds:** `USettingRowWidget` plays its *Highlight Sound* when a row is highlighted by navigation or mouse hover, but not when focus is set directly (like the first row on a tab switch), so it never overlaps the tab sound. Buttons play their style's *Pressed* sound, which covers clicks, gamepad Accept, and input action shortcuts; the toggle's style plays one sound for turning on (*Pressed*) and another for turning off (*Selected Pressed*). Sliders tick once per gamepad or keyboard step and once at the end of a mouse drag, and the discard-changes dialog plays a sound when it opens. Every UI sound is in `SC_UI`, part of a sound class tree that mirrors the Audio tab's volume sliders (`SC_Master` → `SC_Music`, `SC_Effects` → `SC_UI`, `SC_Dialogue`).
 - **Tab transitions:** the tab switcher slides between tabs horizontally with a short *Cubic Out* transition.
 - **Shortcuts:** P (or Start / Options) opens the settings from the start screen. The shoulder buttons (or Q/E) switch tabs, with their prompts beside the tab buttons. Apply, Revert, and Reset have their own input actions in `DT_UIInputActions`.
-- **Button prompts:** one controller data asset per input type (keyboard and mouse, Xbox, PlayStation, Nintendo) maps each key to an icon, and CommonUI swaps the prompts when the active input changes.
-- **Gamepad-only settings:** the screen listens for input method changes and tells the Controls viewmodel, which makes Vibration editable only while a gamepad is in use.
+- **Button prompts:** one controller data asset per input type (keyboard and mouse, Xbox, PlayStation, Nintendo) maps each key to an icon, and CommonUI swaps the prompts when the active input changes. All four are registered for Windows in Common Input Settings, since a gamepad with no controller data on the platform shows blank prompts.
+- **Button Prompts option:** the Controls tab picks the gamepad icons (Auto, Xbox, PlayStation, Nintendo). `USettingsInputSubsystem` (a local player subsystem) applies the saved choice when the player is created, and the settings screen calls it whenever the option changes, so the icons preview live and Revert, Reset, and discarding changes restore them. It calls `UCommonInputSubsystem::SetGamepadInputType`, and switches back to the chosen gamepad if CommonUI detects a different controller; Auto uses whatever CommonUI detected last. The gamepad names are set in *Project Settings → Game → Settings Input* (`USettingsInputConfig`), each a dropdown of the registered names. CommonUI only detects a controller's type from each controller data's *Gamepad Hardware Id Mapping*, which these don't have yet, so Auto currently shows the default (Xbox).
+- **Gamepad-only settings:** the screen listens for input method changes and tells the Controls viewmodel, which makes Vibration and Button Prompts editable only while a gamepad is in use.
 
 ### Text scaling
 
@@ -205,6 +206,8 @@ The settings screen adds bookmarks that show up in the Insights Log view (`Setti
 - **A row instance can keep a stale *Desired Focus Widget*:** the property is saved on each row placed in a tab, but the instance doesn't show it in the Details panel, so after the toggle's button was replaced its instances still pointed at nothing. `USettingRowWidget` falls back to the row class's own setting when the instance's doesn't resolve, and logs a warning if neither is set.
 - **If a *Desired Focus Widget* change reverts on compile,** close and reopen the widget. The editor's preview can go stale and write the value to an old class.
 - **Slate's focus rectangle only shows after navigation:** with the default *Render Focus Rule* (*Navigation Only*), a row focused by a tab switch had no outline but a row reached with the D-pad did, and only the slider drew one. With a custom focus state in place, *Never* removes the mismatch.
+- **Changing the gamepad type moves focus:** CommonUI treats `SetGamepadInputType` as an input method change, and the active screen refocuses its desired focus target right away, so changing Button Prompts sent focus to the first row. `USettingsInputSubsystem` remembers the focused widget before the change and restores it afterwards.
+- **A subsystem dependency sets the startup order, not the shutdown order:** `InitializeDependency` made CommonUI's input subsystem start first, but it had already shut down when `USettingsInputSubsystem::Deinitialize` ran, so unsubscribing from its gamepad-detection event crashed when PIE stopped. Listeners added with `AddUObject` are skipped once destroyed, so there's no need to unsubscribe.
 - ***Default Gamepad Name* must match a controller data's *Gamepad Name*,** not its display name. The valid names are the ones in the controller data's *Gamepad Name* dropdown (`Generic` plus each platform with a dedicated gamepad, such as `XSX`, `PS5`, and `Switch2`). The Common Input Settings field is typed in by hand and isn't checked, so a typo just leaves the prompts blank.
 
 ### Layout and text scaling
@@ -253,7 +256,7 @@ The settings screen adds bookmarks that show up in the Insights Log view (`Setti
 The viewmodels have automation tests in `Source/MVVM_SettingsTests`, an editor-only module, so they never ship with the game. They create viewmodels directly, without any widgets, and cover:
 
 - **Rows:** clamping, dirty tracking, Revert and committing a baseline, option wrapping, and that a change notifies MVVM bindings once (through the same FieldNotify delegates the bindings use)
-- **Tabs:** the quality preset and its four settings, the settings that lock others (Resolution, Subtitle Background, Vibration), and loading and saving each tab
+- **Tabs:** the quality preset and its four settings, the settings that lock others (Resolution, Subtitle Background, Vibration, Button Prompts), and loading and saving each tab
 - **Root:** unsaved-change tracking, Revert across tabs, Reset to defaults, and finding tabs by ID
 
 Loading and saving go through a temporary settings object, so the tests never change `GameUserSettings.ini`. `ApplyChanges` isn't tested for the same reason.
@@ -282,7 +285,7 @@ Content/UI/Tabs/                   Tab list and tab button, with their button an
 Content/UI/Pages/                  One page widget per settings tab
 Content/UI/Rows/                   Option, slider, and toggle rows, the row button, and their styles
 Content/UI/ActionBar/              Action button, with its button and text styles
-Source/MVVM_Settings/Settings/     User settings class (the model), UI and audio subsystems, audio project settings, and the string table macro
+Source/MVVM_Settings/Settings/     User settings class (the model), UI, audio, and input subsystems, audio and input project settings, and the string table macro
 Source/MVVM_Settings/ViewModels/   Root, tab, and row viewmodels
 Source/MVVM_Settings/UI/           C++ base classes for widgets and the scalable text block
 Source/MVVM_SettingsTests/         Editor-only automation tests for the viewmodels
@@ -303,7 +306,7 @@ Binary assets under `Content/` and the source audio are stored in Git LFS.
 ### Stretch goals
 
 - [ ] **Key remapping** with Enhanced Input
-- [ ] **Button Prompts option** to pick the gamepad icon style (Auto, Xbox, PlayStation, Nintendo)
+- [x] **Button Prompts option** to pick the gamepad icon style (Auto, Xbox, PlayStation, Nintendo)
 - [x] **Tab switching prompts:** action widgets beside the tab buttons showing Q/E and LB/RB
 - [ ] **Language setting** to switch the game's language at runtime, listing every culture with compiled translations
 - [ ] **Enhanced Input comparison:** CommonUI's data-table input actions versus its Enhanced Input support

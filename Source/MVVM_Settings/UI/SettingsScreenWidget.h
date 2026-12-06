@@ -46,6 +46,7 @@ protected:
 private:
 	void HandleDiscardChangesResult(bool bConfirmed);
 	void HandleInputMethodChanged(ECommonInputType InputType);
+	void HandleButtonPromptsChanged(USettingViewModelBase* Setting);
 	void HandleTextSizeChanged(USettingViewModelBase* Setting);
 	void HandleVolumeChanged(USettingViewModelBase* Setting);
 

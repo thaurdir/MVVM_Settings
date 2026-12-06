@@ -217,13 +217,15 @@ void FControlsSettingsViewModelSpec::Define()
 		Controls.Reset();
 	});
 
-	It("only lets Vibration be edited while a gamepad is in use", [this]()
+	It("only lets Vibration and Button Prompts be edited while a gamepad is in use", [this]()
 	{
 		Controls->SetUsingGamepad(false);
-		TestFalse(TEXT("Mouse and keyboard"), Controls->GetVibration()->IsEditable());
+		TestFalse(TEXT("Vibration with mouse and keyboard"), Controls->GetVibration()->IsEditable());
+		TestFalse(TEXT("Button Prompts with mouse and keyboard"), Controls->GetButtonPrompts()->IsEditable());
 
 		Controls->SetUsingGamepad(true);
-		TestTrue(TEXT("Gamepad"), Controls->GetVibration()->IsEditable());
+		TestTrue(TEXT("Vibration with a gamepad"), Controls->GetVibration()->IsEditable());
+		TestTrue(TEXT("Button Prompts with a gamepad"), Controls->GetButtonPrompts()->IsEditable());
 	});
 
 	It("loads and saves its settings", [this]()
@@ -232,6 +234,7 @@ void FControlsSettingsViewModelSpec::Define()
 		Source->LookSensitivity = 2.5f;
 		Source->bInvertY = true;
 		Source->bVibration = false;
+		Source->ButtonPrompts = ESettingsButtonPrompts::Nintendo;
 		Controls->LoadFromSettings(*Source);
 
 		USettingsGameUserSettings* Saved = SettingsTests::MakeDefaultSettings();
@@ -240,6 +243,19 @@ void FControlsSettingsViewModelSpec::Define()
 		TestEqual(TEXT("Look sensitivity"), Saved->LookSensitivity, 2.5f);
 		TestTrue(TEXT("Invert Y"), Saved->bInvertY);
 		TestFalse(TEXT("Vibration"), Saved->bVibration);
+		TestEqual(TEXT("Button prompts"), static_cast<int32>(Saved->ButtonPrompts), static_cast<int32>(ESettingsButtonPrompts::Nintendo));
+	});
+
+	It("lists the button prompt options in the same order as the setting", [this]()
+	{
+		USettingsGameUserSettings* Source = SettingsTests::MakeDefaultSettings();
+		TestEqual(TEXT("Defaults to Auto"), static_cast<int32>(Source->ButtonPrompts), static_cast<int32>(ESettingsButtonPrompts::Auto));
+
+		Source->ButtonPrompts = ESettingsButtonPrompts::PlayStation;
+		Controls->LoadFromSettings(*Source);
+		TestEqual(TEXT("PlayStation's option text"),
+			Controls->GetButtonPrompts()->GetSelectedOptionText().ToString(),
+			SETTINGS_TEXT("ButtonPromptsPlayStation").ToString());
 	});
 }
 

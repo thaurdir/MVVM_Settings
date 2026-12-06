@@ -36,6 +36,7 @@ void USettingsGameUserSettings::ResetProjectSettings()
 	LookSensitivity = 1.0f;
 	bInvertY = false;
 	bVibration = true;
+	ButtonPrompts = ESettingsButtonPrompts::Auto;
 
 	TextSize = ESettingsTextSize::Default;
 	bSubtitles = true;

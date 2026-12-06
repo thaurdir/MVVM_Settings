@@ -24,6 +24,16 @@ enum class ESettingsColorblindMode : uint8
 	Tritanopia
 };
 
+// Which gamepad's button icons the prompts show. Auto leaves it to CommonUI's gamepad detection
+UENUM(BlueprintType)
+enum class ESettingsButtonPrompts : uint8
+{
+	Auto,
+	Xbox,
+	PlayStation,
+	Nintendo
+};
+
 /**
  * The project's user settings, saved to GameUserSettings.ini. Graphics use the engine's own
  * fields; the other tabs' settings are added here as Config properties.
@@ -64,6 +74,9 @@ public:
 
 	UPROPERTY(Config, BlueprintReadOnly, Category = "Controls")
 	bool bVibration;
+
+	UPROPERTY(Config, BlueprintReadOnly, Category = "Controls")
+	ESettingsButtonPrompts ButtonPrompts;
 
 	// Accessibility
 	UPROPERTY(Config, BlueprintReadOnly, Category = "Accessibility")

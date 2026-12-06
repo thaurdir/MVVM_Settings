@@ -35,6 +35,11 @@ DialogueVolume,Dialogue Volume,Setting name
 LookSensitivity,Look Sensitivity,Setting name
 InvertY,Invert Y Axis,Setting name
 Vibration,Vibration,Setting name
+ButtonPrompts,Button Prompts,Setting name
+ButtonPromptsAuto,Auto,Button prompts option
+ButtonPromptsXbox,Xbox,Button prompts option
+ButtonPromptsPlayStation,PlayStation,Button prompts option
+ButtonPromptsNintendo,Nintendo,Button prompts option
 TextSize,Text Size,Setting name
 TextSizeSmall,Small,Text size option
 TextSizeDefault,Default,Text size option

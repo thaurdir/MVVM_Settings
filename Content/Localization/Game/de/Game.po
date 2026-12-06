@@ -3,8 +3,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-12-05 23:21\n"
-"PO-Revision-Date: 2026-12-05 15:24-0800\n"
+"POT-Creation-Date: 2026-12-06 05:00\n"
+"PO-Revision-Date: 2026-12-05 21:02-0800\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: de\n"
@@ -93,6 +93,46 @@ msgstr "Übernehmen"
 msgctxt "Settings,AudioTabDisplayName"
 msgid "Audio"
 msgstr "Audio"
+
+#. Key:	ButtonPrompts
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Setting name
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,ButtonPrompts"
+msgid "Button Prompts"
+msgstr "Tastensymbole"
+
+#. Key:	ButtonPromptsAuto
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Button prompts option
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,ButtonPromptsAuto"
+msgid "Auto"
+msgstr "Automatisch"
+
+#. Key:	ButtonPromptsNintendo
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Button prompts option
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,ButtonPromptsNintendo"
+msgid "Nintendo"
+msgstr "Nintendo"
+
+#. Key:	ButtonPromptsPlayStation
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Button prompts option
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,ButtonPromptsPlayStation"
+msgid "PlayStation"
+msgstr "PlayStation"
+
+#. Key:	ButtonPromptsXbox
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Button prompts option
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,ButtonPromptsXbox"
+msgid "Xbox"
+msgstr "Xbox"
 
 #. Key:	Cancel
 #. SourceLocation:	Localization/StringTables/SettingsStrings.csv

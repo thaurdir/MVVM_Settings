@@ -4,6 +4,7 @@
 
 #include "Settings/SettingsGameUserSettings.h"
 #include "Settings/SettingsText.h"
+#include "ViewModels/OptionSettingViewModel.h"
 #include "ViewModels/SliderSettingViewModel.h"
 #include "ViewModels/ToggleSettingViewModel.h"
 
@@ -22,6 +23,16 @@ void UControlsSettingsViewModel::Initialize()
 
 	Vibration = CreateSetting<UToggleSettingViewModel>(SETTINGS_TEXT("Vibration"));
 	Vibration->Configure(true);
+
+	ButtonPrompts = CreateSetting<UOptionSettingViewModel>(SETTINGS_TEXT("ButtonPrompts"));
+	ButtonPrompts->Configure(
+		{
+			SETTINGS_TEXT("ButtonPromptsAuto"),
+			SETTINGS_TEXT("ButtonPromptsXbox"),
+			SETTINGS_TEXT("ButtonPromptsPlayStation"),
+			SETTINGS_TEXT("ButtonPromptsNintendo")
+		},
+		static_cast<int32>(ESettingsButtonPrompts::Auto));
 }
 
 void UControlsSettingsViewModel::LoadFromSettings(const USettingsGameUserSettings& UserSettings)
@@ -29,6 +40,7 @@ void UControlsSettingsViewModel::LoadFromSettings(const USettingsGameUserSetting
 	LookSensitivity->SetValue(UserSettings.LookSensitivity);
 	InvertY->SetValue(UserSettings.bInvertY);
 	Vibration->SetValue(UserSettings.bVibration);
+	ButtonPrompts->SetSelectedIndex(static_cast<int32>(UserSettings.ButtonPrompts));
 }
 
 void UControlsSettingsViewModel::SaveToSettings(USettingsGameUserSettings& UserSettings) const
@@ -36,11 +48,13 @@ void UControlsSettingsViewModel::SaveToSettings(USettingsGameUserSettings& UserS
 	UserSettings.LookSensitivity = LookSensitivity->GetValue();
 	UserSettings.bInvertY = InvertY->GetValue();
 	UserSettings.bVibration = Vibration->GetValue();
+	UserSettings.ButtonPrompts = static_cast<ESettingsButtonPrompts>(ButtonPrompts->GetSelectedIndex());
 }
 
 void UControlsSettingsViewModel::SetUsingGamepad(bool bUsingGamepad)
 {
-	// Vibration is only editable while a gamepad is in use
+	// Vibration and Button Prompts only affect gamepads, so they're only editable while one is in use
 	Vibration->SetIsEditable(bUsingGamepad);
+	ButtonPrompts->SetIsEditable(bUsingGamepad);
 }
 
