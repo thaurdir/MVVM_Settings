@@ -15,14 +15,12 @@ void USettingRowWidget::NativeOnInitialized()
 	Super::NativeOnInitialized();
 
 	// Row instances placed in a tab widget can keep a stale Desired Focus Widget from before the row was edited,
-	// and the instance doesn't expose it in the Details panel. Fall back to the row class's own setting
-	if (!GetDesiredFocusWidget())
+	// and the instance doesn't expose it in the Details panel. Always use the row class's own setting,
+	// including None for a row that takes focus itself
+	const FName DefaultFocusName = GetClass()->GetDefaultObject<UUserWidget>()->GetDesiredFocusWidgetName();
+	if (GetDesiredFocusWidgetName() != DefaultFocusName)
 	{
-		const FName DefaultFocusName = GetClass()->GetDefaultObject<UUserWidget>()->GetDesiredFocusWidgetName();
-		if (!DefaultFocusName.IsNone())
-		{
-			SetDesiredFocusWidget(DefaultFocusName);
-		}
+		SetDesiredFocusWidget(DefaultFocusName);
 	}
 }
 
@@ -67,22 +65,62 @@ FNavigationReply USettingRowWidget::NativeOnNavigation(const FGeometry& MyGeomet
 			return FNavigationReply::Explicit(Target);
 		}
 	}
+	else if ((Direction == EUINavigation::Left || Direction == EUINavigation::Right) && ImplementsStepValue())
+	{
+		if (StepValue(Direction == EUINavigation::Right ? 1 : -1) && ValueStepSound.GetResourceObject())
+		{
+			FSlateApplication::Get().PlaySound(ValueStepSound, InNavigationEvent.GetUserIndex());
+		}
+
+		// Stop even when nothing changed, like on a locked row, so focus doesn't move to another widget
+		return FNavigationReply::Stop();
+	}
 
 	return Super::NativeOnNavigation(MyGeometry, InNavigationEvent, InDefaultReply);
 }
 
+FReply USettingRowWidget::NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent)
+{
+	// One step per press. Slate turns held keys into navigation events without their repeat flag,
+	// so repeats of left and right are swallowed here before they become navigation
+	if (InKeyEvent.IsRepeat() && ImplementsStepValue())
+	{
+		const EUINavigation Direction = FSlateApplication::Get().GetNavigationDirectionFromKey(InKeyEvent);
+		if (Direction == EUINavigation::Left || Direction == EUINavigation::Right)
+		{
+			return FReply::Handled();
+		}
+	}
+
+	return Super::NativeOnKeyDown(InGeometry, InKeyEvent);
+}
+
+bool USettingRowWidget::ImplementsStepValue() const
+{
+	return GetClass()->IsFunctionImplementedInScript(GET_FUNCTION_NAME_CHECKED(USettingRowWidget, StepValue));
+}
+
 TSharedPtr<SWidget> USettingRowWidget::GetNavigationTarget() const
 {
-	if (!IsVisible() || !GetIsEnabled())
+	if (!bNavigable || !IsVisible() || !GetIsEnabled())
 	{
 		return nullptr;
 	}
 
 	// Same target the row forwards focus to on a tab switch
 	const UWidget* Target = GetDesiredFocusWidget();
+
+	// A focusable row with no Desired Focus Widget takes focus itself, like the option row,
+	// so Accept has no button to press and left and right reach Step Value directly
+	if (!Target && IsFocusable())
+	{
+		const TSharedPtr<SWidget> RowWidget = GetCachedWidget();
+		return RowWidget.IsValid() && RowWidget->SupportsKeyboardFocus() ? RowWidget : nullptr;
+	}
+
 	if (!Target)
 	{
-		UE_LOG(LogSettingRow, Warning, TEXT("%s: no Desired Focus Widget set, so navigation skips this row. Set it in the row widget's Details."),
+		UE_LOG(LogSettingRow, Warning, TEXT("%s: no Desired Focus Widget set and the row isn't focusable, so navigation skips this row. Set one in the row widget's Details, or tick Is Focusable."),
 			*GetName());
 		return nullptr;
 	}
