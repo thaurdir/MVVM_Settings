@@ -2,7 +2,7 @@
 
 A game settings menu for Unreal Engine 5.8, built with **CommonUI** and the **UMG Viewmodel (MVVM)** plugin. I'm building it as a hands-on way to learn Unreal's viewmodel workflow and data binding. The goal is a small, polished, fully navigable menu whose logic lives in C++ viewmodels instead of Blueprint.
 
-> **Status:** Phases 1 to 6 are complete, and the stretch goals are next. All four tabs are built and bound to C++ viewmodels. Apply, Revert, and Reset to defaults work, settings are saved to `GameUserSettings.ini` and survive a restart, and backing out with unsaved changes asks for confirmation. The menu is fully navigable with a gamepad, keyboard, or mouse, with button prompts for Xbox, PlayStation, Nintendo, and keyboard. All menu text comes from a string table, with German as a test language for longer text. A Text Size setting scales every label in the menu live, and the layout holds up in German at every text size. Tabs slide in when switched, and the focused or hovered row is highlighted. Every button (tabs, actions, option arrows, and toggles) has its own button style with hover and selected states, and Apply and Revert only appear when there are unsaved changes. Rows, buttons, sliders, and the discard-changes dialog play UI sounds routed through a sound class tree, and the volume sliders control that tree live through a sound mix. An Unreal Insights profiling pass found every case within one 60 fps frame (see [Performance](#performance)). See [Roadmap](#roadmap).
+> **Status:** Phases 1 to 6 are complete, and the stretch goals are next. All four tabs are built and bound to C++ viewmodels. Apply, Revert, and Reset to defaults work, settings are saved to `GameUserSettings.ini` and survive a restart, and backing out with unsaved changes asks for confirmation. The menu is fully navigable with a gamepad, keyboard, or mouse, with button prompts for Xbox, PlayStation, Nintendo, and keyboard. All menu text comes from a string table, with German as a test language for longer text, and a Language setting switches between them live. A Text Size setting scales every label in the menu live, and the layout holds up in German at every text size. Tabs slide in when switched, and the focused or hovered row is highlighted. Every button (tabs, actions, option arrows, and toggles) has its own button style with hover and selected states, and Apply and Revert only appear when there are unsaved changes. Rows, buttons, sliders, and the discard-changes dialog play UI sounds routed through a sound class tree, and the volume sliders control that tree live through a sound mix. An Unreal Insights profiling pass found every case within one 60 fps frame (see [Performance](#performance)). See [Roadmap](#roadmap).
 
 ## Demo
 
@@ -19,14 +19,14 @@ A pause-menu style settings screen with four tabs:
 | Graphics | Window mode, resolution, quality preset, frame-rate limit, VSync | Option lists and dependent values (a preset changes the individual settings) |
 | Audio | Master, music, effects, and dialogue volume | Two-way slider binding with live preview |
 | Controls | Look sensitivity, invert Y, vibration, button prompts | Bools, floats, and an option; gamepad-only settings |
-| Accessibility | Text size, subtitles, subtitle background, colorblind mode | Text scaling that reflows the whole menu |
+| Accessibility | Language, text size, subtitles, subtitle background, colorblind mode | Switching the language live, and text scaling that reflows the whole menu |
 
 Plus:
 
 - **Apply, Revert, and Reset to defaults**, with a "discard changes?" prompt when backing out with unsaved edits
 - **Persistence** through a `UGameUserSettings` subclass: graphics use the engine's own fields, and the other tabs' settings are added as `Config` properties
 - **Gamepad, keyboard, and mouse navigation**, with shoulder-button tab switching and input-aware button prompts, plus a Button Prompts option to pick the gamepad icons. Option rows change with left and right, one step per press
-- **Localization** through string tables, with a German test language to prove the layout holds up with longer text
+- **Localization** through string tables, with a German test language to prove the layout holds up with longer text, and a Language setting that lists every compiled translation
 
 ## Architecture
 
@@ -99,6 +99,8 @@ Examples of settings that depend on others:
 
 - **String table:** every menu string lives in `Content/Localization/StringTables/SettingsStrings.csv`, registered from C++ when the game module starts. The viewmodels read it with `SETTINGS_TEXT("Key")`, and widgets reference it directly. Because it's a CSV, text changes show up as readable diffs.
 - **Placeholder text isn't localized:** the text blocks in `WBP_SliderSetting`, `WBP_ToggleSetting`, and `WBP_OptionSetting` ("Setting", "Value", and so on) only fill the designer preview. At runtime their bindings replace them with text from the row viewmodels, which already comes from the string table. They're marked as not localizable so the gatherer skips them and translators never see them.
+- **Language setting:** the option lists every culture with compiled game translations, each by its own name (Deutsch, English), so a player who switched by mistake can still find theirs. Like Text Size, the settings screen applies it as soon as it changes, and Revert, Reset, and discarding changes switch back. It's saved as `Language` in `GameUserSettings.ini`; until the player picks one it stays empty, meaning the system's language, which is also the default. A regional language like `en-US` falls back to its base language.
+- **Switching the language:** `USettingsLanguageSubsystem` (a game instance subsystem) applies the saved language at startup and the previewed one on request. A packaged game uses `FInternationalization::SetCurrentLanguage`, and saving also writes the engine's own `[Internationalization] Language` key, so the first screen is already in the right language. In the editor it uses the same game localization preview as *Preview Game Language*, so only the game's text changes and the editor keeps its own language. Number formatting follows the system's region, since Unreal keeps language and locale separate.
 - **German is a layout test:** it's there to check that the menu handles longer text. The translations were drafted with AI help, and I'm not fluent in German, so some may be inaccurate or unnatural. Corrections are welcome.
 
 #### Updating translations after adding text
@@ -111,9 +113,9 @@ These steps apply to every translated language (German, culture code `de`, is th
 4. **Translate.** Fill in the empty `msgstr` entries in each `.po` file, or use the dashboard's Translation Editor instead of steps 3 and 5.
 5. **Import.** Click **Import Text** on each language's row and pick its `.po` file.
 6. **Compile.** Click **Compile Text**. This writes the `.locres` files the game actually loads; until you compile, the game keeps showing the old text.
-7. **Check.** Set Editor Preferences → Region & Language → *Preview Game Language* to the language (or launch standalone with `-culture=<culture>`) and look for anything that clips.
+7. **Check.** Set Editor Preferences → Region & Language → *Preview Game Language* to the language (or launch standalone with `-culture=<culture>`) and look for anything that clips. You can also switch with the Language setting in PIE.
 
-Commit the CSV, the `.manifest`, `.archive`, `.po`, and `.locres` files together.
+Commit the CSV, the `.manifest`, `.archive`, `.po`, and `.locres` files together. Poedit also writes a `.mo` file beside each `.po`; Unreal doesn't use it, so it's ignored.
 
 ## Performance
 
@@ -229,6 +231,7 @@ The settings screen adds bookmarks that show up in the Insights Log view (`Setti
 ### Localization
 
 - **`LOCTABLE_FROMFILE_GAME` needs literal arguments:** the localization gatherer reads that line as text to find the CSV, so passing the table ID or path through a macro or variable breaks the gather.
+- **The editor ignores the saved language:** a packaged game reads `[Internationalization] Language` from `GameUserSettings.ini` at startup, but the editor and PIE skip it and use *Preview Game Language*. `USettingsLanguageSubsystem` applies the saved language itself when PIE starts, through the same preview, which PIE turns off again when it stops.
 - **Packaged builds don't include the string table CSV by default:** it isn't an asset, so its folder is added to *Directories to Always Stage as UFS* in the packaging settings.
 
 ### Profiling
@@ -251,14 +254,14 @@ The settings screen adds bookmarks that show up in the Insights Log view (`Setti
 2. Right-click `MVVM_Settings.uproject` and choose **Generate Visual Studio project files**.
 3. Open `MVVM_Settings.sln`, set the configuration to **Development Editor**, and build.
 4. Launch the editor from Visual Studio, or open `MVVM_Settings.uproject` directly.
-5. To see the menu in German, set Editor Preferences → Region & Language → *Preview Game Language* to German before playing, or launch a standalone game with `-culture=de`.
+5. To see the menu in German, pick Deutsch in the Language setting, or set Editor Preferences → Region & Language → *Preview Game Language* to German before playing (a language saved with the Language setting takes priority in PIE), or launch a standalone game with `-culture=de`.
 
 ### Running the tests
 
 The viewmodels have automation tests in `Source/MVVM_SettingsTests`, an editor-only module, so they never ship with the game. They create viewmodels directly, without any widgets, and cover:
 
 - **Rows:** clamping, dirty tracking, Revert and committing a baseline, option wrapping, and that a change notifies MVVM bindings once (through the same FieldNotify delegates the bindings use)
-- **Tabs:** the quality preset and its four settings, the settings that lock others (Resolution, Subtitle Background, Vibration, Button Prompts), and loading and saving each tab
+- **Tabs:** the quality preset and its four settings, the settings that lock others (Resolution, Subtitle Background, Vibration, Button Prompts), language names and fallbacks, and loading and saving each tab
 - **Root:** unsaved-change tracking, Revert across tabs, Reset to defaults, and finding tabs by ID
 
 Loading and saving go through a temporary settings object, so the tests never change `GameUserSettings.ini`. `ApplyChanges` isn't tested for the same reason.
@@ -287,7 +290,7 @@ Content/UI/Tabs/                   Tab list and tab button, with their button an
 Content/UI/Pages/                  One page widget per settings tab
 Content/UI/Rows/                   Option, slider, and toggle rows, the row button, and their styles
 Content/UI/ActionBar/              Action button, with its button and text styles
-Source/MVVM_Settings/Settings/     User settings class (the model), UI, audio, and input subsystems, audio and input project settings, and the string table macro
+Source/MVVM_Settings/Settings/     User settings class (the model), UI, audio, input, and language subsystems, audio and input project settings, and the string table macro
 Source/MVVM_Settings/ViewModels/   Root, tab, and row viewmodels
 Source/MVVM_Settings/UI/           C++ base classes for widgets and the scalable text block
 Source/MVVM_SettingsTests/         Editor-only automation tests for the viewmodels
@@ -310,7 +313,7 @@ Binary assets under `Content/` and the source audio are stored in Git LFS.
 - [ ] **Key remapping** with Enhanced Input
 - [x] **Button Prompts option** to pick the gamepad icon style (Auto, Xbox, PlayStation, Nintendo)
 - [x] **Tab switching prompts:** action widgets beside the tab buttons showing Q/E and LB/RB
-- [ ] **Language setting** to switch the game's language at runtime, listing every culture with compiled translations
+- [x] **Language setting** to switch the game's language at runtime, listing every culture with compiled translations
 - [ ] **Enhanced Input comparison:** CommonUI's data-table input actions versus its Enhanced Input support
 - [ ] **Brightness calibration screen**
 - [x] **Automated viewmodel tests** (see [Running the tests](#running-the-tests))

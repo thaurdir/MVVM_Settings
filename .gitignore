@@ -86,3 +86,6 @@ Plugins/Developer/RiderLink/
 # Localization gather reports (word counts and conflicts), regenerated on every gather
 Content/Localization/Game/Game.csv
 Content/Localization/Game/Game_Conflicts.txt
+
+# Compiled translations Poedit writes beside each .po file. Unreal uses the .locres instead
+Content/Localization/**/*.mo

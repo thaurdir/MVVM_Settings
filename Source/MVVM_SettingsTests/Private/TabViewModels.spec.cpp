@@ -4,6 +4,7 @@
 #include "Settings/SettingsGameUserSettings.h"
 #include "Settings/SettingsText.h"
 #include "UObject/StrongObjectPtr.h"
+#include "Settings/SettingsLanguageSubsystem.h"
 #include "ViewModels/AccessibilitySettingsViewModel.h"
 #include "ViewModels/AudioSettingsViewModel.h"
 #include "ViewModels/ControlsSettingsViewModel.h"
@@ -303,6 +304,44 @@ void FAccessibilitySettingsViewModelSpec::Define()
 		TestFalse(TEXT("Subtitles"), Saved->bSubtitles);
 		TestFalse(TEXT("Subtitle background"), Saved->bSubtitleBackground);
 		TestEqual(TEXT("Colorblind mode"), static_cast<int32>(Saved->ColorblindMode), static_cast<int32>(ESettingsColorblindMode::Tritanopia));
+	});
+
+	It("lists each language by its own name", [this]()
+	{
+		Accessibility->ConfigureLanguages({ TEXT("de"), TEXT("en") });
+
+		const TArray<FText>& Options = Accessibility->GetLanguage()->GetOptions();
+		TestEqual(TEXT("Number of languages"), Options.Num(), 2);
+		TestEqual(TEXT("German's name"), Options[0].ToString(), FString(TEXT("Deutsch")));
+		TestEqual(TEXT("English's name"), Options[1].ToString(), FString(TEXT("English")));
+	});
+
+	It("loads a regional language as its base language and saves the culture name", [this]()
+	{
+		Accessibility->ConfigureLanguages({ TEXT("de"), TEXT("en") });
+
+		USettingsGameUserSettings* Source = SettingsTests::MakeDefaultSettings();
+		Source->Language = TEXT("en-US");
+		Accessibility->LoadFromSettings(*Source);
+		TestEqual(TEXT("English's option index"), Accessibility->GetLanguage()->GetSelectedIndex(), 1);
+
+		USettingsGameUserSettings* Saved = SettingsTests::MakeDefaultSettings();
+		Accessibility->SaveToSettings(*Saved);
+		TestEqual(TEXT("Saved language"), Saved->Language, FString(TEXT("en")));
+	});
+
+	It("falls back to the system language when the saved one isn't available", [this]()
+	{
+		const TArray<FString> Cultures = { TEXT("de"), TEXT("en") };
+		Accessibility->ConfigureLanguages(Cultures);
+
+		USettingsGameUserSettings* Source = SettingsTests::MakeDefaultSettings();
+		Source->Language = TEXT("fr");
+		Accessibility->LoadFromSettings(*Source);
+
+		const int32 DefaultIndex = USettingsLanguageSubsystem::FindDefault(Cultures);
+		TestTrue(TEXT("The default is one of the languages"), Cultures.IsValidIndex(DefaultIndex));
+		TestEqual(TEXT("Selected language"), Accessibility->GetLanguage()->GetSelectedIndex(), DefaultIndex);
 	});
 
 	It("selects the matching option when loading a colorblind mode", [this]()

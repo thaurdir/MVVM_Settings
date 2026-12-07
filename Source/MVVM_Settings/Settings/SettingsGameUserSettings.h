@@ -51,6 +51,7 @@ public:
 	static USettingsGameUserSettings* Get();
 
 	virtual void SetToDefaults() override;
+	virtual void SaveSettings() override;
 
 	// Audio (0-1)
 	UPROPERTY(Config, BlueprintReadOnly, Category = "Audio")
@@ -79,6 +80,9 @@ public:
 	ESettingsButtonPrompts ButtonPrompts;
 
 	// Accessibility
+	UPROPERTY(Config, BlueprintReadOnly, Category = "Accessibility")
+	FString Language;
+
 	UPROPERTY(Config, BlueprintReadOnly, Category = "Accessibility")
 	ESettingsTextSize TextSize;
 

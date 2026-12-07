@@ -3,6 +3,7 @@
 #include "ViewModels/AccessibilitySettingsViewModel.h"
 
 #include "Settings/SettingsGameUserSettings.h"
+#include "Settings/SettingsLanguageSubsystem.h"
 #include "Settings/SettingsText.h"
 #include "ViewModels/OptionSettingViewModel.h"
 #include "ViewModels/ToggleSettingViewModel.h"
@@ -13,6 +14,9 @@ void UAccessibilitySettingsViewModel::Initialize()
 {
 	SetDisplayName(SETTINGS_TEXT("AccessibilityTabDisplayName"));
 	SetTabNameId("AccessibilitySettings");
+
+	Language = CreateSetting<UOptionSettingViewModel>(SETTINGS_TEXT("Language"));
+	ConfigureLanguages(USettingsLanguageSubsystem::GetAvailableCultures());
 
 	// Option order matches ESettingsTextSize and ESettingsColorblindMode
 	TextSize = CreateSetting<UOptionSettingViewModel>(SETTINGS_TEXT("TextSize"));
@@ -45,8 +49,29 @@ void UAccessibilitySettingsViewModel::Initialize()
 	HandleSubtitlesChanged(Subtitles);
 }
 
+void UAccessibilitySettingsViewModel::ConfigureLanguages(const TArray<FString>& InCultures)
+{
+	LanguageCultures = InCultures;
+
+	TArray<FText> Options;
+	for (const FString& Culture : LanguageCultures)
+	{
+		Options.Add(USettingsLanguageSubsystem::GetDisplayName(Culture));
+	}
+	Language->Configure(Options, USettingsLanguageSubsystem::FindDefault(LanguageCultures));
+}
+
+FString UAccessibilitySettingsViewModel::GetSelectedLanguage() const
+{
+	const int32 Index = Language->GetSelectedIndex();
+	return LanguageCultures.IsValidIndex(Index) ? LanguageCultures[Index] : FString();
+}
+
 void UAccessibilitySettingsViewModel::LoadFromSettings(const USettingsGameUserSettings& UserSettings)
 {
+	// A saved language that's no longer available, or none saved yet, falls back to the system's
+	const int32 LanguageIndex = USettingsLanguageSubsystem::FindBestMatch(UserSettings.Language, LanguageCultures);
+	Language->SetSelectedIndex(LanguageIndex != INDEX_NONE ? LanguageIndex : USettingsLanguageSubsystem::FindDefault(LanguageCultures));
 	TextSize->SetSelectedIndex(static_cast<int32>(UserSettings.TextSize));
 	Subtitles->SetValue(UserSettings.bSubtitles);
 	SubtitleBackground->SetValue(UserSettings.bSubtitleBackground);
@@ -55,6 +80,7 @@ void UAccessibilitySettingsViewModel::LoadFromSettings(const USettingsGameUserSe
 
 void UAccessibilitySettingsViewModel::SaveToSettings(USettingsGameUserSettings& UserSettings) const
 {
+	UserSettings.Language = GetSelectedLanguage();
 	UserSettings.TextSize = static_cast<ESettingsTextSize>(TextSize->GetSelectedIndex());
 	UserSettings.bSubtitles = Subtitles->GetValue();
 	UserSettings.bSubtitleBackground = SubtitleBackground->GetValue();

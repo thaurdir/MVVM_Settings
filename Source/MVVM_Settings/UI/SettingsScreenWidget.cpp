@@ -11,6 +11,7 @@
 #include "Settings/SettingsAudioSubsystem.h"
 #include "Settings/SettingsGameUserSettings.h"
 #include "Settings/SettingsInputSubsystem.h"
+#include "Settings/SettingsLanguageSubsystem.h"
 #include "Settings/SettingsUISubsystem.h"
 #include "UI/ConfirmationDialogWidget.h"
 #include "View/MVVMView.h"
@@ -77,6 +78,9 @@ void USettingsScreenWidget::NativeOnInitialized()
 	// Button prompts preview live too, so the new icons show as soon as the option changes
 	SettingsViewModel->GetControls()->GetButtonPrompts()->OnValueChanged.AddUObject(this, &ThisClass::HandleButtonPromptsChanged);
 
+	// The language previews live as well, so the menu shows the new language straight away
+	SettingsViewModel->GetAccessibility()->GetLanguage()->OnValueChanged.AddUObject(this, &ThisClass::HandleLanguageChanged);
+
 	// Gamepad-only settings follow the active input method
 	if (UCommonInputSubsystem* InputSubsystem = UCommonInputSubsystem::Get(GetOwningLocalPlayer()))
 	{
@@ -130,6 +134,16 @@ void USettingsScreenWidget::HandleButtonPromptsChanged(USettingViewModelBase* Se
 	{
 		const int32 SelectedIndex = CastChecked<UOptionSettingViewModel>(Setting)->GetSelectedIndex();
 		InputSubsystem->SetButtonPrompts(static_cast<ESettingsButtonPrompts>(SelectedIndex));
+	}
+}
+
+void USettingsScreenWidget::HandleLanguageChanged(USettingViewModelBase* Setting)
+{
+	const FString Culture = SettingsViewModel->GetAccessibility()->GetSelectedLanguage();
+	USettingsLanguageSubsystem* LanguageSubsystem = USettingsLanguageSubsystem::Get(this);
+	if (LanguageSubsystem && !Culture.IsEmpty())
+	{
+		LanguageSubsystem->SetLanguage(Culture);
 	}
 }
 

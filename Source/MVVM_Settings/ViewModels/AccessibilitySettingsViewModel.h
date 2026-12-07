@@ -19,7 +19,11 @@ public:
 	virtual void Initialize() override;
 	virtual void LoadFromSettings(const USettingsGameUserSettings& UserSettings) override;
 	virtual void SaveToSettings(USettingsGameUserSettings& UserSettings) const override;
+	
+	void ConfigureLanguages(const TArray<FString>& InCultures);
+	FString GetSelectedLanguage() const;
 
+	UOptionSettingViewModel* GetLanguage() const { return Language; }
 	UOptionSettingViewModel* GetTextSize() const { return TextSize; }
 	UToggleSettingViewModel* GetSubtitles() const { return Subtitles; }
 	UToggleSettingViewModel* GetSubtitleBackground() const { return SubtitleBackground; }
@@ -27,6 +31,11 @@ public:
 
 private:
 	void HandleSubtitlesChanged(USettingViewModelBase* Setting);
+	
+	TArray<FString> LanguageCultures;
+
+	UPROPERTY(BlueprintReadOnly, FieldNotify, Category = "Accessibility", meta = (AllowPrivateAccess))
+	TObjectPtr<UOptionSettingViewModel> Language;
 
 	UPROPERTY(BlueprintReadOnly, FieldNotify, Category = "Accessibility", meta = (AllowPrivateAccess))
 	TObjectPtr<UOptionSettingViewModel> TextSize;

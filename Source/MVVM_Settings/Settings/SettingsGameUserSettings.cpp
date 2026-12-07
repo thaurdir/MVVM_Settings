@@ -3,6 +3,7 @@
 #include "Settings/SettingsGameUserSettings.h"
 
 #include "Engine/Engine.h"
+#include "Misc/ConfigCacheIni.h"
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(SettingsGameUserSettings)
 
@@ -26,6 +27,18 @@ void USettingsGameUserSettings::SetToDefaults()
 	ResetProjectSettings();
 }
 
+void USettingsGameUserSettings::SaveSettings()
+{
+	// A packaged game picks its language from this key at startup, before any project code runs. The editor ignores it,
+	// and USettingsLanguageSubsystem applies Language in PIE instead
+	if (!GIsEditor && !Language.IsEmpty())
+	{
+		GConfig->SetString(TEXT("Internationalization"), TEXT("Language"), *Language, GGameUserSettingsIni);
+	}
+
+	Super::SaveSettings();
+}
+
 void USettingsGameUserSettings::ResetProjectSettings()
 {
 	MasterVolume = 1.0f;
@@ -38,6 +51,7 @@ void USettingsGameUserSettings::ResetProjectSettings()
 	bVibration = true;
 	ButtonPrompts = ESettingsButtonPrompts::Auto;
 
+	Language.Empty();
 	TextSize = ESettingsTextSize::Default;
 	bSubtitles = true;
 	bSubtitleBackground = true;
