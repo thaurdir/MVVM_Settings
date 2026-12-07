@@ -306,6 +306,12 @@ void FAccessibilitySettingsViewModelSpec::Define()
 		TestEqual(TEXT("Colorblind mode"), static_cast<int32>(Saved->ColorblindMode), static_cast<int32>(ESettingsColorblindMode::Tritanopia));
 	});
 
+	It("changes the language only on Apply, and previews the other settings live", [this]()
+	{
+		TestFalse(TEXT("Language previews live"), Accessibility->GetLanguage()->HasLivePreview());
+		TestTrue(TEXT("Text Size previews live"), Accessibility->GetTextSize()->HasLivePreview());
+	});
+
 	It("lists each language by its own name", [this]()
 	{
 		Accessibility->ConfigureLanguages({ TEXT("de"), TEXT("en") });

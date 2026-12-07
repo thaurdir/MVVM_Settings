@@ -2,7 +2,7 @@
 
 A game settings menu for Unreal Engine 5.8, built with **CommonUI** and the **UMG Viewmodel (MVVM)** plugin. I'm building it as a hands-on way to learn Unreal's viewmodel workflow and data binding. The goal is a small, polished, fully navigable menu whose logic lives in C++ viewmodels instead of Blueprint.
 
-> **Status:** Phases 1 to 6 are complete, and the stretch goals are next. All four tabs are built and bound to C++ viewmodels. Apply, Revert, and Reset to defaults work, settings are saved to `GameUserSettings.ini` and survive a restart, and backing out with unsaved changes asks for confirmation. The menu is fully navigable with a gamepad, keyboard, or mouse, with button prompts for Xbox, PlayStation, Nintendo, and keyboard. All menu text comes from a string table, with German as a test language for longer text, and a Language setting switches between them live. A Text Size setting scales every label in the menu live, and the layout holds up in German at every text size. Tabs slide in when switched, and the focused or hovered row is highlighted. Every button (tabs, actions, option arrows, and toggles) has its own button style with hover and selected states, and Apply and Revert only appear when there are unsaved changes. Rows, buttons, sliders, and the discard-changes dialog play UI sounds routed through a sound class tree, and the volume sliders control that tree live through a sound mix. An Unreal Insights profiling pass found every case within one 60 fps frame (see [Performance](#performance)). See [Roadmap](#roadmap).
+> **Status:** Phases 1 to 6 are complete, and the stretch goals are next. All four tabs are built and bound to C++ viewmodels. Apply, Revert, and Reset to defaults work, settings are saved to `GameUserSettings.ini` and survive a restart, and backing out with unsaved changes asks for confirmation. The menu is fully navigable with a gamepad, keyboard, or mouse, with button prompts for Xbox, PlayStation, Nintendo, and keyboard. All menu text comes from a string table, with German as a test language for longer text, and a Language setting switches between them on Apply. A Text Size setting scales every label in the menu live, and the layout holds up in German at every text size. Tabs slide in when switched, and the focused or hovered row is highlighted. Every button (tabs, actions, option arrows, and toggles) has its own button style with hover and selected states, and Apply and Revert only appear when there are unsaved changes. Rows, buttons, sliders, and the discard-changes dialog play UI sounds routed through a sound class tree, and the volume sliders control that tree live through a sound mix. An Unreal Insights profiling pass found every case within one 60 fps frame (see [Performance](#performance)). See [Roadmap](#roadmap).
 
 ## Demo
 
@@ -19,7 +19,7 @@ A pause-menu style settings screen with four tabs:
 | Graphics | Window mode, resolution, quality preset, frame-rate limit, VSync | Option lists and dependent values (a preset changes the individual settings) |
 | Audio | Master, music, effects, and dialogue volume | Two-way slider binding with live preview |
 | Controls | Look sensitivity, invert Y, vibration, button prompts | Bools, floats, and an option; gamepad-only settings |
-| Accessibility | Language, text size, subtitles, subtitle background, colorblind mode | Switching the language live, and text scaling that reflows the whole menu |
+| Accessibility | Language, text size, subtitles, subtitle background, colorblind mode | Switching the language on Apply, and text scaling that reflows the whole menu |
 
 Plus:
 
@@ -48,9 +48,11 @@ The viewmodels form a three-level tree:
 | --- | --- | --- |
 | Root | `USettingsViewModel` | Owns the four tab viewmodels and exposes `HasUnsavedChanges`, recomputed whenever any setting changes |
 | Tab | `UGraphicsSettingsViewModel`, `UAudioSettingsViewModel`, `UControlsSettingsViewModel`, `UAccessibilitySettingsViewModel` (base: `USettingsTabViewModelBase`) | Creates the tab's settings, exposes its display name and tab ID, and handles dependencies between settings |
-| Row | `USliderSettingViewModel`, `UToggleSettingViewModel`, `UOptionSettingViewModel` (base: `USettingViewModelBase`) | One setting: its value, display name, and whether it's editable, plus a baseline used for dirty tracking and revert |
+| Row | `USliderSettingViewModel`, `UToggleSettingViewModel`, `UOptionSettingViewModel` (base: `USettingViewModelBase`) | One setting: its value, display name, and whether it's editable, plus a baseline used for dirty tracking and revert, and whether changes preview live |
 
 Each tab exposes its settings as individual `FieldNotify` properties, so a tab widget can bind each row widget to one by name. Each row viewmodel compares its current value against its baseline, so moving a slider back to where it started clears the unsaved state again.
+
+Settings that change something outside the menu (volume, text size, button prompts, language) are applied by the settings screen, which connects each one to its handler with `BindPreview`. A setting previews live by default, so its handler runs on every change and Revert, Reset, and discarding changes undo it the same way. A tab viewmodel can turn that off with `SetLivePreview(false)`: the handler then runs only on Apply, from the root viewmodel's `OnSettingsApplied` event, which lists the settings that changed. Language works this way.
 
 Examples of settings that depend on others:
 
@@ -99,7 +101,7 @@ Examples of settings that depend on others:
 
 - **String table:** every menu string lives in `Content/Localization/StringTables/SettingsStrings.csv`, registered from C++ when the game module starts. The viewmodels read it with `SETTINGS_TEXT("Key")`, and widgets reference it directly. Because it's a CSV, text changes show up as readable diffs.
 - **Placeholder text isn't localized:** the text blocks in `WBP_SliderSetting`, `WBP_ToggleSetting`, and `WBP_OptionSetting` ("Setting", "Value", and so on) only fill the designer preview. At runtime their bindings replace them with text from the row viewmodels, which already comes from the string table. They're marked as not localizable so the gatherer skips them and translators never see them.
-- **Language setting:** the option lists every culture with compiled game translations, each by its own name (Deutsch, English), so a player who switched by mistake can still find theirs. Like Text Size, the settings screen applies it as soon as it changes, and Revert, Reset, and discarding changes switch back. It's saved as `Language` in `GameUserSettings.ini`; until the player picks one it stays empty, meaning the system's language, which is also the default. A regional language like `en-US` falls back to its base language.
+- **Language setting:** the option lists every culture with compiled game translations, each by its own name (Deutsch, English), so a player who switched by mistake can still find theirs. Unlike Text Size, it has no live preview, as in most games: changing the option only changes its own text, and the menu switches language when you press Apply. It's saved as `Language` in `GameUserSettings.ini`; until the player picks one it stays empty, meaning the system's language, which is also the default. A regional language like `en-US` falls back to its base language.
 - **Switching the language:** `USettingsLanguageSubsystem` (a game instance subsystem) applies the saved language at startup and the previewed one on request. A packaged game uses `FInternationalization::SetCurrentLanguage`, and saving also writes the engine's own `[Internationalization] Language` key, so the first screen is already in the right language. In the editor it uses the same game localization preview as *Preview Game Language*, so only the game's text changes and the editor keeps its own language. Number formatting follows the system's region, since Unreal keeps language and locale separate.
 - **German is a layout test:** it's there to check that the menu handles longer text. The translations were drafted with AI help, and I'm not fluent in German, so some may be inaccurate or unnatural. Corrections are welcome.
 
@@ -254,15 +256,15 @@ The settings screen adds bookmarks that show up in the Insights Log view (`Setti
 2. Right-click `MVVM_Settings.uproject` and choose **Generate Visual Studio project files**.
 3. Open `MVVM_Settings.sln`, set the configuration to **Development Editor**, and build.
 4. Launch the editor from Visual Studio, or open `MVVM_Settings.uproject` directly.
-5. To see the menu in German, pick Deutsch in the Language setting, or set Editor Preferences → Region & Language → *Preview Game Language* to German before playing (a language saved with the Language setting takes priority in PIE), or launch a standalone game with `-culture=de`.
+5. To see the menu in German, pick Deutsch in the Language setting and press Apply, or set Editor Preferences → Region & Language → *Preview Game Language* to German before playing (a language saved with the Language setting takes priority in PIE), or launch a standalone game with `-culture=de`.
 
 ### Running the tests
 
 The viewmodels have automation tests in `Source/MVVM_SettingsTests`, an editor-only module, so they never ship with the game. They create viewmodels directly, without any widgets, and cover:
 
 - **Rows:** clamping, dirty tracking, Revert and committing a baseline, option wrapping, and that a change notifies MVVM bindings once (through the same FieldNotify delegates the bindings use)
-- **Tabs:** the quality preset and its four settings, the settings that lock others (Resolution, Subtitle Background, Vibration, Button Prompts), language names and fallbacks, and loading and saving each tab
-- **Root:** unsaved-change tracking, Revert across tabs, Reset to defaults, and finding tabs by ID
+- **Tabs:** the quality preset and its four settings, the settings that lock others (Resolution, Subtitle Background, Vibration, Button Prompts), language names and fallbacks, which settings preview live, and loading and saving each tab
+- **Root:** unsaved-change tracking, listing the settings that changed, Revert across tabs, Reset to defaults, and finding tabs by ID
 
 Loading and saving go through a temporary settings object, so the tests never change `GameUserSettings.ini`. `ApplyChanges` isn't tested for the same reason.
 

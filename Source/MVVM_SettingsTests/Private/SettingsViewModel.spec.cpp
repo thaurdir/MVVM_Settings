@@ -67,6 +67,21 @@ void FSettingsViewModelSpec::Define()
 		TestEqual(TEXT("Changed back"), Notifications, 2);
 	});
 
+	It("lists only the settings that changed since the last Apply", [this]()
+	{
+		TestEqual(TEXT("Before any edit"), Root->GetChangedSettings().Num(), 0);
+
+		USliderSettingViewModel* Master = Root->GetAudio()->GetMasterVolume();
+		UToggleSettingViewModel* InvertY = Root->GetControls()->GetInvertY();
+		Master->SetValue(OtherVolume(Master->GetValue()));
+		InvertY->SetValue(!InvertY->GetValue());
+
+		const TArray<USettingViewModelBase*> Changed = Root->GetChangedSettings();
+		TestEqual(TEXT("Number of changed settings"), Changed.Num(), 2);
+		TestTrue(TEXT("Master Volume listed"), Changed.Contains(Master));
+		TestTrue(TEXT("Invert Y listed"), Changed.Contains(InvertY));
+	});
+
 	It("reverts every tab", [this]()
 	{
 		USliderSettingViewModel* Master = Root->GetAudio()->GetMasterVolume();

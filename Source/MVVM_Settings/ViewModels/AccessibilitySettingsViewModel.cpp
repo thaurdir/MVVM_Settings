@@ -17,6 +17,8 @@ void UAccessibilitySettingsViewModel::Initialize()
 
 	Language = CreateSetting<UOptionSettingViewModel>(SETTINGS_TEXT("Language"));
 	ConfigureLanguages(USettingsLanguageSubsystem::GetAvailableCultures());
+	// Like most games, the language only changes on Apply, so the whole menu doesn't switch while browsing the list
+	Language->SetLivePreview(false);
 
 	// Option order matches ESettingsTextSize and ESettingsColorblindMode
 	TextSize = CreateSetting<UOptionSettingViewModel>(SETTINGS_TEXT("TextSize"));

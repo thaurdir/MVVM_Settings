@@ -65,21 +65,20 @@ void USettingsScreenWidget::NativeOnInitialized()
 			*GetName());
 	}
 
-	// Text size changes preview live. Revert and Reset change the option too, so they restore the scale
-	SettingsViewModel->GetAccessibility()->GetTextSize()->OnValueChanged.AddUObject(this, &ThisClass::HandleTextSizeChanged);
-
-	// Volume changes preview live the same way, so a slider can be heard while it's dragged
+	// Instead of always previewing a changed setting, each setting has its own bLivePreview, which is on by default,
+	// so we need to keep track of each setting's OnValueChanged delegate separately 
+	BindPreview(SettingsViewModel->GetAccessibility()->GetTextSize(), &ThisClass::HandleTextSizeChanged);
+	
 	const UAudioSettingsViewModel* Audio = SettingsViewModel->GetAudio();
 	for (USliderSettingViewModel* Volume : { Audio->GetMasterVolume(), Audio->GetMusicVolume(), Audio->GetEffectsVolume(), Audio->GetDialogueVolume() })
 	{
-		Volume->OnValueChanged.AddUObject(this, &ThisClass::HandleVolumeChanged);
+		BindPreview(Volume, &ThisClass::HandleVolumeChanged);
 	}
+	
+	BindPreview(SettingsViewModel->GetControls()->GetButtonPrompts(), &ThisClass::HandleButtonPromptsChanged);
+	BindPreview(SettingsViewModel->GetAccessibility()->GetLanguage(), &ThisClass::HandleLanguageChanged);
 
-	// Button prompts preview live too, so the new icons show as soon as the option changes
-	SettingsViewModel->GetControls()->GetButtonPrompts()->OnValueChanged.AddUObject(this, &ThisClass::HandleButtonPromptsChanged);
-
-	// The language previews live as well, so the menu shows the new language straight away
-	SettingsViewModel->GetAccessibility()->GetLanguage()->OnValueChanged.AddUObject(this, &ThisClass::HandleLanguageChanged);
+	SettingsViewModel->OnSettingsApplied.AddUObject(this, &ThisClass::HandleSettingsApplied);
 
 	// Gamepad-only settings follow the active input method
 	if (UCommonInputSubsystem* InputSubsystem = UCommonInputSubsystem::Get(GetOwningLocalPlayer()))
@@ -112,6 +111,32 @@ bool USettingsScreenWidget::NativeOnHandleBackAction()
 	}
 
 	return Super::NativeOnHandleBackAction();
+}
+
+void USettingsScreenWidget::BindPreview(USettingViewModelBase* Setting, FSettingHandler Handler)
+{
+	PreviewHandlers.Add(Setting, Handler);
+	Setting->OnValueChanged.AddUObject(this, &ThisClass::HandlePreviewedSettingChanged);
+}
+
+void USettingsScreenWidget::HandlePreviewedSettingChanged(USettingViewModelBase* Setting)
+{
+	if (Setting->HasLivePreview())
+	{
+		(this->*PreviewHandlers.FindChecked(Setting))(Setting);
+	}
+}
+
+void USettingsScreenWidget::HandleSettingsApplied(const TArray<USettingViewModelBase*>& ChangedSettings)
+{
+	for (USettingViewModelBase* Setting : ChangedSettings)
+	{
+		const FSettingHandler* Handler = PreviewHandlers.Find(Setting);
+		if (Handler && !Setting->HasLivePreview())
+		{
+			(this->*(*Handler))(Setting);
+		}
+	}
 }
 
 void USettingsScreenWidget::HandleDiscardChangesResult(bool bConfirmed)

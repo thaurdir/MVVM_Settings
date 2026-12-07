@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "CommonActivatableWidget.h"
 #include "CommonInputTypeEnum.h"
+#include "UObject/ObjectKey.h"
 #include "SettingsScreenWidget.generated.h"
 
 class UCommonActivatableWidgetStack;
@@ -44,6 +45,14 @@ protected:
 	TObjectPtr<UCommonActivatableWidgetStack> DialogStack;
 
 private:
+	using FSettingHandler = void (USettingsScreenWidget::*)(USettingViewModelBase*);
+
+	// Calls Handler when Setting changes, or on Apply instead if the setting has no live preview
+	void BindPreview(USettingViewModelBase* Setting, FSettingHandler Handler);
+	void HandlePreviewedSettingChanged(USettingViewModelBase* Setting);
+	
+	void HandleSettingsApplied(const TArray<USettingViewModelBase*>& ChangedSettings);
+
 	void HandleDiscardChangesResult(bool bConfirmed);
 	void HandleInputMethodChanged(ECommonInputType InputType);
 	void HandleButtonPromptsChanged(USettingViewModelBase* Setting);
@@ -53,4 +62,7 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<USettingsViewModel> SettingsViewModel;
+
+	// The settings the screen applies itself, like volume and text size, and what applies each one
+	TMap<TObjectKey<USettingViewModelBase>, FSettingHandler> PreviewHandlers;
 };

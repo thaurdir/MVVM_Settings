@@ -13,6 +13,8 @@ class UGraphicsSettingsViewModel;
 class USettingViewModelBase;
 class USettingsTabViewModelBase;
 
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnSettingsApplied, const TArray<USettingViewModelBase*>& /*ChangedSettings*/);
+
 /**
  * Root viewmodel for the settings screen. Owns one viewmodel per tab and tracks whether
  * any setting differs from its last applied value.
@@ -32,6 +34,11 @@ public:
 	UAccessibilitySettingsViewModel* GetAccessibility() const { return Accessibility; }
 
 	bool HasUnsavedChanges() const { return bHasUnsavedChanges; }
+
+	// Every setting that differs from its last applied value
+	TArray<USettingViewModelBase*> GetChangedSettings() const;
+	
+	FOnSettingsApplied OnSettingsApplied;
 	
 	UFUNCTION(BlueprintPure, Category = "Settings")
 	USettingsTabViewModelBase* FindTabByNameId(FName TabNameId) const;

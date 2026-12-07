@@ -57,6 +57,9 @@ void USettingsViewModel::ApplyChanges()
 		return;
 	}
 
+	// Collected before the baselines move, which clears every setting's changes
+	const TArray<USettingViewModelBase*> ChangedSettings = GetChangedSettings();
+
 	for (const USettingsTabViewModelBase* Tab : GetTabs())
 	{
 		Tab->SaveToSettings(*UserSettings);
@@ -70,6 +73,24 @@ void USettingsViewModel::ApplyChanges()
 		Tab->CommitBaseline();
 	}
 	RefreshUnsavedChanges();
+
+	OnSettingsApplied.Broadcast(ChangedSettings);
+}
+
+TArray<USettingViewModelBase*> USettingsViewModel::GetChangedSettings() const
+{
+	TArray<USettingViewModelBase*> ChangedSettings;
+	for (const USettingsTabViewModelBase* Tab : GetTabs())
+	{
+		for (USettingViewModelBase* Setting : Tab->GetSettings())
+		{
+			if (Setting->IsDirty())
+			{
+				ChangedSettings.Add(Setting);
+			}
+		}
+	}
+	return ChangedSettings;
 }
 
 void USettingsViewModel::RevertChanges()

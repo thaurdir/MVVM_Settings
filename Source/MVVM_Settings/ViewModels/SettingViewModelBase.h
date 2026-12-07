@@ -29,6 +29,10 @@ public:
 	bool IsEditable() const { return bIsEditable; }
 	void SetIsEditable(bool bNewIsEditable);
 
+	// Whether the menu shows a change to this setting as soon as it's made. When false, the change only takes effect on Apply
+	bool HasLivePreview() const { return bLivePreview; }
+	void SetLivePreview(bool bNewLivePreview);
+
 	/** True when the current value differs from the baseline. */
 	virtual bool IsDirty() const PURE_VIRTUAL(USettingViewModelBase::IsDirty, return false;);
 	
@@ -48,4 +52,7 @@ private:
 	
 	UPROPERTY(BlueprintReadOnly, FieldNotify, Getter = "IsEditable", Category = "Setting", meta = (AllowPrivateAccess))
 	bool bIsEditable = true;
+
+	UPROPERTY(BlueprintReadOnly, FieldNotify, Getter = "HasLivePreview", Category = "Setting", meta = (AllowPrivateAccess))
+	bool bLivePreview = true;
 };

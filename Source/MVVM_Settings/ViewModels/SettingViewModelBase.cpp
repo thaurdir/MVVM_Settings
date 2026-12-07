@@ -13,3 +13,8 @@ void USettingViewModelBase::SetIsEditable(bool bNewIsEditable)
 {
 	UE_MVVM_SET_PROPERTY_VALUE(bIsEditable, bNewIsEditable);
 }
+
+void USettingViewModelBase::SetLivePreview(bool bNewLivePreview)
+{
+	UE_MVVM_SET_PROPERTY_VALUE(bLivePreview, bNewLivePreview);
+}
