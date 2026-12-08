@@ -5,9 +5,12 @@
 #include "Engine/Engine.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "ProfilingDebugging/CpuProfilerTrace.h"
+#include "Settings/SettingsBrightnessSubsystem.h"
 #include "Settings/SettingsGameUserSettings.h"
 #include "Settings/SettingsText.h"
+#include "ViewModels/ActionSettingViewModel.h"
 #include "ViewModels/OptionSettingViewModel.h"
+#include "ViewModels/SliderSettingViewModel.h"
 #include "ViewModels/ToggleSettingViewModel.h"
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(GraphicsSettingsViewModel)
@@ -89,6 +92,12 @@ void UGraphicsSettingsViewModel::Initialize()
 	VSync = CreateSetting<UToggleSettingViewModel>(SETTINGS_TEXT("VSync"));
 	VSync->Configure(false);
 
+	Brightness = CreateSetting<USliderSettingViewModel>(SETTINGS_TEXT("Brightness"));
+	ConfigureBrightness(*Brightness);
+
+	CalibrateBrightness = CreateSetting<UActionSettingViewModel>(SETTINGS_TEXT("BrightnessCalibration"));
+	CalibrateBrightness->Configure(SETTINGS_TEXT("Calibrate"));
+
 	// Quality: the preset first, then the individual settings it controls.
 	const TArray<FText> QualityOptions = GraphicsSettings::GetQualityLevelOptions();
 	QualityPreset = CreateSetting<UOptionSettingViewModel>(SETTINGS_TEXT("QualityPreset"));
@@ -114,12 +123,18 @@ void UGraphicsSettingsViewModel::Initialize()
 	HandleWindowModeChanged(WindowMode);
 }
 
+void UGraphicsSettingsViewModel::ConfigureBrightness(USliderSettingViewModel& Setting)
+{
+	Setting.Configure(0.0f, 1.0f, 0.01f, USettingsBrightnessSubsystem::DefaultBrightness, ESliderValueFormat::Percent);
+}
+
 void UGraphicsSettingsViewModel::LoadFromSettings(const USettingsGameUserSettings& UserSettings)
 {
 	WindowMode->SetSelectedIndex(static_cast<int32>(UserSettings.GetFullscreenMode()));
 	Resolution->SetSelectedIndex(ResolutionValues.IndexOfByKey(UserSettings.GetScreenResolution()));
 	FrameRateLimit->SetSelectedIndex(FindFrameRateLimitIndex(UserSettings.GetFrameRateLimit()));
 	VSync->SetValue(UserSettings.IsVSyncEnabled());
+	Brightness->SetValue(UserSettings.Brightness);
 
 	// Set the individual qualities without the preset overwriting them, then derive the preset.
 	TGuardValue<bool> Guard(bSyncingQuality, true);
@@ -145,6 +160,7 @@ void UGraphicsSettingsViewModel::SaveToSettings(USettingsGameUserSettings& UserS
 	}
 
 	UserSettings.SetVSyncEnabled(VSync->GetValue());
+	UserSettings.Brightness = Brightness->GetValue();
 
 	UserSettings.SetViewDistanceQuality(ViewDistanceQuality->GetSelectedIndex());
 	UserSettings.SetShadowQuality(ShadowQuality->GetSelectedIndex());

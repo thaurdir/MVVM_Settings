@@ -18,6 +18,10 @@ FrameRate120,120 FPS,Frame rate option
 FrameRate144,144 FPS,Frame rate option
 FrameRateUnlimited,Unlimited,Frame rate option
 VSync,VSync,Setting name
+Brightness,Brightness,Setting name
+BrightnessCalibration,Brightness Calibration,Setting name and calibration screen title
+Calibrate,Calibrate,Button that opens the brightness calibration screen
+BrightnessCalibrationHint,"Adjust the brightness until the middle square is barely visible and the left one can't be seen.",Brightness calibration screen instructions
 QualityPreset,Quality Preset,Setting name
 QualityCustom,Custom,Shown when the individual qualities don't match a preset
 QualityLow,Low,Quality level

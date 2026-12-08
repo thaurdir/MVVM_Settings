@@ -53,7 +53,7 @@ public:
 	virtual void SetToDefaults() override;
 	virtual void SaveSettings() override;
 
-	// Audio (0-1)
+	// Audio
 	UPROPERTY(Config, BlueprintReadOnly, Category = "Audio")
 	float MasterVolume;
 
@@ -65,6 +65,13 @@ public:
 
 	UPROPERTY(Config, BlueprintReadOnly, Category = "Audio")
 	float DialogueVolume;
+	
+	// Graphics
+	UPROPERTY(Config, BlueprintReadOnly, Category = "Graphics")
+	float Brightness;
+	
+	UPROPERTY(Config, BlueprintReadOnly, Category = "Graphics")
+	bool bBrightnessCalibrated;
 
 	// Controls
 	UPROPERTY(Config, BlueprintReadOnly, Category = "Controls")

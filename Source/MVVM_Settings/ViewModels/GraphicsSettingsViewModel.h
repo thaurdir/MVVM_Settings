@@ -6,7 +6,9 @@
 #include "ViewModels/SettingsTabViewModelBase.h"
 #include "GraphicsSettingsViewModel.generated.h"
 
+class UActionSettingViewModel;
 class UOptionSettingViewModel;
+class USliderSettingViewModel;
 class UToggleSettingViewModel;
 
 // Viewmodel for the Graphics tab
@@ -24,6 +26,10 @@ public:
 	UOptionSettingViewModel* GetResolution() const { return Resolution; }
 	UOptionSettingViewModel* GetFrameRateLimit() const { return FrameRateLimit; }
 	UToggleSettingViewModel* GetVSync() const { return VSync; }
+	USliderSettingViewModel* GetBrightness() const { return Brightness; }
+	UActionSettingViewModel* GetCalibrateBrightness() const { return CalibrateBrightness; }
+	
+	static void ConfigureBrightness(USliderSettingViewModel& Setting);
 	UOptionSettingViewModel* GetQualityPreset() const { return QualityPreset; }
 	UOptionSettingViewModel* GetViewDistanceQuality() const { return ViewDistanceQuality; }
 	UOptionSettingViewModel* GetShadowQuality() const { return ShadowQuality; }
@@ -53,6 +59,12 @@ private:
 
 	UPROPERTY(BlueprintReadOnly, FieldNotify, Category = "Graphics", meta = (AllowPrivateAccess))
 	TObjectPtr<UToggleSettingViewModel> VSync;
+
+	UPROPERTY(BlueprintReadOnly, FieldNotify, Category = "Graphics", meta = (AllowPrivateAccess))
+	TObjectPtr<USliderSettingViewModel> Brightness;
+	
+	UPROPERTY(BlueprintReadOnly, FieldNotify, Category = "Graphics", meta = (AllowPrivateAccess))
+	TObjectPtr<UActionSettingViewModel> CalibrateBrightness;
 
 	UPROPERTY(BlueprintReadOnly, FieldNotify, Category = "Graphics", meta = (AllowPrivateAccess))
 	TObjectPtr<UOptionSettingViewModel> QualityPreset;

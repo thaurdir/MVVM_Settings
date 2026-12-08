@@ -2,7 +2,7 @@
 
 A game settings menu for Unreal Engine 5.8, built with **CommonUI** and the **UMG Viewmodel (MVVM)** plugin. I'm building it as a hands-on way to learn Unreal's viewmodel workflow and data binding. The goal is a small, polished, fully navigable menu whose logic lives in C++ viewmodels instead of Blueprint.
 
-> **Status:** Phases 1 to 6 are complete, and the stretch goals are next. All four tabs are built and bound to C++ viewmodels. Apply, Revert, and Reset to defaults work, settings are saved to `GameUserSettings.ini` and survive a restart, and backing out with unsaved changes asks for confirmation. The menu is fully navigable with a gamepad, keyboard, or mouse, with button prompts for Xbox, PlayStation, Nintendo, and keyboard. All menu text comes from a string table, with German as a test language for longer text, and a Language setting switches between them on Apply. A Text Size setting scales every label in the menu live, and the layout holds up in German at every text size. Tabs slide in when switched, and the focused or hovered row is highlighted. Every button (tabs, actions, option arrows, and toggles) has its own button style with hover and selected states, and Apply and Revert only appear when there are unsaved changes. Rows, buttons, sliders, and the discard-changes dialog play UI sounds routed through a sound class tree, and the volume sliders control that tree live through a sound mix. An Unreal Insights profiling pass found every case within one 60 fps frame (see [Performance](#performance)). See [Roadmap](#roadmap).
+> **Status:** Phases 1 to 6 are complete, and the stretch goals are next. All four tabs are built and bound to C++ viewmodels. Apply, Revert, and Reset to defaults work, settings are saved to `GameUserSettings.ini` and survive a restart, and backing out with unsaved changes asks for confirmation. The menu is fully navigable with a gamepad, keyboard, or mouse, with button prompts for Xbox, PlayStation, Nintendo, and keyboard. All menu text comes from a string table, with German as a test language for longer text, and a Language setting switches between them on Apply. A Brightness setting adjusts the display gamma live, with a calibration screen that opens from the Graphics tab and on first launch. A Text Size setting scales every label in the menu live, and the layout holds up in German at every text size. Tabs slide in when switched, and the focused or hovered row is highlighted. Every button (tabs, actions, option arrows, and toggles) has its own button style with hover and selected states, and Apply and Revert only appear in the action bar when there are unsaved changes. Rows, buttons, sliders, and the discard-changes dialog play UI sounds routed through a sound class tree, and the volume sliders control that tree live through a sound mix. An Unreal Insights profiling pass found every case within one 60 fps frame (see [Performance](#performance)). See [Roadmap](#roadmap).
 
 ## Demo
 
@@ -16,14 +16,15 @@ A pause-menu style settings screen with four tabs:
 
 | Tab | Settings | What it exercises |
 | --- | --- | --- |
-| Graphics | Window mode, resolution, quality preset, frame-rate limit, VSync | Option lists and dependent values (a preset changes the individual settings) |
+| Graphics | Window mode, resolution, quality preset, frame-rate limit, VSync, brightness, brightness calibration | Option lists and dependent values (a preset changes the individual settings), and an action row that opens another screen |
 | Audio | Master, music, effects, and dialogue volume | Two-way slider binding with live preview |
 | Controls | Look sensitivity, invert Y, vibration, button prompts | Bools, floats, and an option; gamepad-only settings |
 | Accessibility | Language, text size, subtitles, subtitle background, colorblind mode | Switching the language on Apply, and text scaling that reflows the whole menu |
 
 Plus:
 
-- **Apply, Revert, and Reset to defaults**, with a "discard changes?" prompt when backing out with unsaved edits
+- **Apply, Revert, and Reset to defaults** in a CommonUI action bar, with a "discard changes?" prompt when backing out with unsaved edits
+- **Brightness calibration** screen with reference squares, opened from the Graphics tab and shown once on first launch
 - **Persistence** through a `UGameUserSettings` subclass: graphics use the engine's own fields, and the other tabs' settings are added as `Config` properties
 - **Gamepad, keyboard, and mouse navigation**, with shoulder-button tab switching and input-aware button prompts, plus a Button Prompts option to pick the gamepad icons. Option rows change with left and right, one step per press
 - **Localization** through string tables, with a German test language to prove the layout holds up with longer text, and a Language setting that lists every compiled translation
@@ -48,11 +49,11 @@ The viewmodels form a three-level tree:
 | --- | --- | --- |
 | Root | `USettingsViewModel` | Owns the four tab viewmodels and exposes `HasUnsavedChanges`, recomputed whenever any setting changes |
 | Tab | `UGraphicsSettingsViewModel`, `UAudioSettingsViewModel`, `UControlsSettingsViewModel`, `UAccessibilitySettingsViewModel` (base: `USettingsTabViewModelBase`) | Creates the tab's settings, exposes its display name and tab ID, and handles dependencies between settings |
-| Row | `USliderSettingViewModel`, `UToggleSettingViewModel`, `UOptionSettingViewModel` (base: `USettingViewModelBase`) | One setting: its value, display name, and whether it's editable, plus a baseline used for dirty tracking and revert, and whether changes preview live |
+| Row | `USliderSettingViewModel`, `UToggleSettingViewModel`, `UOptionSettingViewModel`, `UActionSettingViewModel` (base: `USettingViewModelBase`) | One setting: its value, display name, and whether it's editable, plus a baseline used for dirty tracking and revert, and whether changes preview live. An action row has no value: it shows a button label and broadcasts `OnActivated` when pressed |
 
 Each tab exposes its settings as individual `FieldNotify` properties, so a tab widget can bind each row widget to one by name. Each row viewmodel compares its current value against its baseline, so moving a slider back to where it started clears the unsaved state again.
 
-Settings that change something outside the menu (volume, text size, button prompts, language) are applied by the settings screen, which connects each one to its handler with `BindPreview`. A setting previews live by default, so its handler runs on every change and Revert, Reset, and discarding changes undo it the same way. A tab viewmodel can turn that off with `SetLivePreview(false)`: the handler then runs only on Apply, from the root viewmodel's `OnSettingsApplied` event, which lists the settings that changed. Language works this way.
+Settings that change something outside the menu (volume, brightness, text size, button prompts, language) are applied by the settings screen, which connects each one to its handler with `BindPreview`. A setting previews live by default, so its handler runs on every change and Revert, Reset, and discarding changes undo it the same way. A tab viewmodel can turn that off with `SetLivePreview(false)`: the handler then runs only on Apply, from the root viewmodel's `OnSettingsApplied` event, which lists the settings that changed. Language works this way.
 
 Examples of settings that depend on others:
 
@@ -62,18 +63,18 @@ Examples of settings that depend on others:
 
 ### Views
 
-- **`WBP_MenuRoot`** holds a `UCommonActivatableWidgetStack` and starts it with **`WBP_StartScreen`**, whose only content is an *Open Settings* action button. The button's triggering input action (`OpenSettings`: P, or Start / Options on a gamepad) works from anywhere on the screen and shows the matching button prompt. Clicking it calls the start screen's `OnOpenSettingsMenu` event dispatcher, and the menu root, which binds to it when it adds the start screen, pushes `WBP_SettingsScreen` onto the stack. The start screen never references the menu root, so screen flow stays with the stack's owner. Back pops the settings screen and the start screen becomes active again.
-- **`USettingsScreenWidget`** (C++ base of `WBP_SettingsScreen`) is a `UCommonActivatableWidget`. It creates the root viewmodel and hands it to the Blueprint's *Manual* viewmodel slot through `UMVVMView::SetViewModelByClass`. It also requests menu input mode and handles Back.
+- **`WBP_MenuRoot`** holds a `UCommonActivatableWidgetStack` and starts it with **`WBP_StartScreen`**, whose only content is an action bar with *Open Settings*. Its C++ base, `UStartScreenWidget`, registers the `OpenSettings` action (P, or Start / Options on a gamepad) in the bar, so it works from anywhere on the screen and shows the matching button prompt. Pressing or clicking it runs the Blueprint's *On Open Settings Action* event, which calls the start screen's `OnOpenSettingsMenu` event dispatcher, and the menu root, which binds to it when it adds the start screen, pushes `WBP_SettingsScreen` onto the stack. The start screen never references the menu root, so screen flow stays with the stack's owner. Back pops the settings screen and the start screen becomes active again.
+- **`USettingsScreenWidget`** (C++ base of `WBP_SettingsScreen`) is a `UCommonActivatableWidget`. It creates the root viewmodel and hands it to the Blueprint's *Manual* viewmodel slot through `UMVVMView::SetViewModelByClass`. It also requests menu input mode, handles Back, and puts Apply, Revert, and Reset in the action bar (see below).
 - **`WBP_SettingsScreen`** registers each tab with `WBP_SettingsTabList` (a `UCommonTabListWidgetBase`), linked to a widget switcher that holds the four tab widgets. Its bindings pass each tab viewmodel down to its tab widget.
 - **Tab buttons** are created by the tab list. When each one is created, the screen looks up its viewmodel with `FindTabByNameId`, and the button's label binds to the tab's `DisplayName`. Every tab uses the same font size and grows to fit its label, with padding from the `BS_TabButton` button style. The style also gives each state its own background and text style (`TS_TabButton*`), with an accent color marking the selected tab. Button prompts on either side of the tabs (Common Action Widgets for the tab list's `PreviousTab` and `NextTab` actions) show Q/E or LB/RB.
-- **Row widgets** (`WBP_SliderSetting`, `WBP_ToggleSetting`, `WBP_OptionSetting`) each bind to a single row viewmodel. Every tab is built from these three pieces. They share the same label and control column widths, so rows line up across a tab, and the toggle's value is centered like the option row's. All three derive from `USettingRowWidget`, which highlights the row (see [Input and navigation](#input-and-navigation)).
+- **Row widgets** (`WBP_SliderSetting`, `WBP_ToggleSetting`, `WBP_OptionSetting`, `WBP_ActionSetting`) each bind to a single row viewmodel. Every tab is built from these four pieces. The action row is a label and a button whose On Clicked calls the viewmodel's `Activate`; the settings screen decides what it opens. The slider row has *Show Display Name* and *Show Value* switches, so the calibration screen can show the slider alone. They share the same label and control column widths, so rows line up across a tab, and the toggle's value is centered like the option row's. All three derive from `USettingRowWidget`, which highlights the row (see [Input and navigation](#input-and-navigation)).
 - **Row buttons** (`WBP_SettingRowButton`, a `UCommonButtonBase`) are the option row's arrows and the toggle row's switch. Each instance sets an *Image* texture and a style: `BS_SettingRowButton` for the arrows, and `BS_ToggleSettingButton` for the toggle, whose Normal brushes show Off and Selected brushes show On. The toggle's selected state is bound to the toggle viewmodel's value, so it stays correct after Revert, Reset, and loading. The button's size is a base width and height multiplied by `TextScale` through conversion functions, so it grows with the text and supports non-square art.
-- **Action buttons** (`WBP_ActionButton`, a `UCommonButtonBase`) run Apply, Revert, and Reset. Each one has a triggering input action, so it works from anywhere on the screen and shows the matching button prompt before its label. They're text-only: `BS_ActionButton`'s backgrounds are transparent, and its text styles (`TS_ActionButton*`) brighten the label on hover. Apply and Revert bind their *Visibility* to the root viewmodel's `HasUnsavedChanges` through MVVM's built-in *To Visibility (Boolean)* conversion, so they only appear when there's something to apply or revert.
+- **Action bar:** every screen's actions are in a Common Bound Action Bar, which lists the actions registered on the top screen, each with its prompt before its label, and can be clicked. Its buttons are `WBP_BoundActionButton`, a `UCommonBoundActionButton`. They're text-only: `BS_ActionButton`'s backgrounds are transparent, and its text styles (`TS_ActionButton*`) brighten the label on hover. Back comes from CommonUI's back handler. Data table actions can only be registered from C++ (Blueprint's *Register UI Action* takes Enhanced Input actions), so each screen with its own actions has a C++ base that registers them. `USettingsScreenWidget` registers Apply, Revert, and Reset itself with `RegisterUIActionBinding`, using the rows set under *Settings → Actions* in its Class Defaults, and calls the root viewmodel directly. It watches the viewmodel's `HasUnsavedChanges` through the same FieldNotify delegate a widget binding uses, and registers Apply and Revert only while it's true, so they appear when there's something to apply or revert. Each row's *Nav Bar Priority* in `DT_UIInputActions` sets the order. The discard-changes dialog and the calibration screen are modal, so the settings screen's actions don't show or respond underneath them.
 
 ### Input and navigation
 
 - **Focus:** each tab returns its first row from *Get Desired Focus Target*, so focus lands there when the screen opens and when tabs switch. Slider and toggle rows forward focus to their inner slider or button through *Desired Focus Widget*. The option row has none and takes focus itself, and its arrow buttons aren't focusable, so they're only for the mouse.
-- **Navigation:** up and down move one row at a time and wrap around each tab's settings list. `USettingRowWidget` handles them in `NativeOnNavigation`: it finds the next row in the tab's panel that can take focus, skipping hidden or disabled rows, and sends focus to that row's *Desired Focus Widget*, or to the row itself if it has none. A row whose setting is locked sets *Navigable* to false so it's skipped. Left and right go to the row's *Step Value* event if the Blueprint implements it, which the option row uses to pick the previous or next option. Held keys don't repeat it, and focus never leaves the row sideways. Rows without *Step Value* keep Slate's default. The gamepad's A button does nothing on option rows and sliders (see below). Tab buttons and action buttons aren't focusable, so gamepad focus always stays on the settings rows.
+- **Navigation:** up and down move one row at a time and wrap around each tab's settings list. `USettingRowWidget` handles them in `NativeOnNavigation`: it finds the next row in the tab's panel that can take focus, skipping hidden or disabled rows, and sends focus to that row's *Desired Focus Widget*, or to the row itself if it has none. A row whose setting is locked sets *Navigable* to false so it's skipped. Left and right go to the row's *Step Value* event if the Blueprint implements it, which the option row uses to pick the previous or next option. Held keys don't repeat it, and focus never leaves the row sideways. Rows without *Step Value* keep Slate's default. The gamepad's A button does nothing on option rows and sliders (see below). Tab buttons and the action bar's buttons aren't focusable, so gamepad focus always stays on the settings rows.
 - **Focus state:** `USettingRowWidget`, the C++ base of every row widget, highlights a row while anything inside it has focus or the mouse is over it, and calls `OnHighlightChanged` only when that changes. Each row fades in a Common Border behind its content, styled by `BS_SettingRowHighlight`, so the slider and button rows share one look that a reskin can change in one asset. Slate's own focus rectangle is turned off (*Render Focus Rule: Never*) since the highlight replaces it.
 - **UI sounds:** `USettingRowWidget` plays its *Highlight Sound* when a row is highlighted by navigation or mouse hover, but not when focus is set directly (like the first row on a tab switch), so it never overlaps the tab sound. Buttons play their style's *Pressed* sound, which covers clicks, gamepad Accept, and input action shortcuts; the toggle's style plays one sound for turning on (*Pressed*) and another for turning off (*Selected Pressed*). Option rows play their *Value Step Sound* when left or right changes the value. Sliders tick once per gamepad or keyboard step and once at the end of a mouse drag, and the discard-changes dialog plays a sound when it opens. Every UI sound is in `SC_UI`, part of a sound class tree that mirrors the Audio tab's volume sliders (`SC_Master` → `SC_Music`, `SC_Effects` → `SC_UI`, `SC_Dialogue`).
 - **Tab transitions:** the tab switcher slides between tabs horizontally with a short *Cubic Out* transition.
@@ -88,7 +89,7 @@ Examples of settings that depend on others:
 - **Scalable text:** `USettingsTextBlock` is a `UCommonTextBlock` that multiplies its font size by `TextScale`, leaving the designer's font as the base size. Every text block in the menu is one, with its *Text Scale* bound to the global viewmodel, so layouts reflow around larger text.
 - **Live preview:** the settings screen updates the global viewmodel whenever the Text Size option changes, so the menu resizes as you pick a size. Revert, Reset, and discarding changes all go through the same option, so they restore the scale too.
 - **Scaled columns:** each row widget's label and control columns sit in Size Boxes whose *Width Override* is bound to `TextScale` through a conversion function (`BaseDisplayLabelWidth` 400 and `BaseValueLabelWidth` 480, multiplied by the scale). The columns grow with the text and still line up between rows. Spacing between rows is fixed padding inside each row widget, since the rows already grow with their text.
-- **Scaled button prompts:** each prompt (on the action buttons and beside the tabs) sits in a Scale Box set to *User Specified*, with its scale bound to `TextScale`, so the icons grow with their labels.
+- **Scaled button prompts:** each prompt (on the action bar's buttons and beside the tabs) sits in a Scale Box set to *User Specified*, with its scale bound to `TextScale`, so the icons grow with their labels.
 
 ### Volume
 
@@ -96,6 +97,12 @@ Examples of settings that depend on others:
 - **Saved volumes:** the subsystem applies the volumes from `GameUserSettings.ini` when each world begins play, and removes its mix when the world shuts down.
 - **Live preview:** the settings screen listens to the four volume sliders, like the Text Size option, and applies their current values with no fade, so the slider's own ticks get quieter while it's dragged. Revert, Reset, and discarding changes move the sliders back, so the volume follows.
 - **Configuration:** the mix and sound classes are set in *Project Settings → Game → Settings Audio* (`USettingsAudioConfig`, a `UDeveloperSettings` saved to `DefaultGame.ini`) instead of asset paths in code. A missing entry logs a `LogSettingsAudio` warning.
+
+### Brightness
+
+- **Display gamma:** Brightness (0 to 1, shown as a percentage) is applied through `GEngine->DisplayGamma`, mapped from 1.7 to 2.7 with the middle at 2.2, the engine's default. `USettingsBrightnessSubsystem` (a game instance subsystem) applies the saved value at startup, and the settings screen previews changes live like the volumes. Slate draws with the same gamma, so the menu brightens and darkens with the scene. The editor shares it too, so the subsystem restores the editor's own gamma when PIE ends.
+- **Calibration screen:** `WBP_BrightnessCalibrationScreen` (C++ base: `UBrightnessCalibrationWidget`) shows three squares on black, from almost black to dark grey, with a hint to make the middle one barely visible and the left one invisible, and a slider row without its label and value. The Graphics tab's *Calibrate* action row opens it on the settings screen's dialog stack. There it edits the settings screen's own Brightness setting, so Apply and Revert cover it like any other change.
+- **First launch:** `WBP_MenuRoot` pushes the calibration screen over the start screen while *Is Calibration Needed* is true. Opened that way, the screen makes its own Brightness setting from the saved value, previews it itself, and saves it with `bBrightnessCalibrated` when it closes. The console command `Settings.ResetBrightnessCalibration` clears the flag, so the screen shows again on the next launch or PIE session.
 
 ### Localization
 
@@ -193,19 +200,24 @@ The settings screen adds bookmarks that show up in the Insights Log view (`Setti
 - **CommonUI's widget stack pools the UObjects but not the Slate widgets:** when a screen is removed, the stack releases it with its Slate widgets, so the next `AddWidget` returns the same UObject (On Initialized doesn't run again) but rebuilds the Slate tree and runs Construct again. Anything set up in Construct, like registering tabs, runs on every open, and a reopen still costs about 60% of the first open.
 - **`RegisterTab` doesn't place the button:** it creates the button and adds it to the tab list's selection group, but putting it on screen is up to you (in `HandleTabCreation`). Leave `TabIndex` at `-1` to append; any other value inserts the tab and rebuilds the list, which re-registers tabs in an unpredictable order.
 - **The tab list clears its tabs on Destruct**, so guard registration with "tab count is 0" rather than a Do Once.
+- **Every screen with *Is Back Handler* gets Back for free:** CommonUI registers it in `NativeConstruct`, so a screen needs no Back button.
+- **A screen's actions stay active under the screens on top of it:** the action router gives input to the top screen first, then to the ones below. A dialog has to be *Modal* (`bIsModal`) to block the settings screen's Apply and Reset.
+- **Removing an action binding doesn't delete it:** `RemoveActionBinding` takes it off the widget, but the binding stays registered, so registering the same action again fails with "already bound". Calling `Unregister()` on the handle as well deletes it.
+- **`FBindUIActionArgs` needs the GameplayTags module:** CommonUI's binding types use gameplay tags, so registering actions from C++ fails to link without it in `Build.cs`.
 
 ### Buttons and styles
 
 - **Pad a CommonUI button through its style:** padding set on a `UCommonButtonBase`'s root widget resets on compile, because the root has no parent slot inside that widget. The button style's *Button Padding* holds, and keeps the padding as the button grows with its text.
 - **A CommonButtonStyle's text styles aren't applied automatically:** the button only reports which text style is current. Each button widget handles *On Current Text Style Changed* and passes *Get Current Text Style Class* to its label's *Set Style*.
 - **Button style brushes can be textures:** the toggle's Off and On images live in its style's Normal and Selected brushes, so toggling only changes the button's selected state and the style does the rest, including hover and pressed tints.
-- **Hide buttons with Visibility, block them with Is Enabled:** Apply and Revert keep their Is Enabled binding alongside the Visibility binding, since disabling is what reliably stops their keyboard and gamepad shortcuts. They're *Hidden* rather than *Collapsed* so Reset to Defaults doesn't shift in the centered bar.
+- **A triggering input action takes the key from the screen:** a button with *Back* as its *Triggering Input Action* registers its own binding, so B pressed the button instead of running the screen's back handler. *Triggered Input Action* only shows the prompt without binding the key, and a Common Bound Action Bar shows the screen's own Back with nothing extra.
+- **A `CommonBoundActionButton` only works inside the action bar:** it shows the glyph of the binding the bar gives it and ignores its own triggering input action, so don't reparent a standalone button to it. A separate Blueprint that shares the button style keeps both working.
 
 ### Input and navigation
 
 - **Slate's default navigation goes by screen position, not by row:** it moves to the nearest focusable widget whose position overlaps the focused one in that direction. From an option row's right arrow, the toggle below sat outside that column and was skipped (from a wide slider it wasn't). Handling up and down in the row base class makes navigation follow the rows instead of the layout.
-- **Navigation skips widgets that aren't hit-testable:** setting focus directly ignores hit-testability, but up, down, left, and right only move to widgets that are both focusable and hit-testable. The row buttons need *Visible*, while the action buttons stay *Not Hit-Testable (Self Only)* to keep them out of navigation.
-- **Keeping buttons out of gamepad focus beat tuning the layout:** making the tab and action buttons non-focusable fixed focus jumping to the wrong place, and *Wrap* navigation on each tab's list handles looping.
+- **Navigation skips widgets that aren't hit-testable:** setting focus directly ignores hit-testability, but up, down, left, and right only move to widgets that are both focusable and hit-testable. The row buttons need *Visible*, while the action bar's buttons stay *Not Hit-Testable (Self Only)* to keep them out of navigation.
+- **Keeping buttons out of gamepad focus beat tuning the layout:** making the tab and action bar buttons non-focusable fixed focus jumping to the wrong place, and *Wrap* navigation on each tab's list handles looping.
 - **Sliders need *Requires Controller Lock* turned off** to change value with left and right on a gamepad. Otherwise they wait for an Accept press first, which CommonUI consumes.
 - **A row instance can keep a stale *Desired Focus Widget*:** the property is saved on each row placed in a tab, but the instance doesn't show it in the Details panel, so after the toggle's button was replaced its instances still pointed at nothing. `USettingRowWidget` always uses the row class's own setting, including none for the option row, and logs a warning if a row has none and isn't focusable.
 - **If a *Desired Focus Widget* change reverts on compile,** close and reopen the widget. The editor's preview can go stale and write the value to an old class.
@@ -221,6 +233,11 @@ The settings screen adds bookmarks that show up in the Insights Log view (`Setti
 - **Size Boxes can scale with the text too:** a conversion function (a pure, const widget function) turns the global `TextScale` into a *Width Override*, so fixed-width columns grow with the font instead of clipping or shrinking it.
 - **A Common Action Widget's icon ignores a Size Box:** it draws the icon centered at the brush's image size, so a bigger box only adds empty space. A Scale Box set to *User Specified* scales it, and its own size grows so the layout makes room.
 - **A Border's Render Opacity fades its children too,** so the row highlight sits behind the content as a sibling in an Overlay instead of wrapping it.
+
+### Brightness
+
+- **Display gamma affects the UI and the editor:** `DisplayGamma` is applied when the final image is drawn, so Slate's UI changes with it, and in PIE it's the same value the editor uses. Restoring the editor's gamma when PIE ends keeps a test from leaving the editor too bright or too dark.
+- **Pick the calibration squares in sRGB:** their colors are set in the color picker's *Hex sRGB* field, since the linear values for near-black are too small to set reliably.
 
 ### Audio
 
@@ -262,9 +279,10 @@ The settings screen adds bookmarks that show up in the Insights Log view (`Setti
 
 The viewmodels have automation tests in `Source/MVVM_SettingsTests`, an editor-only module, so they never ship with the game. They create viewmodels directly, without any widgets, and cover:
 
-- **Rows:** clamping, dirty tracking, Revert and committing a baseline, option wrapping, and that a change notifies MVVM bindings once (through the same FieldNotify delegates the bindings use)
-- **Tabs:** the quality preset and its four settings, the settings that lock others (Resolution, Subtitle Background, Vibration, Button Prompts), language names and fallbacks, which settings preview live, and loading and saving each tab
+- **Rows:** clamping, dirty tracking, Revert and committing a baseline, option wrapping, action rows broadcasting only while editable, and that a change notifies MVVM bindings once (through the same FieldNotify delegates the bindings use)
+- **Tabs:** the quality preset and its four settings, the settings that lock others (Resolution, Subtitle Background, Vibration, Button Prompts), language names and fallbacks, which settings preview live, the Calibrate action row, and loading and saving each tab, including Brightness
 - **Root:** unsaved-change tracking, listing the settings that changed, Revert across tabs, Reset to defaults, and finding tabs by ID
+- **Brightness:** mapping the setting to the engine's display gamma
 
 Loading and saving go through a temporary settings object, so the tests never change `GameUserSettings.ini`. `ApplyChanges` isn't tested for the same reason.
 
@@ -287,12 +305,12 @@ Content/Localization/Game/         Gathered text, translations (.po), and compil
 Content/Maps/                      MainMenu startup map
 Content/UI/Input/                  CommonUI input data, input action table, and controller data
 Content/UI/Input/Icons/            Button prompt icons per input type
-Content/UI/Menu/                   Menu root, start screen, settings screen, and discard changes dialog
+Content/UI/Menu/                   Menu root, start screen, settings screen, discard changes dialog, and brightness calibration screen
 Content/UI/Tabs/                   Tab list and tab button, with their button and text styles
 Content/UI/Pages/                  One page widget per settings tab
-Content/UI/Rows/                   Option, slider, and toggle rows, the row button, and their styles
-Content/UI/ActionBar/              Action button, with its button and text styles
-Source/MVVM_Settings/Settings/     User settings class (the model), UI, audio, input, and language subsystems, audio and input project settings, and the string table macro
+Content/UI/Rows/                   Option, slider, toggle, and action rows, the row button, and their styles
+Content/UI/ActionBar/              The action bar's button, with its button and text styles
+Source/MVVM_Settings/Settings/     User settings class (the model), UI, audio, input, language, and brightness subsystems, audio and input project settings, and the string table macro
 Source/MVVM_Settings/ViewModels/   Root, tab, and row viewmodels
 Source/MVVM_Settings/UI/           C++ base classes for widgets and the scalable text block
 Source/MVVM_SettingsTests/         Editor-only automation tests for the viewmodels
@@ -317,7 +335,7 @@ Binary assets under `Content/` and the source audio are stored in Git LFS.
 - [x] **Tab switching prompts:** action widgets beside the tab buttons showing Q/E and LB/RB
 - [x] **Language setting** to switch the game's language at runtime, listing every culture with compiled translations
 - [ ] **Enhanced Input comparison:** CommonUI's data-table input actions versus its Enhanced Input support
-- [ ] **Brightness calibration screen**
+- [x] **Brightness calibration screen** with a Brightness setting, opened from the Graphics tab and on first launch
 - [x] **Automated viewmodel tests** (see [Running the tests](#running-the-tests))
 - [ ] **A second compact view** bound to the same viewmodels
 

@@ -29,7 +29,8 @@ public class MVVM_Settings : ModuleRules
 			"FieldNotification"
 		});
 
-		PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "SlateCore" });
+		// GameplayTags: CommonUI's FBindUIActionArgs uses gameplay tags for its action IDs
+		PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "SlateCore", "GameplayTags" });
 
 		// Uncomment if you are using online features
 		// PrivateDependencyModuleNames.Add("OnlineSubsystem");

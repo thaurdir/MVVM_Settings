@@ -2,6 +2,7 @@
 
 #include "Misc/AutomationTest.h"
 #include "UObject/StrongObjectPtr.h"
+#include "ViewModels/ActionSettingViewModel.h"
 #include "ViewModels/OptionSettingViewModel.h"
 #include "ViewModels/SliderSettingViewModel.h"
 #include "ViewModels/ToggleSettingViewModel.h"
@@ -226,6 +227,42 @@ void FToggleSettingViewModelSpec::Define()
 		Toggle->RevertToBaseline();
 		TestTrue(TEXT("Value"), Toggle->GetValue());
 		TestFalse(TEXT("Dirty"), Toggle->IsDirty());
+	});
+}
+
+BEGIN_DEFINE_SPEC(FActionSettingViewModelSpec, "MVVM_Settings.Viewmodels.Rows.Action", EAutomationTestFlags::ProductFilter | EAutomationTestFlags_ApplicationContextMask)
+	TStrongObjectPtr<UActionSettingViewModel> Action;
+	int32 Activations = 0;
+END_DEFINE_SPEC(FActionSettingViewModelSpec)
+
+void FActionSettingViewModelSpec::Define()
+{
+	BeforeEach([this]()
+	{
+		Action.Reset(NewObject<UActionSettingViewModel>());
+		Action->Configure(FText::FromString(TEXT("Open")));
+		Activations = 0;
+		Action->OnActivated.AddLambda([this](UActionSettingViewModel*) { ++Activations; });
+	});
+
+	AfterEach([this]()
+	{
+		Action.Reset();
+	});
+
+	It("broadcasts once per activation and never has unsaved changes", [this]()
+	{
+		Action->Activate();
+		Action->Activate();
+		TestEqual(TEXT("Activations"), Activations, 2);
+		TestFalse(TEXT("Dirty"), Action->IsDirty());
+	});
+
+	It("does nothing while it isn't editable", [this]()
+	{
+		Action->SetIsEditable(false);
+		Action->Activate();
+		TestEqual(TEXT("Activations"), Activations, 0);
 	});
 }
 

@@ -4,8 +4,10 @@
 #include "Settings/SettingsGameUserSettings.h"
 #include "Settings/SettingsText.h"
 #include "UObject/StrongObjectPtr.h"
+#include "Settings/SettingsBrightnessSubsystem.h"
 #include "Settings/SettingsLanguageSubsystem.h"
 #include "ViewModels/AccessibilitySettingsViewModel.h"
+#include "ViewModels/ActionSettingViewModel.h"
 #include "ViewModels/AudioSettingsViewModel.h"
 #include "ViewModels/ControlsSettingsViewModel.h"
 #include "ViewModels/GraphicsSettingsViewModel.h"
@@ -77,6 +79,29 @@ void FGraphicsSettingsViewModelSpec::Define()
 			}
 			TestEqual(TEXT("Preset index"), Graphics->GetQualityPreset()->GetSelectedIndex(), 2);
 		});
+	});
+
+	It("loads and saves Brightness, which starts in the middle of its range", [this]()
+	{
+		TestEqual(TEXT("Default brightness"), Graphics->GetBrightness()->GetValue(), USettingsBrightnessSubsystem::DefaultBrightness);
+
+		USettingsGameUserSettings* Source = SettingsTests::MakeDefaultSettings();
+		Source->Brightness = 0.8f;
+		Graphics->LoadFromSettings(*Source);
+
+		USettingsGameUserSettings* Saved = SettingsTests::MakeDefaultSettings();
+		Graphics->SaveToSettings(*Saved);
+		TestEqual(TEXT("Saved brightness"), Saved->Brightness, 0.8f);
+	});
+
+	It("opens brightness calibration through its action row", [this]()
+	{
+		int32 Activations = 0;
+		Graphics->GetCalibrateBrightness()->OnActivated.AddLambda([&Activations](UActionSettingViewModel*) { ++Activations; });
+		Graphics->GetCalibrateBrightness()->Activate();
+
+		TestEqual(TEXT("Activations"), Activations, 1);
+		TestFalse(TEXT("Has unsaved changes after activating"), Graphics->IsDirty());
 	});
 
 	It("locks Resolution in Windowed Fullscreen", [this]()
@@ -361,6 +386,20 @@ void FAccessibilitySettingsViewModelSpec::Define()
 		TestEqual(TEXT("Protanopia's option text"),
 			Accessibility->GetColorblindMode()->GetSelectedOptionText().ToString(),
 			SETTINGS_TEXT("ColorblindProtanopia").ToString());
+	});
+}
+
+BEGIN_DEFINE_SPEC(FBrightnessSpec, "MVVM_Settings.Settings.Brightness", EAutomationTestFlags::ProductFilter | EAutomationTestFlags_ApplicationContextMask)
+END_DEFINE_SPEC(FBrightnessSpec)
+
+void FBrightnessSpec::Define()
+{
+	It("maps the default brightness to the engine's gamma and each end 0.5 away", [this]()
+	{
+		TestEqual(TEXT("Darkest"), USettingsBrightnessSubsystem::ToDisplayGamma(0.0f), 1.7f, KINDA_SMALL_NUMBER);
+		TestEqual(TEXT("Default"), USettingsBrightnessSubsystem::ToDisplayGamma(USettingsBrightnessSubsystem::DefaultBrightness), 2.2f, KINDA_SMALL_NUMBER);
+		TestEqual(TEXT("Brightest"), USettingsBrightnessSubsystem::ToDisplayGamma(1.0f), 2.7f, KINDA_SMALL_NUMBER);
+		TestEqual(TEXT("Clamped above 1"), USettingsBrightnessSubsystem::ToDisplayGamma(2.0f), 2.7f, KINDA_SMALL_NUMBER);
 	});
 }
 

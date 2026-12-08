@@ -3,8 +3,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-12-07 17:02\n"
-"PO-Revision-Date: 2026-12-07 09:03-0800\n"
+"POT-Creation-Date: 2026-12-08 02:10\n"
+"PO-Revision-Date: 2026-12-07 18:12-0800\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: de\n"
@@ -70,6 +70,13 @@ msgctxt ",FEF1D25548BEF797C223BA910AF1FC25"
 msgid "Revert"
 msgstr "Rückgängig"
 
+#. Key:	8832F1A7495BB096213315806CD24975
+#. SourceLocation:	/Game/UI/Menu/WBP_BrightnessCalibration.WBP_BrightnessCalibration_C:WidgetTree.Txt_BrightnessCalibration_Title.Text
+#: /Game/UI/Menu/WBP_BrightnessCalibration.WBP_BrightnessCalibration_C:WidgetTree.Txt_BrightnessCalibration_Title.Text
+msgctxt ",8832F1A7495BB096213315806CD24975"
+msgid "Brightness Calibration"
+msgstr "Helligkeitskalibrierung"
+
 #. Key:	AccessibilityTabDisplayName
 #. SourceLocation:	Localization/StringTables/SettingsStrings.csv
 #. DevNotes:	Tab name
@@ -93,6 +100,30 @@ msgstr "Übernehmen"
 msgctxt "Settings,AudioTabDisplayName"
 msgid "Audio"
 msgstr "Audio"
+
+#. Key:	Brightness
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Setting name
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,Brightness"
+msgid "Brightness"
+msgstr "Helligkeit"
+
+#. Key:	BrightnessCalibration
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Setting name and calibration screen title
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,BrightnessCalibration"
+msgid "Brightness Calibration"
+msgstr "Helligkeitskalibrierung"
+
+#. Key:	BrightnessCalibrationHint
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Brightness calibration screen instructions
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,BrightnessCalibrationHint"
+msgid "Adjust the brightness until the middle square is barely visible and the left one can't be seen."
+msgstr "Passe die Helligkeit an, bis das mittlere Quadrat gerade noch sichtbar und das linke nicht zu sehen ist."
 
 #. Key:	ButtonPrompts
 #. SourceLocation:	Localization/StringTables/SettingsStrings.csv
@@ -133,6 +164,14 @@ msgstr "PlayStation"
 msgctxt "Settings,ButtonPromptsXbox"
 msgid "Xbox"
 msgstr "Xbox"
+
+#. Key:	Calibrate
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Button that opens the brightness calibration screen
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,Calibrate"
+msgid "Calibrate"
+msgstr "Kalibrieren"
 
 #. Key:	Cancel
 #. SourceLocation:	Localization/StringTables/SettingsStrings.csv

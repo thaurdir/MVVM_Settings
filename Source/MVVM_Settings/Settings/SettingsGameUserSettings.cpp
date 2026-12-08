@@ -4,6 +4,7 @@
 
 #include "Engine/Engine.h"
 #include "Misc/ConfigCacheIni.h"
+#include "Settings/SettingsBrightnessSubsystem.h"
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(SettingsGameUserSettings)
 
@@ -41,6 +42,9 @@ void USettingsGameUserSettings::SaveSettings()
 
 void USettingsGameUserSettings::ResetProjectSettings()
 {
+	Brightness = USettingsBrightnessSubsystem::DefaultBrightness;
+	bBrightnessCalibrated = false;
+
 	MasterVolume = 1.0f;
 	MusicVolume = 1.0f;
 	EffectsVolume = 1.0f;

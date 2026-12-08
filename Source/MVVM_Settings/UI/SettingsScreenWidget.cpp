@@ -4,21 +4,26 @@
 
 #include "CommonInputModeTypes.h"
 #include "CommonInputSubsystem.h"
+#include "Input/CommonUIInputTypes.h"
 #include "Input/UIActionBindingHandle.h"
 #include "MVVMSubsystem.h"
 #include "ProfilingDebugging/CpuProfilerTrace.h"
 #include "ProfilingDebugging/MiscTrace.h"
 #include "Settings/SettingsAudioSubsystem.h"
+#include "Settings/SettingsBrightnessSubsystem.h"
 #include "Settings/SettingsGameUserSettings.h"
 #include "Settings/SettingsInputSubsystem.h"
 #include "Settings/SettingsLanguageSubsystem.h"
 #include "Settings/SettingsUISubsystem.h"
+#include "UI/BrightnessCalibrationWidget.h"
 #include "UI/ConfirmationDialogWidget.h"
 #include "View/MVVMView.h"
 #include "Widgets/CommonActivatableWidgetContainer.h"
 #include "ViewModels/AccessibilitySettingsViewModel.h"
+#include "ViewModels/ActionSettingViewModel.h"
 #include "ViewModels/AudioSettingsViewModel.h"
 #include "ViewModels/ControlsSettingsViewModel.h"
+#include "ViewModels/GraphicsSettingsViewModel.h"
 #include "ViewModels/OptionSettingViewModel.h"
 #include "ViewModels/SettingsViewModel.h"
 #include "ViewModels/SliderSettingViewModel.h"
@@ -68,6 +73,10 @@ void USettingsScreenWidget::NativeOnInitialized()
 	// Instead of always previewing a changed setting, each setting has its own bLivePreview, which is on by default,
 	// so we need to keep track of each setting's OnValueChanged delegate separately 
 	BindPreview(SettingsViewModel->GetAccessibility()->GetTextSize(), &ThisClass::HandleTextSizeChanged);
+
+	// The calibration screen edits this same setting, so its changes preview through here too
+	BindPreview(SettingsViewModel->GetGraphics()->GetBrightness(), &ThisClass::HandleBrightnessChanged);
+	SettingsViewModel->GetGraphics()->GetCalibrateBrightness()->OnActivated.AddUObject(this, &ThisClass::HandleCalibrateBrightness);
 	
 	const UAudioSettingsViewModel* Audio = SettingsViewModel->GetAudio();
 	for (USliderSettingViewModel* Volume : { Audio->GetMasterVolume(), Audio->GetMusicVolume(), Audio->GetEffectsVolume(), Audio->GetDialogueVolume() })
@@ -80,12 +89,84 @@ void USettingsScreenWidget::NativeOnInitialized()
 
 	SettingsViewModel->OnSettingsApplied.AddUObject(this, &ThisClass::HandleSettingsApplied);
 
+	// The same FieldNotify a widget binding listens to, watched from C++ to add and remove the Apply and Revert actions
+	SettingsViewModel->AddFieldValueChangedDelegate(USettingsViewModel::FFieldNotificationClassDescriptor::bHasUnsavedChanges,
+		INotifyFieldValueChanged::FFieldValueChangedDelegate::CreateUObject(this, &ThisClass::HandleUnsavedChangesChanged));
+
 	// Gamepad-only settings follow the active input method
 	if (UCommonInputSubsystem* InputSubsystem = UCommonInputSubsystem::Get(GetOwningLocalPlayer()))
 	{
 		InputSubsystem->OnInputMethodChangedNative.AddUObject(this, &ThisClass::HandleInputMethodChanged);
 		HandleInputMethodChanged(InputSubsystem->GetCurrentInputType());
 	}
+}
+
+void USettingsScreenWidget::NativeConstruct()
+{
+	Super::NativeConstruct();
+	bConstructed = true;
+
+	// Registered on construct like CommonUI's Back action, since the router drops a widget's bindings when it's destructed
+	ResetActionHandle = RegisterSettingsAction(ResetAction, &USettingsViewModel::ResetToDefaults);
+	UpdateUnsavedChangesActions();
+}
+
+void USettingsScreenWidget::NativeDestruct()
+{
+	bConstructed = false;
+	UnregisterSettingsAction(ApplyActionHandle);
+	UnregisterSettingsAction(RevertActionHandle);
+	UnregisterSettingsAction(ResetActionHandle);
+
+	Super::NativeDestruct();
+}
+
+FUIActionBindingHandle USettingsScreenWidget::RegisterSettingsAction(const FDataTableRowHandle& Action, void (USettingsViewModel::*Function)())
+{
+	if (Action.IsNull())
+	{
+		UE_LOG(LogSettingsScreen, Warning, TEXT("%s: an action row isn't set under Settings|Actions, so it won't show in the action bar."), *GetName());
+		return FUIActionBindingHandle();
+	}
+
+	FBindUIActionArgs BindArgs(Action, /*bShouldDisplayInActionBar*/ true, FSimpleDelegate::CreateUObject(SettingsViewModel.Get(), Function));
+	return RegisterUIActionBinding(BindArgs);
+}
+
+void USettingsScreenWidget::UnregisterSettingsAction(FUIActionBindingHandle& Handle)
+{
+	if (Handle.IsValid())
+	{
+		// RemoveActionBinding only takes it off the screen. Unregister deletes it, or registering the same action again fails as a duplicate
+		RemoveActionBinding(Handle);
+		Handle.Unregister();
+	}
+}
+
+void USettingsScreenWidget::UpdateUnsavedChangesActions()
+{
+	// Bindings only exist while the screen is constructed
+	if (!bConstructed)
+	{
+		return;
+	}
+
+	const bool bShow = SettingsViewModel->HasUnsavedChanges();
+	if (bShow && !ApplyActionHandle.IsValid())
+	{
+		ApplyActionHandle = RegisterSettingsAction(ApplyAction, &USettingsViewModel::ApplyChanges);
+		RevertActionHandle = RegisterSettingsAction(RevertAction, &USettingsViewModel::RevertChanges);
+	}
+	else if (!bShow)
+	{
+		UnregisterSettingsAction(ApplyActionHandle);
+		UnregisterSettingsAction(RevertActionHandle);
+	}
+}
+
+void USettingsScreenWidget::HandleUnsavedChangesChanged(UObject* ViewModel, UE::FieldNotification::FFieldId FieldId)
+{
+	UpdateUnsavedChangesActions();
 }
 
 TOptional<FUIInputConfig> USettingsScreenWidget::GetDesiredInputConfig() const
@@ -170,6 +251,30 @@ void USettingsScreenWidget::HandleLanguageChanged(USettingViewModelBase* Setting
 	{
 		LanguageSubsystem->SetLanguage(Culture);
 	}
+}
+
+void USettingsScreenWidget::HandleBrightnessChanged(USettingViewModelBase* Setting)
+{
+	if (USettingsBrightnessSubsystem* BrightnessSubsystem = USettingsBrightnessSubsystem::Get(this))
+	{
+		BrightnessSubsystem->SetBrightness(CastChecked<USliderSettingViewModel>(Setting)->GetValue());
+	}
+}
+
+void USettingsScreenWidget::HandleCalibrateBrightness(UActionSettingViewModel* Setting)
+{
+	if (!BrightnessCalibrationClass)
+	{
+		UE_LOG(LogSettingsScreen, Warning, TEXT("%s: no Brightness Calibration Class set, so the calibration screen can't open."), *GetName());
+		return;
+	}
+
+	// Pushed over the settings screen like the discard dialog, editing the screen's own Brightness setting
+	USliderSettingViewModel* Brightness = SettingsViewModel->GetGraphics()->GetBrightness();
+	DialogStack->AddWidget<UBrightnessCalibrationWidget>(BrightnessCalibrationClass, [Brightness](UBrightnessCalibrationWidget& Widget)
+	{
+		Widget.SetBrightnessSetting(Brightness);
+	});
 }
 
 void USettingsScreenWidget::HandleVolumeChanged(USettingViewModelBase* Setting)

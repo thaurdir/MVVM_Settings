@@ -11,6 +11,8 @@ UConfirmationDialogWidget::UConfirmationDialogWidget(const FObjectInitializer& O
 	: Super(ObjectInitializer)
 {
 	bIsBackHandler = true;
+
+	// Blocks the screens underneath, so their actions (like the settings screen's Apply) can't fire or show in the action bar
 	bIsModal = true;
 }
 
