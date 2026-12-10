@@ -6,14 +6,12 @@
 #include "CommonActivatableWidget.h"
 #include "BrightnessCalibrationWidget.generated.h"
 
-class USettingViewModelBase;
-class USliderSettingViewModel;
 
 /**
  * Base class for the brightness calibration screen (WBP_BrightnessCalibration): a reference image and a Brightness slider.
  * 
- * Opened from the settings screen, it edits the settings screen's own Brightness setting, so the change is applied or reverted
- * with the rest. Opened on its own, like on the first launch, it edits the saved brightness and saves it when closed.
+ * It edits the shared Brightness setting from USettingsMenuSubsystem, which also previews it. Opened from the settings screen,
+ * the change is applied or reverted with the rest. Opened on its own, like on the first launch, it applies when it closes.
  */
 UCLASS(Abstract, Blueprintable)
 class MVVM_SETTINGS_API UBrightnessCalibrationWidget : public UCommonActivatableWidget
@@ -26,7 +24,8 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Brightness")
 	static bool IsCalibrationNeeded();
 	
-	void SetBrightnessSetting(USliderSettingViewModel* Setting);
+	// Set to false when opened from the settings screen, so the change waits for its Apply. Resets to true each time the screen closes
+	void SetApplyOnClose(bool bInApplyOnClose) { bApplyOnClose = bInApplyOnClose; }
 
 protected:
 	virtual void NativeOnActivated() override;
@@ -34,11 +33,5 @@ protected:
 	virtual TOptional<FUIInputConfig> GetDesiredInputConfig() const override;
 
 private:
-	void HandleBrightnessChanged(USettingViewModelBase* Setting);
-
-	UPROPERTY(Transient)
-	TObjectPtr<USliderSettingViewModel> BrightnessSetting;
-
-	// True when the screen made its own setting from the saved brightness, so it previews and saves it itself
-	bool bOwnsSetting = false;
+	bool bApplyOnClose = true;
 };

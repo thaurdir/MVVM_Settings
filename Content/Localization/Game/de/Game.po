@@ -3,8 +3,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-12-08 02:10\n"
-"PO-Revision-Date: 2026-12-07 18:12-0800\n"
+"POT-Creation-Date: 2026-12-09 05:19\n"
+"PO-Revision-Date: 2026-12-08 21:20-0800\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: de\n"
@@ -56,6 +56,13 @@ msgctxt ",10E74F1744152ABC67758097738D80CE"
 msgid "PreviousTab"
 msgstr "Vorheriger Tab"
 
+#. Key:	1702C8A946392513B403B29F5401ABD5
+#. SourceLocation:	/Game/UI/Input/DT_UIInputActions.DT_UIInputActions.QuickSettings.DisplayName
+#: /Game/UI/Input/DT_UIInputActions.DT_UIInputActions.QuickSettings.DisplayName
+msgctxt ",1702C8A946392513B403B29F5401ABD5"
+msgid "QuickSettings"
+msgstr "Schnelleinstellungen"
+
 #. Key:	1357871843E8E541528C898A7188B261
 #. SourceLocation:	/Game/UI/Input/DT_UIInputActions.DT_UIInputActions.Reset.DisplayName
 #: /Game/UI/Input/DT_UIInputActions.DT_UIInputActions.Reset.DisplayName
@@ -69,13 +76,6 @@ msgstr "Zurücksetzen"
 msgctxt ",FEF1D25548BEF797C223BA910AF1FC25"
 msgid "Revert"
 msgstr "Rückgängig"
-
-#. Key:	8832F1A7495BB096213315806CD24975
-#. SourceLocation:	/Game/UI/Menu/WBP_BrightnessCalibration.WBP_BrightnessCalibration_C:WidgetTree.Txt_BrightnessCalibration_Title.Text
-#: /Game/UI/Menu/WBP_BrightnessCalibration.WBP_BrightnessCalibration_C:WidgetTree.Txt_BrightnessCalibration_Title.Text
-msgctxt ",8832F1A7495BB096213315806CD24975"
-msgid "Brightness Calibration"
-msgstr "Helligkeitskalibrierung"
 
 #. Key:	AccessibilityTabDisplayName
 #. SourceLocation:	Localization/StringTables/SettingsStrings.csv
@@ -428,6 +428,14 @@ msgstr "Mittel"
 msgctxt "Settings,QualityPreset"
 msgid "Quality Preset"
 msgstr "Qualitätsvoreinstellung"
+
+#. Key:	QuickSettings
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Start screen action and quick settings panel title
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,QuickSettings"
+msgid "Quick Settings"
+msgstr "Schnelleinstellungen"
 
 #. Key:	ResetToDefaults
 #. SourceLocation:	Localization/StringTables/SettingsStrings.csv

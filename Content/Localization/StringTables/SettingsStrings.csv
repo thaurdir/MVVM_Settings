@@ -65,3 +65,4 @@ DiscardChangesBody,You have unsaved changes. Discard them?,Dialog message
 Discard,Discard,Dialog button
 Cancel,Cancel,Dialog button
 OpenSettings,Open Settings,Start screen button
+QuickSettings,Quick Settings,Start screen action and quick settings panel title

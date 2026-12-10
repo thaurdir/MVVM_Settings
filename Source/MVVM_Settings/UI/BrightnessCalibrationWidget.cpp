@@ -4,10 +4,11 @@
 
 #include "CommonInputModeTypes.h"
 #include "MVVMSubsystem.h"
-#include "Settings/SettingsBrightnessSubsystem.h"
+#include "Settings/SettingsMenuSubsystem.h"
 #include "Settings/SettingsGameUserSettings.h"
 #include "View/MVVMView.h"
 #include "ViewModels/GraphicsSettingsViewModel.h"
+#include "ViewModels/SettingsViewModel.h"
 #include "ViewModels/SliderSettingViewModel.h"
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(BrightnessCalibrationWidget)
@@ -46,31 +47,13 @@ bool UBrightnessCalibrationWidget::IsCalibrationNeeded()
 	return UserSettings && !UserSettings->bBrightnessCalibrated;
 }
 
-void UBrightnessCalibrationWidget::SetBrightnessSetting(USliderSettingViewModel* Setting)
-{
-	BrightnessSetting = Setting;
-	bOwnsSetting = false;
-}
-
 void UBrightnessCalibrationWidget::NativeOnActivated()
 {
-	if (!BrightnessSetting)
-	{
-		BrightnessSetting = NewObject<USliderSettingViewModel>(this);
-		UGraphicsSettingsViewModel::ConfigureBrightness(*BrightnessSetting);
-		if (const USettingsGameUserSettings* UserSettings = USettingsGameUserSettings::Get())
-		{
-			BrightnessSetting->SetValue(UserSettings->Brightness);
-			BrightnessSetting->CommitBaseline();
-		}
+	USettingsMenuSubsystem* MenuSubsystem = USettingsMenuSubsystem::Get(GetOwningLocalPlayer());
+	USliderSettingViewModel* Brightness = MenuSubsystem ? MenuSubsystem->GetSettingsViewModel()->GetGraphics()->GetBrightness() : nullptr;
 
-		// Nothing else previews this setting, so the screen does
-		BrightnessSetting->OnValueChanged.AddUObject(this, &ThisClass::HandleBrightnessChanged);
-		bOwnsSetting = true;
-	}
-	
 	UMVVMView* View = UMVVMSubsystem::GetViewFromUserWidget(this);
-	if (!View || !View->SetViewModelByClass(BrightnessSetting))
+	if (!Brightness || !View || !View->SetViewModelByClass(Brightness))
 	{
 		UE_LOG(LogBrightnessCalibration, Warning,
 			TEXT("%s: couldn't set the Brightness viewmodel. Add a Slider Setting Viewmodel in the widget's Viewmodels panel with Creation Type 'Manual'."),
@@ -82,16 +65,19 @@ void UBrightnessCalibrationWidget::NativeOnActivated()
 
 void UBrightnessCalibrationWidget::NativeOnDeactivated()
 {
-	// Saved on any close (Back, a Deactivate Widget call from a button), not only through the back handler
-	if (bOwnsSetting)
+	// Applied on any close (Back, a Deactivate Widget call from a button), not only through the back handler
+	if (bApplyOnClose)
 	{
-		if (USettingsGameUserSettings* UserSettings = USettingsGameUserSettings::Get())
+		USettingsGameUserSettings* UserSettings = USettingsGameUserSettings::Get();
+		USettingsMenuSubsystem* MenuSubsystem = USettingsMenuSubsystem::Get(GetOwningLocalPlayer());
+		if (UserSettings && MenuSubsystem)
 		{
-			UserSettings->Brightness = BrightnessSetting->GetValue();
+			// Saved along with the brightness by ApplyChanges
 			UserSettings->bBrightnessCalibrated = true;
-			UserSettings->SaveSettings();
+			MenuSubsystem->GetSettingsViewModel()->ApplyChanges();
 		}
 	}
+	bApplyOnClose = true;
 
 	Super::NativeOnDeactivated();
 }
@@ -99,12 +85,4 @@ void UBrightnessCalibrationWidget::NativeOnDeactivated()
 TOptional<FUIInputConfig> UBrightnessCalibrationWidget::GetDesiredInputConfig() const
 {
 	return FUIInputConfig(ECommonInputMode::Menu, EMouseCaptureMode::NoCapture);
-}
-
-void UBrightnessCalibrationWidget::HandleBrightnessChanged(USettingViewModelBase* Setting)
-{
-	if (USettingsBrightnessSubsystem* BrightnessSubsystem = USettingsBrightnessSubsystem::Get(this))
-	{
-		BrightnessSubsystem->SetBrightness(BrightnessSetting->GetValue());
-	}
 }
