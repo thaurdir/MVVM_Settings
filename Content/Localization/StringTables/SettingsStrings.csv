@@ -60,9 +60,14 @@ ColorblindTritanopia,Tritanopia,Colorblind mode option
 Apply,Apply,Action button
 Revert,Revert,Action button
 ResetToDefaults,Reset to Defaults,Action button
+Back,Back,Action button
+Confirm,Confirm,Action name shown in key bindings
+NextTab,Next Tab,Action name shown in key bindings
+PreviousTab,Previous Tab,Action name shown in key bindings
 DiscardChangesTitle,Discard Changes?,Dialog title
 DiscardChangesBody,You have unsaved changes. Discard them?,Dialog message
 Discard,Discard,Dialog button
 Cancel,Cancel,Dialog button
 OpenSettings,Open Settings,Start screen button
 QuickSettings,Quick Settings,Start screen action and quick settings panel title
+AllSettings,All Settings,Quick settings action that opens the full settings screen

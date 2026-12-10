@@ -23,8 +23,8 @@ protected:
 	UFUNCTION(BlueprintImplementableEvent, Category = "Quick Settings")
 	void OnAllSettingsAction();
 
-	UPROPERTY(EditDefaultsOnly, Category = "Quick Settings", meta = (RowType = "/Script/CommonUI.CommonInputActionDataBase"))
-	FDataTableRowHandle AllSettingsAction;
+	UPROPERTY(EditDefaultsOnly, Category = "Quick Settings")
+	TObjectPtr<UInputAction> AllSettingsAction;
 
 private:
 	FUIActionBindingHandle AllSettingsActionHandle;

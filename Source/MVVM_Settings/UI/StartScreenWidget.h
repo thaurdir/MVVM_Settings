@@ -22,11 +22,11 @@ protected:
 	UFUNCTION(BlueprintImplementableEvent, Category = "Start Screen")
 	void OnQuickSettingsAction();
 
-	UPROPERTY(EditDefaultsOnly, Category = "Start Screen", meta = (RowType = "/Script/CommonUI.CommonInputActionDataBase"))
-	FDataTableRowHandle OpenSettingsAction;
+	UPROPERTY(EditDefaultsOnly, Category = "Start Screen")
+	TObjectPtr<UInputAction> OpenSettingsAction;
 
-	UPROPERTY(EditDefaultsOnly, Category = "Start Screen", meta = (RowType = "/Script/CommonUI.CommonInputActionDataBase"))
-	FDataTableRowHandle QuickSettingsAction;
+	UPROPERTY(EditDefaultsOnly, Category = "Start Screen")
+	TObjectPtr<UInputAction> QuickSettingsAction;
 
 private:
 	FUIActionBindingHandle OpenSettingsActionHandle;

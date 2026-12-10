@@ -30,7 +30,8 @@ public class MVVM_Settings : ModuleRules
 		});
 
 		// GameplayTags: CommonUI's FBindUIActionArgs uses gameplay tags for its action IDs
-		PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "SlateCore", "GameplayTags" });
+		// EnhancedInput: the menu's actions are Input Actions
+		PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "SlateCore", "GameplayTags", "EnhancedInput" });
 
 		// Uncomment if you are using online features
 		// PrivateDependencyModuleNames.Add("OnlineSubsystem");

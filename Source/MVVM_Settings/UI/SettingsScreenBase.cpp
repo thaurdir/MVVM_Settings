@@ -12,7 +12,7 @@
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(SettingsScreenBase)
 
-DEFINE_LOG_CATEGORY_STATIC(LogSettingsScreen, Log, All);
+DEFINE_LOG_CATEGORY_STATIC(LogSettingsScreenBase, Log, All);
 
 USettingsScreenBase::USettingsScreenBase(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)
@@ -31,7 +31,7 @@ void USettingsScreenBase::NativeOnInitialized()
 	UMVVMView* View = UMVVMSubsystem::GetViewFromUserWidget(this);
 	if (!View || !View->SetViewModelByClass(SettingsViewModel))
 	{
-		UE_LOG(LogSettingsScreen, Warning,
+		UE_LOG(LogSettingsScreenBase, Warning,
 			TEXT("%s: couldn't set the Settings Viewmodel. Add one in the widget's Viewmodels panel with Creation Type 'Manual'."),
 			*GetName());
 	}
@@ -101,7 +101,7 @@ bool USettingsScreenBase::NativeOnHandleBackAction()
 			}
 		}
 
-		UE_LOG(LogSettingsScreen, Warning, TEXT("%s: no Discard Changes Dialog Class set. Discarding changes without asking."), *GetName());
+		UE_LOG(LogSettingsScreenBase, Warning, TEXT("%s: no Discard Changes Dialog Class set. Discarding changes without asking."), *GetName());
 		SettingsViewModel->RevertChanges();
 	}
 

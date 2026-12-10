@@ -3,8 +3,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-12-09 05:19\n"
-"PO-Revision-Date: 2026-12-08 21:20-0800\n"
+"POT-Creation-Date: 2026-12-10 20:11\n"
+"PO-Revision-Date: 2026-12-10 12:14-0800\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: de\n"
@@ -85,6 +85,14 @@ msgctxt "Settings,AccessibilityTabDisplayName"
 msgid "Accessibility"
 msgstr "Barrierefreiheit"
 
+#. Key:	AllSettings
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Quick settings action that opens the full settings screen
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,AllSettings"
+msgid "All Settings"
+msgstr "Alle Einstellungen"
+
 #. Key:	Apply
 #. SourceLocation:	Localization/StringTables/SettingsStrings.csv
 #. DevNotes:	Action button
@@ -100,6 +108,14 @@ msgstr "Übernehmen"
 msgctxt "Settings,AudioTabDisplayName"
 msgid "Audio"
 msgstr "Audio"
+
+#. Key:	Back
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Action button
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,Back"
+msgid "Back"
+msgstr "Zurück"
 
 #. Key:	Brightness
 #. SourceLocation:	Localization/StringTables/SettingsStrings.csv
@@ -220,6 +236,14 @@ msgstr "Protanopie"
 msgctxt "Settings,ColorblindTritanopia"
 msgid "Tritanopia"
 msgstr "Tritanopie"
+
+#. Key:	Confirm
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Action name shown in key bindings
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,Confirm"
+msgid "Confirm"
+msgstr "Bestätigen"
 
 #. Key:	ControlsTabDisplayName
 #. SourceLocation:	Localization/StringTables/SettingsStrings.csv
@@ -373,6 +397,14 @@ msgctxt "Settings,MusicVolume"
 msgid "Music Volume"
 msgstr "Musiklautstärke"
 
+#. Key:	NextTab
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Action name shown in key bindings
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,NextTab"
+msgid "Next Tab"
+msgstr "Nächster Tab"
+
 #. Key:	OpenSettings
 #. SourceLocation:	Localization/StringTables/SettingsStrings.csv
 #. DevNotes:	Start screen button
@@ -380,6 +412,14 @@ msgstr "Musiklautstärke"
 msgctxt "Settings,OpenSettings"
 msgid "Open Settings"
 msgstr "Einstellungen öffnen"
+
+#. Key:	PreviousTab
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Action name shown in key bindings
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,PreviousTab"
+msgid "Previous Tab"
+msgstr "Vorheriger Tab"
 
 #. Key:	QualityCustom
 #. SourceLocation:	Localization/StringTables/SettingsStrings.csv

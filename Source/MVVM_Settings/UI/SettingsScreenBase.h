@@ -40,12 +40,12 @@ protected:
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UCommonActivatableWidgetStack> DialogStack;
 
-	// Shown in the action bar while there are unsaved changes. Their order in the bar comes from each row's Nav Bar Priority
-	UPROPERTY(EditDefaultsOnly, Category = "Settings|Actions", meta = (RowType = "/Script/CommonUI.CommonInputActionDataBase"))
-	FDataTableRowHandle ApplyAction;
+	// Shown in the action bar while there are unsaved changes. Their order in the bar comes from each action's Nav Bar Priority (CommonUI metadata in its Player Mappable Key Settings)
+	UPROPERTY(EditDefaultsOnly, Category = "Settings|Actions")
+	TObjectPtr<UInputAction> ApplyAction;
 
-	UPROPERTY(EditDefaultsOnly, Category = "Settings|Actions", meta = (RowType = "/Script/CommonUI.CommonInputActionDataBase"))
-	FDataTableRowHandle RevertAction;
+	UPROPERTY(EditDefaultsOnly, Category = "Settings|Actions")
+	TObjectPtr<UInputAction> RevertAction;
 
 	// Shared with every other settings view through USettingsMenuSubsystem
 	UPROPERTY(Transient)

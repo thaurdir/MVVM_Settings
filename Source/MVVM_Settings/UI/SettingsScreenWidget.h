@@ -30,8 +30,8 @@ protected:
 	TSubclassOf<UBrightnessCalibrationWidget> BrightnessCalibrationClass;
 
 	// Always shown in the action bar. Only on the full screen, since it resets every setting, including ones quick settings doesn't show
-	UPROPERTY(EditDefaultsOnly, Category = "Settings|Actions", meta = (RowType = "/Script/CommonUI.CommonInputActionDataBase"))
-	FDataTableRowHandle ResetAction;
+	UPROPERTY(EditDefaultsOnly, Category = "Settings|Actions")
+	TObjectPtr<UInputAction> ResetAction;
 
 private:
 	void HandleCalibrateBrightness(UActionSettingViewModel* Setting);
