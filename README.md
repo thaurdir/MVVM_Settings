@@ -52,7 +52,31 @@ The menu follows Model–View–ViewModel:
 
 Keeping the logic out of the widgets means the viewmodels can be tested without any UI (see [Running the tests](#running-the-tests)), and a second view can reuse the same viewmodels, which the Quick Settings panel does (see [Quick settings](#quick-settings)).
 
-*A diagram and a walkthrough of how one setting flows from the save file to the screen will be added later.*
+### How one setting flows
+
+Master Volume passes through every layer: the save file, the model, a row viewmodel, a widget binding, unsaved-change tracking, and a live preview.
+
+```mermaid
+flowchart TD
+    Ini["GameUserSettings.ini"] -->|"1. loaded at startup"| Model["USettingsGameUserSettings<br/>MasterVolume"]
+    Model -->|"2. LoadFromSettings, CommitBaseline"| Row["USliderSettingViewModel<br/>Value and baseline"]
+    Row -->|"3. FieldNotify bindings"| Slider["WBP_SliderSetting"]
+    Slider -->|"4. two-way binding calls SetValue"| Row
+    Row -->|"5. OnValueChanged"| Root["USettingsViewModel<br/>HasUnsavedChanges"]
+    Root -->|"5. FieldNotify delegate"| Screen["USettingsScreenBase<br/>shows Apply and Revert"]
+    Row -->|"6. OnValueChanged, live preview"| Menu["USettingsMenuSubsystem"]
+    Menu -->|"6. ApplyVolumes"| Audio["USettingsAudioSubsystem<br/>SMX_Settings overrides"]
+    Root -->|"7. Apply: SaveToSettings"| Model
+    Model -->|"7. ApplySettings saves"| Ini
+```
+
+1. **Load:** the engine loads `GameUserSettings.ini` into `USettingsGameUserSettings`, where `MasterVolume` is a `Config` property. `USettingsAudioSubsystem` applies the saved volumes when each world begins play, before the menu exists.
+2. **Viewmodel:** `USettingsMenuSubsystem` creates the root viewmodel, which creates the tabs. `UAudioSettingsViewModel::LoadFromSettings` sets the Master Volume row's value from the model, and `CommitBaseline` keeps it as the baseline that changes are compared against.
+3. **Binding:** `WBP_SettingsScreen` passes the Audio tab viewmodel to `WBP_AudioSettings`, which passes the Master Volume row to its `WBP_SliderSetting`. The row's widgets bind to the viewmodel's `DisplayName`, `Value`, and `ValueText`.
+4. **The player moves the slider:** the slider's two-way binding calls `SetValue`, which clamps the value, notifies the `Value` and `ValueText` bindings, and broadcasts `OnValueChanged`.
+5. **Unsaved changes:** the root viewmodel compares every setting with its baseline and updates `HasUnsavedChanges`. The screen watches it through a FieldNotify delegate and adds Apply and Revert to the action bar. Moving the slider back to where it started removes them again.
+6. **Live preview:** `USettingsMenuSubsystem` bound the row with `BindPreview`, so it calls `ApplyVolumes`, and the audio subsystem sets the class override on `SC_Master` in its sound mix. The volume changes while the slider moves.
+7. **Apply:** `ApplyChanges` writes every tab back to the model with `SaveToSettings`, saves `GameUserSettings.ini` with `ApplySettings`, and commits the new baselines, so `HasUnsavedChanges` turns false. Revert sets the value back to the baseline instead, through the same `SetValue`, so the slider and the volume follow it.
 
 ### Viewmodels
 
@@ -75,6 +99,31 @@ Examples of settings that depend on others:
 - **Subtitle background** is only editable while subtitles are on.
 
 ### Views
+
+Screens open on `WBP_MenuRoot`'s stack, and dialogs open on each settings view's own dialog stack:
+
+```mermaid
+flowchart TD
+    subgraph MenuStack["WBP_MenuRoot stack"]
+        Start["WBP_StartScreen"]
+        FirstCalibration["Brightness calibration<br/>first launch"]
+        Quick["WBP_QuickSettingsScreen"]
+        Settings["WBP_SettingsScreen"]
+    end
+    subgraph DialogStack["Each settings view's dialog stack, modal"]
+        Discard["WBP_DiscardChangesDialog"]
+        Calibration["WBP_BrightnessCalibrationScreen"]
+        Capture["WBP_KeyCaptureDialog"]
+    end
+    Start -.->|"first launch"| FirstCalibration
+    Start -->|"Quick Settings"| Quick
+    Start -->|"Open Settings"| Settings
+    Quick -->|"All Settings"| Settings
+    Quick -->|"Back, unsaved changes"| Discard
+    Settings -->|"Back, unsaved changes"| Discard
+    Settings -->|"Calibrate"| Calibration
+    Settings -->|"key button"| Capture
+```
 
 - **`WBP_MenuRoot`** holds a `UCommonActivatableWidgetStack` and starts it with **`WBP_StartScreen`**, whose only content is an action bar with *Open Settings* and *Quick Settings*. Its C++ base, `UStartScreenWidget`, registers the `OpenSettings` action (P, or Start / Options on a gamepad) and the `QuickSettings` action in the bar, so they work from anywhere on the screen and show the matching button prompts. Pressing or clicking one runs a Blueprint event (*On Open Settings Action* or *On Quick Settings Action*), which calls one of the start screen's event dispatchers, and the menu root, which binds to them when it adds the start screen, pushes `WBP_SettingsScreen` or `WBP_QuickSettingsScreen` onto the stack. The start screen never references the menu root, so screen flow stays with the stack's owner. Back pops the settings screen and the start screen becomes active again.
 - **`USettingsScreenBase`** is the C++ base of both settings views. It gets the shared root viewmodel from `USettingsMenuSubsystem` and hands it to the Blueprint's *Manual* viewmodel slot through `UMVVMView::SetViewModelByClass`. It also requests menu input mode, puts Apply and Revert in the action bar (see below), and on Back asks before discarding unsaved changes, on the screen's own dialog stack.
@@ -119,6 +168,25 @@ Examples of settings that depend on others:
 - **Reserved keys:** navigation, Accept, and Back (the arrows, Tab, Enter, Space, Escape, the D-pad, the left stick, A, and B) can't be bound, so the menu can always be used. They're listed in *Project Settings → Game → Settings Input* (`USettingsInputConfig`).
 - **Saving:** on Apply, `USettingsInputSubsystem` maps each key with Enhanced Input's `MapPlayerKey`, then applies and saves its user settings to `Saved/SaveGames/EnhancedInputUserSettings.sav`. Enhanced Input rebuilds the player's mappings, and CommonUI reads the keys from them, so the shortcuts and their prompts change right away. `IMC_UI` has *Register With User Settings* on, and each action's *Player Mappable Key Settings* name identifies it.
 - **One slot per device:** `USettingsEnhancedInputUserSettings` (set as the *User Settings Class* in Enhanced Input's project settings) puts every gamepad key under the default gamepad and every other key under the keyboard and mouse. The base class puts every key under no device, so an action's keyboard and gamepad keys would share slots in the order the mapping context lists them.
+
+```mermaid
+sequenceDiagram
+    participant Screen as USettings<br/>ScreenWidget
+    participant Dialog as WBP_Key<br/>CaptureDialog
+    participant Tab as UKeyBindings<br/>SettingsViewModel
+    participant Input as USettings<br/>InputSubsystem
+    participant EI as Enhanced<br/>Input
+
+    Screen->>Dialog: open for the row's key
+    Dialog->>Tab: TryAssignKey
+    Note over Tab: swaps on conflict
+    Tab-->>Dialog: result
+    Note over Dialog: closes, or says<br/>why it was rejected
+    Tab->>Input: Apply, through the<br/>menu subsystem
+    Input->>EI: MapPlayerKey,<br/>then save
+    Note over EI: mappings rebuild<br/>on the next tick
+    Note over EI: CommonUI reads the<br/>new keys for input<br/>and prompts
+```
 
 ### Text scaling
 
