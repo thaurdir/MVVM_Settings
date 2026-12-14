@@ -3,8 +3,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-12-10 20:11\n"
-"PO-Revision-Date: 2026-12-10 12:14-0800\n"
+"POT-Creation-Date: 2026-12-14 00:38\n"
+"PO-Revision-Date: 2026-12-13 16:39-0800\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: de\n"
@@ -13,69 +13,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Poedit 3.10\n"
-
-#. Key:	B05224FC4D859C635E3A8DA8E2011641
-#. SourceLocation:	/Game/UI/Input/DT_UIInputActions.DT_UIInputActions.Apply.DisplayName
-#: /Game/UI/Input/DT_UIInputActions.DT_UIInputActions.Apply.DisplayName
-msgctxt ",B05224FC4D859C635E3A8DA8E2011641"
-msgid "Apply"
-msgstr "Übernehmen"
-
-#. Key:	E651ABA74AE20F34349FF291097F2716
-#. SourceLocation:	/Game/UI/Input/DT_UIInputActions.DT_UIInputActions.Back.DisplayName
-#: /Game/UI/Input/DT_UIInputActions.DT_UIInputActions.Back.DisplayName
-msgctxt ",E651ABA74AE20F34349FF291097F2716"
-msgid "Back"
-msgstr "Zurück"
-
-#. Key:	B8313F7C4417AE00E28C6389680CB63B
-#. SourceLocation:	/Game/UI/Input/DT_UIInputActions.DT_UIInputActions.Confirm.DisplayName
-#: /Game/UI/Input/DT_UIInputActions.DT_UIInputActions.Confirm.DisplayName
-msgctxt ",B8313F7C4417AE00E28C6389680CB63B"
-msgid "Confirm"
-msgstr "Bestätigen"
-
-#. Key:	29D711EC4C1B014A34F4C39849A79D87
-#. SourceLocation:	/Game/UI/Input/DT_UIInputActions.DT_UIInputActions.NextTab.DisplayName
-#: /Game/UI/Input/DT_UIInputActions.DT_UIInputActions.NextTab.DisplayName
-msgctxt ",29D711EC4C1B014A34F4C39849A79D87"
-msgid "NextTab"
-msgstr "Nächster Tab"
-
-#. Key:	9D054FCA4BA4EEDE5CAA3FA9A662A184
-#. SourceLocation:	/Game/UI/Input/DT_UIInputActions.DT_UIInputActions.OpenSettings.DisplayName
-#: /Game/UI/Input/DT_UIInputActions.DT_UIInputActions.OpenSettings.DisplayName
-msgctxt ",9D054FCA4BA4EEDE5CAA3FA9A662A184"
-msgid "OpenSettings"
-msgstr "Einstellungen öffnen"
-
-#. Key:	10E74F1744152ABC67758097738D80CE
-#. SourceLocation:	/Game/UI/Input/DT_UIInputActions.DT_UIInputActions.PreviousTab.DisplayName
-#: /Game/UI/Input/DT_UIInputActions.DT_UIInputActions.PreviousTab.DisplayName
-msgctxt ",10E74F1744152ABC67758097738D80CE"
-msgid "PreviousTab"
-msgstr "Vorheriger Tab"
-
-#. Key:	1702C8A946392513B403B29F5401ABD5
-#. SourceLocation:	/Game/UI/Input/DT_UIInputActions.DT_UIInputActions.QuickSettings.DisplayName
-#: /Game/UI/Input/DT_UIInputActions.DT_UIInputActions.QuickSettings.DisplayName
-msgctxt ",1702C8A946392513B403B29F5401ABD5"
-msgid "QuickSettings"
-msgstr "Schnelleinstellungen"
-
-#. Key:	1357871843E8E541528C898A7188B261
-#. SourceLocation:	/Game/UI/Input/DT_UIInputActions.DT_UIInputActions.Reset.DisplayName
-#: /Game/UI/Input/DT_UIInputActions.DT_UIInputActions.Reset.DisplayName
-msgctxt ",1357871843E8E541528C898A7188B261"
-msgid "Reset"
-msgstr "Zurücksetzen"
-
-#. Key:	FEF1D25548BEF797C223BA910AF1FC25
-#. SourceLocation:	/Game/UI/Input/DT_UIInputActions.DT_UIInputActions.Revert.DisplayName
-#: /Game/UI/Input/DT_UIInputActions.DT_UIInputActions.Revert.DisplayName
-msgctxt ",FEF1D25548BEF797C223BA910AF1FC25"
-msgid "Revert"
-msgstr "Rückgängig"
 
 #. Key:	AccessibilityTabDisplayName
 #. SourceLocation:	Localization/StringTables/SettingsStrings.csv
@@ -364,6 +301,78 @@ msgstr "Grafik"
 msgctxt "Settings,InvertY"
 msgid "Invert Y Axis"
 msgstr "Y-Achse invertieren"
+
+#. Key:	KeyBindingsGamepad
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Key bindings column header
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,KeyBindingsGamepad"
+msgid "Gamepad"
+msgstr "Controller"
+
+#. Key:	KeyBindingsKeyboard
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Key bindings column header
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,KeyBindingsKeyboard"
+msgid "Keyboard"
+msgstr "Tastatur"
+
+#. Key:	KeyBindingsTabDisplayName
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Tab name
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,KeyBindingsTabDisplayName"
+msgid "Key Bindings"
+msgstr "Tastenbelegung"
+
+#. Key:	KeyCaptureCancelHint
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Key capture dialog hint when the cancel key has no icon. {Key} is a key name like Esc
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,KeyCaptureCancelHint"
+msgid "Press {Key} to cancel"
+msgstr "Drücke {Key} zum Abbrechen"
+
+#. Key:	KeyCapturePromptGamepad
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Key capture dialog. {Action} is an action name like Apply
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,KeyCapturePromptGamepad"
+msgid "Press a button for {Action}"
+msgstr "Drücke eine Controller-Taste für „{Action}“"
+
+#. Key:	KeyCapturePromptKeyboard
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Key capture dialog. {Action} is an action name like Apply
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,KeyCapturePromptKeyboard"
+msgid "Press a key for {Action}"
+msgstr "Drücke eine Taste für „{Action}“"
+
+#. Key:	KeyCaptureReserved
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Key capture dialog message. {Key} is a key name like Enter
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,KeyCaptureReserved"
+msgid "{Key} is used for menu navigation"
+msgstr "{Key} wird für die Menünavigation verwendet"
+
+#. Key:	KeyCaptureWrongDeviceGamepad
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Key capture dialog message when another device's key is pressed for a gamepad binding. {Key} is a key name like G
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,KeyCaptureWrongDeviceGamepad"
+msgid "{Key} isn't a gamepad button"
+msgstr "{Key} ist keine Controller-Taste"
+
+#. Key:	KeyCaptureWrongDeviceKeyboard
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Key capture dialog message when another device's key is pressed for a keyboard binding. {Key} is a key name like Gamepad Face Button Left
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,KeyCaptureWrongDeviceKeyboard"
+msgid "{Key} isn't a keyboard key"
+msgstr "{Key} ist keine Tastaturtaste"
 
 #. Key:	Language
 #. SourceLocation:	Localization/StringTables/SettingsStrings.csv

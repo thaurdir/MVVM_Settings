@@ -24,6 +24,21 @@ void USettingRowWidget::NativeOnInitialized()
 	}
 }
 
+void USettingRowWidget::NativeConstruct()
+{
+	Super::NativeConstruct();
+
+	// Slate gives focus to the nearest focusable parent instead, so the row keeps focus without an error:
+	// highlighted, but Accept does nothing and up and down skip the row
+	const UWidget* Target = GetDesiredFocusWidget();
+	const TSharedPtr<SWidget> TargetWidget = Target ? Target->GetCachedWidget() : nullptr;
+	if (TargetWidget.IsValid() && !TargetWidget->SupportsKeyboardFocus())
+	{
+		UE_LOG(LogSettingRow, Warning, TEXT("%s: Desired Focus Widget %s can't take focus, so focus stays on the row. Tick Is Focusable on it, in its own widget's Class Defaults and on this instance."),
+			*GetName(), *Target->GetName());
+	}
+}
+
 void USettingRowWidget::NativeOnAddedToFocusPath(const FFocusEvent& InFocusEvent)
 {
 	Super::NativeOnAddedToFocusPath(InFocusEvent);

@@ -5,6 +5,7 @@
 #include "Framework/Application/SlateApplication.h"
 #include "Input/CommonAnalogCursor.h"
 #include "Slate/SObjectWidget.h"
+#include "UI/KeyCaptureDialogWidget.h"
 #include "UI/SettingRowWidget.h"
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(SettingsActionRouter)
@@ -23,7 +24,8 @@ namespace
 		{
 			// Without the simulated click, accept goes to the focused widget as a key press, which these widgets ignore
 			const TSharedPtr<SWidget> Focused = FSlateApplication::Get().GetUserFocusedWidget(InKeyEvent.GetUserIndex());
-			if (Focused && (IsSlider(*Focused) || IsSettingRow(*Focused)))
+			// The key capture dialog needs accept as a key press too, or it never sees the key to bind or reject
+			if (Focused && (IsSlider(*Focused) || IsUserWidget<USettingRowWidget>(*Focused) || IsUserWidget<UKeyCaptureDialogWidget>(*Focused)))
 			{
 				return false;
 			}
@@ -39,12 +41,13 @@ namespace
 			return Widget.GetType() == SliderType || Widget.GetType() == AnalogSliderType;
 		}
 
-		// A row focused itself, like the option row, rather than a button inside it
-		static bool IsSettingRow(const SWidget& Widget)
+		// A user widget focused itself, like the option row, rather than a button inside it
+		template <typename WidgetType>
+		static bool IsUserWidget(const SWidget& Widget)
 		{
 			static const FName ObjectWidgetType(TEXT("SObjectWidget"));
 			return Widget.GetType() == ObjectWidgetType
-				&& Cast<USettingRowWidget>(static_cast<const SObjectWidget&>(Widget).GetWidgetObject()) != nullptr;
+				&& Cast<WidgetType>(static_cast<const SObjectWidget&>(Widget).GetWidgetObject()) != nullptr;
 		}
 	};
 }

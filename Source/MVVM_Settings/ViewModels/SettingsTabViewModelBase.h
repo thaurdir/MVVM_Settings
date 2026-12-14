@@ -31,6 +31,9 @@ public:
 	// Writes the tab's values to the user settings. Doesn't apply or save them
 	virtual void SaveToSettings(USettingsGameUserSettings& UserSettings) const PURE_VIRTUAL(USettingsTabViewModelBase::SaveToSettings, );
 
+	// Sets the tab's values to their defaults. Loads them from Defaults unless the tab's settings are saved somewhere else
+	virtual void ResetToDefaults(const USettingsGameUserSettings& Defaults) { LoadFromSettings(Defaults); }
+
 	bool IsDirty() const;
 	void RevertToBaseline();
 	void CommitBaseline();

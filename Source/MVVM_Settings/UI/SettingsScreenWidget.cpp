@@ -5,9 +5,11 @@
 #include "ProfilingDebugging/CpuProfilerTrace.h"
 #include "ProfilingDebugging/MiscTrace.h"
 #include "UI/BrightnessCalibrationWidget.h"
+#include "UI/KeyCaptureDialogWidget.h"
 #include "Widgets/CommonActivatableWidgetContainer.h"
 #include "ViewModels/ActionSettingViewModel.h"
 #include "ViewModels/GraphicsSettingsViewModel.h"
+#include "ViewModels/KeyBindingsSettingsViewModel.h"
 #include "ViewModels/SettingsViewModel.h"
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(SettingsScreenWidget)
@@ -38,6 +40,7 @@ void USettingsScreenWidget::NativeConstruct()
 	Super::NativeConstruct();
 
 	CalibrateBrightnessHandle = SettingsViewModel->GetGraphics()->GetCalibrateBrightness()->OnActivated.AddUObject(this, &ThisClass::HandleCalibrateBrightness);
+	KeyRebindRequestedHandle = SettingsViewModel->GetKeyBindings()->OnRebindRequested.AddUObject(this, &ThisClass::HandleKeyRebindRequested);
 
 	// Registered on construct like CommonUI's Back action, since the router drops a widget's bindings when it's destructed
 	ResetActionHandle = RegisterActionBarAction(ResetAction, FSimpleDelegate::CreateUObject(SettingsViewModel.Get(), &USettingsViewModel::ResetToDefaults));
@@ -46,6 +49,7 @@ void USettingsScreenWidget::NativeConstruct()
 void USettingsScreenWidget::NativeDestruct()
 {
 	SettingsViewModel->GetGraphics()->GetCalibrateBrightness()->OnActivated.Remove(CalibrateBrightnessHandle);
+	SettingsViewModel->GetKeyBindings()->OnRebindRequested.Remove(KeyRebindRequestedHandle);
 	UnregisterActionBarAction(ResetActionHandle);
 
 	Super::NativeDestruct();
@@ -63,5 +67,20 @@ void USettingsScreenWidget::HandleCalibrateBrightness(UActionSettingViewModel* S
 	DialogStack->AddWidget<UBrightnessCalibrationWidget>(BrightnessCalibrationClass, [](UBrightnessCalibrationWidget& Widget)
 	{
 		Widget.SetApplyOnClose(false);
+	});
+}
+
+void USettingsScreenWidget::HandleKeyRebindRequested(UKeyBindingSettingViewModel* Binding, EKeyBindingDevice Device)
+{
+	if (!KeyCaptureDialogClass)
+	{
+		UE_LOG(LogSettingsScreen, Warning, TEXT("%s: no Key Capture Dialog Class set, so key bindings can't be changed."), *GetName());
+		return;
+	}
+
+	UKeyBindingsSettingsViewModel* KeyBindings = SettingsViewModel->GetKeyBindings();
+	DialogStack->AddWidget<UKeyCaptureDialogWidget>(KeyCaptureDialogClass, [KeyBindings, Binding, Device](UKeyCaptureDialogWidget& Widget)
+	{
+		Widget.Configure(KeyBindings, Binding, Device);
 	});
 }

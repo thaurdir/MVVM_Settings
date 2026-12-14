@@ -15,6 +15,7 @@ public class MVVM_SettingsTests : ModuleRules
 			"CoreUObject",
 			"Engine",
 			"FieldNotification",
+			"InputCore",
 			"ModelViewViewModel",
 			"MVVM_Settings"
 		});

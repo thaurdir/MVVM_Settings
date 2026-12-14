@@ -10,6 +10,7 @@ class UAccessibilitySettingsViewModel;
 class UAudioSettingsViewModel;
 class UControlsSettingsViewModel;
 class UGraphicsSettingsViewModel;
+class UKeyBindingsSettingsViewModel;
 class USettingViewModelBase;
 class USettingsTabViewModelBase;
 
@@ -32,6 +33,7 @@ public:
 	UAudioSettingsViewModel* GetAudio() const { return Audio; }
 	UControlsSettingsViewModel* GetControls() const { return Controls; }
 	UAccessibilitySettingsViewModel* GetAccessibility() const { return Accessibility; }
+	UKeyBindingsSettingsViewModel* GetKeyBindings() const { return KeyBindings; }
 
 	bool HasUnsavedChanges() const { return bHasUnsavedChanges; }
 
@@ -59,7 +61,7 @@ private:
 	void HandleSettingValueChanged(USettingViewModelBase* Setting);
 	void RefreshUnsavedChanges();
 
-	TArray<USettingsTabViewModelBase*, TInlineAllocator<4>> GetTabs() const;
+	TArray<USettingsTabViewModelBase*, TInlineAllocator<5>> GetTabs() const;
 
 	UPROPERTY(BlueprintReadOnly, FieldNotify, Category = "Settings", meta = (AllowPrivateAccess))
 	TObjectPtr<UGraphicsSettingsViewModel> Graphics;
@@ -72,6 +74,9 @@ private:
 
 	UPROPERTY(BlueprintReadOnly, FieldNotify, Category = "Settings", meta = (AllowPrivateAccess))
 	TObjectPtr<UAccessibilitySettingsViewModel> Accessibility;
+
+	UPROPERTY(BlueprintReadOnly, FieldNotify, Category = "Settings", meta = (AllowPrivateAccess))
+	TObjectPtr<UKeyBindingsSettingsViewModel> KeyBindings;
 
 	// True while any setting differs from its baseline
 	UPROPERTY(BlueprintReadOnly, FieldNotify, Getter = "HasUnsavedChanges", Category = "Settings", meta = (AllowPrivateAccess))

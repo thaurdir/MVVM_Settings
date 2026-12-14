@@ -9,6 +9,7 @@
 #include "ViewModels/AudioSettingsViewModel.h"
 #include "ViewModels/ControlsSettingsViewModel.h"
 #include "ViewModels/GraphicsSettingsViewModel.h"
+#include "ViewModels/KeyBindingsSettingsViewModel.h"
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(SettingsViewModel)
 
@@ -21,6 +22,7 @@ void USettingsViewModel::Initialize()
 	Audio = NewObject<UAudioSettingsViewModel>(this);
 	Controls = NewObject<UControlsSettingsViewModel>(this);
 	Accessibility = NewObject<UAccessibilitySettingsViewModel>(this);
+	KeyBindings = NewObject<UKeyBindingsSettingsViewModel>(this);
 
 	const USettingsGameUserSettings* UserSettings = USettingsGameUserSettings::Get();
 	if (!UserSettings)
@@ -114,7 +116,7 @@ void USettingsViewModel::ResetToDefaults()
 
 	for (USettingsTabViewModelBase* Tab : GetTabs())
 	{
-		Tab->LoadFromSettings(*Defaults);
+		Tab->ResetToDefaults(*Defaults);
 	}
 	RefreshUnsavedChanges();
 }
@@ -154,7 +156,7 @@ USettingsTabViewModelBase* USettingsViewModel::FindTabByNameId(FName TabNameId) 
 	return nullptr;
 }
 
-TArray<USettingsTabViewModelBase*, TInlineAllocator<4>> USettingsViewModel::GetTabs() const
+TArray<USettingsTabViewModelBase*, TInlineAllocator<5>> USettingsViewModel::GetTabs() const
 {
-	return { Graphics, Audio, Controls, Accessibility };
+	return { Graphics, Audio, Controls, Accessibility, KeyBindings };
 }

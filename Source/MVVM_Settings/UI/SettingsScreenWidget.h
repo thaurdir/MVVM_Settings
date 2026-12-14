@@ -8,6 +8,9 @@
 
 class UActionSettingViewModel;
 class UBrightnessCalibrationWidget;
+class UKeyBindingSettingViewModel;
+class UKeyCaptureDialogWidget;
+enum class EKeyBindingDevice : uint8;
 
 // Base class for the full settings screen (WBP_SettingsScreen)
 UCLASS(Abstract, Blueprintable)
@@ -29,13 +32,19 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Settings")
 	TSubclassOf<UBrightnessCalibrationWidget> BrightnessCalibrationClass;
 
+	// Opened on the dialog stack when a key binding asks for a new key
+	UPROPERTY(EditDefaultsOnly, Category = "Settings")
+	TSubclassOf<UKeyCaptureDialogWidget> KeyCaptureDialogClass;
+
 	// Always shown in the action bar. Only on the full screen, since it resets every setting, including ones quick settings doesn't show
 	UPROPERTY(EditDefaultsOnly, Category = "Settings|Actions")
 	TObjectPtr<UInputAction> ResetAction;
 
 private:
 	void HandleCalibrateBrightness(UActionSettingViewModel* Setting);
+	void HandleKeyRebindRequested(UKeyBindingSettingViewModel* Binding, EKeyBindingDevice Device);
 
 	FUIActionBindingHandle ResetActionHandle;
 	FDelegateHandle CalibrateBrightnessHandle;
+	FDelegateHandle KeyRebindRequestedHandle;
 };

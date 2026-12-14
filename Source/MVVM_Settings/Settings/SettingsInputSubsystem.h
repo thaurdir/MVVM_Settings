@@ -7,14 +7,11 @@
 #include "SettingsInputSubsystem.generated.h"
 
 class UCommonInputSubsystem;
+class UEnhancedInputUserSettings;
+class UKeyBindingsSettingsViewModel;
 enum class ESettingsButtonPrompts : uint8;
 
-/**
- * Applies the Button Prompts setting to CommonUI's gamepad type for one local player.
- * Applies the saved choice when the player is created, and any choice on request,
- * which the settings screen uses to preview the option live.
- * A chosen gamepad stays chosen when CommonUI detects a different controller; Auto goes back to what it detected
- */
+// Connects the input settings to CommonUI and Enhanced Input for one local player.
 UCLASS()
 class MVVM_SETTINGS_API USettingsInputSubsystem : public ULocalPlayerSubsystem
 {
@@ -28,7 +25,15 @@ public:
 	
 	void SetButtonPrompts(ESettingsButtonPrompts ButtonPrompts);
 
+	// Fills the tab with the reserved keys and each binding's current and default keys
+	void LoadKeyBindings(UKeyBindingsSettingsViewModel& KeyBindings) const;
+
+	// Maps every binding's keys in Enhanced Input and saves them. Enhanced Input rebuilds its mappings on the next frame
+	void ApplyKeyBindings(const UKeyBindingsSettingsViewModel& KeyBindings) const;
+
 private:
+	UEnhancedInputUserSettings* GetEnhancedInputUserSettings() const;
+
 	void HandleGamepadChangeDetected(FName DetectedGamepadName);
 	void ApplyGamepadName(FName GamepadName);
 

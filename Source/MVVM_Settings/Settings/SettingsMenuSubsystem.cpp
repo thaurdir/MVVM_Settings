@@ -17,6 +17,8 @@
 #include "ViewModels/AudioSettingsViewModel.h"
 #include "ViewModels/ControlsSettingsViewModel.h"
 #include "ViewModels/GraphicsSettingsViewModel.h"
+#include "ViewModels/KeyBindingSettingViewModel.h"
+#include "ViewModels/KeyBindingsSettingsViewModel.h"
 #include "ViewModels/OptionSettingViewModel.h"
 #include "ViewModels/SettingsViewModel.h"
 #include "ViewModels/SliderSettingViewModel.h"
@@ -43,6 +45,12 @@ void USettingsMenuSubsystem::CreateSettingsViewModel()
 	TRACE_CPUPROFILER_EVENT_SCOPE(USettingsMenuSubsystem::CreateSettingsViewModel);
 	SettingsViewModel = NewObject<USettingsViewModel>(this);
 	SettingsViewModel->Initialize();
+
+	// Key bindings are saved by Enhanced Input instead of GameUserSettings.ini, so they're loaded separately
+	if (const USettingsInputSubsystem* InputSubsystem = USettingsInputSubsystem::Get(GetLocalPlayer()))
+	{
+		InputSubsystem->LoadKeyBindings(*SettingsViewModel->GetKeyBindings());
+	}
 
 	// Instead of always previewing a changed setting, each setting has its own bLivePreview, which is on by default,
 	// so we need to keep track of each setting's OnValueChanged delegate separately
@@ -84,6 +92,17 @@ void USettingsMenuSubsystem::HandlePreviewedSettingChanged(USettingViewModelBase
 
 void USettingsMenuSubsystem::HandleSettingsApplied(const TArray<USettingViewModelBase*>& ChangedSettings)
 {
+	// Mapped all at once instead of per changed binding, so Enhanced Input saves once
+	const bool bKeyBindingsChanged = ChangedSettings.ContainsByPredicate([](const USettingViewModelBase* Setting)
+	{
+		return Setting->IsA<UKeyBindingSettingViewModel>();
+	});
+	const USettingsInputSubsystem* InputSubsystem = USettingsInputSubsystem::Get(GetLocalPlayer());
+	if (bKeyBindingsChanged && InputSubsystem)
+	{
+		InputSubsystem->ApplyKeyBindings(*SettingsViewModel->GetKeyBindings());
+	}
+
 	for (USettingViewModelBase* Setting : ChangedSettings)
 	{
 		const FSettingHandler* Handler = PreviewHandlers.Find(Setting);
