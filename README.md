@@ -128,7 +128,7 @@ flowchart TD
 - **`WBP_MenuRoot`** holds a `UCommonActivatableWidgetStack` and starts it with **`WBP_StartScreen`**, whose only content is an action bar with *Open Settings* and *Quick Settings*. Its C++ base, `UStartScreenWidget`, registers the `OpenSettings` action (P, or Start / Options on a gamepad) and the `QuickSettings` action in the bar, so they work from anywhere on the screen and show the matching button prompts. Pressing or clicking one runs a Blueprint event (*On Open Settings Action* or *On Quick Settings Action*), which calls one of the start screen's event dispatchers, and the menu root, which binds to them when it adds the start screen, pushes `WBP_SettingsScreen` or `WBP_QuickSettingsScreen` onto the stack. The start screen never references the menu root, so screen flow stays with the stack's owner. Back pops the settings screen and the start screen becomes active again.
 - **`USettingsScreenBase`** is the C++ base of both settings views. It gets the shared root viewmodel from `USettingsMenuSubsystem` and hands it to the Blueprint's *Manual* viewmodel slot through `UMVVMView::SetViewModelByClass`. It also requests menu input mode, puts Apply and Revert in the action bar (see below), and on Back asks before discarding unsaved changes, on the screen's own dialog stack.
 - **`USettingsScreenWidget`** (C++ base of `WBP_SettingsScreen`) adds what only the full screen has: Reset to defaults in the action bar, and opening the calibration screen from the Graphics tab.
-- **`WBP_SettingsScreen`** registers each tab with `WBP_SettingsTabList` (a `UCommonTabListWidgetBase`), linked to a widget switcher that holds the five tab widgets. Its bindings pass each tab viewmodel down to its tab widget.
+- **`WBP_SettingsScreen`** registers each tab with `WBP_SettingsTabList` (a `UCommonTabListWidgetBase`), linked to a widget switcher that holds the five tab widgets. Its bindings pass each tab viewmodel down to its tab widget. Each tab's rows sit in a Scroll Box, so long tabs still fit at the larger text sizes, and *Scroll When Focus Changes* keeps the focused row in view.
 - **Tab buttons** are created by the tab list. When each one is created, the screen looks up its viewmodel with `FindTabByNameId`, and the button's label binds to the tab's `DisplayName`. Every tab uses the same font size and grows to fit its label, with padding from the `BS_TabButton` button style. The style also gives each state its own background and text style (`TS_TabButton*`), with an accent color marking the selected tab. Button prompts on either side of the tabs (Common Action Widgets for the tab list's `IA_UI_PreviousTab` and `IA_UI_NextTab` actions) show Q/E or LB/RB.
 - **Row widgets** (`WBP_SliderSetting`, `WBP_ToggleSetting`, `WBP_OptionSetting`, `WBP_ActionSetting`) each bind to a single row viewmodel. Every tab is built from these four pieces. The action row is a label and a button whose On Clicked calls the viewmodel's `Activate`; the settings screen decides what it opens. The slider row has *Show Display Name* and *Show Value* switches, so the calibration screen can show the slider alone. They share the same label and control column widths, so rows line up across a tab, and the toggle's value is centered like the option row's. All three derive from `USettingRowWidget`, which highlights the row (see [Input and navigation](#input-and-navigation)).
 - **Row buttons** (`WBP_SettingRowButton`, a `UCommonButtonBase`) are the option row's arrows and the toggle row's switch. Each instance sets an *Image* texture and a style: `BS_SettingRowButton` for the arrows, and `BS_ToggleSettingButton` for the toggle, whose Normal brushes show Off and Selected brushes show On. The toggle's selected state is bound to the toggle viewmodel's value, so it stays correct after Revert, Reset, and loading. The button's size is a base width and height multiplied by `TextScale` through conversion functions, so it grows with the text and supports non-square art.
@@ -193,7 +193,7 @@ sequenceDiagram
 - **Global viewmodel:** `UTextScaleViewModel` holds one `FieldNotify` value, `TextScale`. `USettingsUISubsystem` (a game instance subsystem) creates it from the saved Text Size and registers it in MVVM's global viewmodel collection as `TextScale`.
 - **Scalable text:** `USettingsTextBlock` is a `UCommonTextBlock` that multiplies its font size by `TextScale`, leaving the designer's font as the base size. Every text block in the menu is one, with its *Text Scale* bound to the global viewmodel, so layouts reflow around larger text.
 - **Live preview:** `USettingsMenuSubsystem` updates the global viewmodel whenever the Text Size option changes, so the menu resizes as you pick a size. Revert, Reset, and discarding changes all go through the same option, so they restore the scale too.
-- **Scaled columns:** each row widget's label and control columns sit in Size Boxes whose *Width Override* is bound to `TextScale` through a conversion function (`BaseDisplayLabelWidth` 400 and `BaseValueLabelWidth` 480, multiplied by the scale). The columns grow with the text and still line up between rows. Spacing between rows is fixed padding inside each row widget, since the rows already grow with their text.
+- **Scaled columns:** each row widget's label and control columns sit in Size Boxes whose *Width Override* is bound to `TextScale` through a conversion function (`BaseDisplayLabelWidth` 350 and `BaseValueLabelWidth` 360, multiplied by the scale). The columns grow with the text and still line up between rows. Spacing between rows is fixed padding inside each row widget, since the rows already grow with their text.
 - **Scaled button prompts:** each prompt (on the action bar's buttons and beside the tabs) sits in a Scale Box set to *User Specified*, with its scale bound to `TextScale`, so the icons grow with their labels.
 
 ### Volume
@@ -367,6 +367,7 @@ Moving the menu's actions from CommonUI's input action data table to Enhanced In
 - **Size Boxes can scale with the text too:** a conversion function (a pure, const widget function) turns the global `TextScale` into a *Width Override*, so fixed-width columns grow with the font instead of clipping or shrinking it.
 - **A Common Action Widget's icon ignores a Size Box:** it draws the icon centered at the brush's image size, so a bigger box only adds empty space. A Scale Box set to *User Specified* scales it, and its own size grows so the layout makes room.
 - **A Border's Render Opacity fades its children too,** so the row highlight sits behind the content as a sibling in an Overlay instead of wrapping it.
+- **A Scroll Box doesn't follow focus by default:** *Scroll When Focus Changes* starts as *No Scroll*, so keyboard and gamepad focus can move to a row that's out of view.
 
 ### Brightness
 
@@ -439,6 +440,7 @@ Content/Audio/UI/                  Menu sound waves
 Content/Localization/StringTables/ Settings string table (CSV)
 Content/Localization/Game/         Gathered text, translations (.po), and compiled .locres per culture
 Content/Maps/                      MainMenu startup map
+Content/UI/Art/Cinder/             Cinder UI sprites used by the menu
 Content/UI/Input/                  CommonUI input data, input mapping context, action metadata, and controller data
 Content/UI/Input/Actions/          Input Actions for every menu action
 Content/UI/Input/Icons/            Button prompt icons per input type
@@ -452,9 +454,10 @@ Source/MVVM_Settings/ViewModels/   Root, tab, and row viewmodels
 Source/MVVM_Settings/UI/           C++ base classes for widgets, the scalable text block, the action router, and the viewport client
 Source/MVVM_SettingsTests/         Editor-only automation tests for the viewmodels
 SourceAssets/Audio/                Original sound files the menu sounds were imported from
+SourceAssets/UI/Cinder/            Original images the Cinder UI sprites were imported from
 ```
 
-Binary assets under `Content/` and the source audio are stored in Git LFS.
+Binary assets under `Content/` and the source audio and images are stored in Git LFS.
 
 ## Roadmap
 
@@ -480,6 +483,7 @@ Binary assets under `Content/` and the source audio are stored in Git LFS.
 
 - Input prompt icons from the [Input Prompts](https://kenney.nl/assets/input-prompts) pack by [Kenney](https://kenney.nl), released under CC0
 - Menu sounds from the [Interface Sounds](https://kenney.nl/assets/interface-sounds) pack by [Kenney](https://kenney.nl), released under CC0
+- UI sprites from [Cinder UI](https://ashbloomgames.itch.io/cinder-ui) by Ashbloom Games, used with permission
 
 ## Resources
 

@@ -69,6 +69,7 @@ DiscardChangesTitle,Discard Changes?,Dialog title
 DiscardChangesBody,You have unsaved changes. Discard them?,Dialog message
 Discard,Discard,Dialog button
 Cancel,Cancel,Dialog button
+SettingsTitle,Settings,Title at the top of the settings screen
 OpenSettings,Open Settings,Start screen button
 QuickSettings,Quick Settings,Start screen action and quick settings panel title
 KeyBindingsKeyboard,Keyboard,Key bindings column header

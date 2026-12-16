@@ -3,8 +3,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-12-14 00:38\n"
-"PO-Revision-Date: 2026-12-13 16:39-0800\n"
+"POT-Creation-Date: 2026-12-15 23:25\n"
+"PO-Revision-Date: 2026-12-15 15:25-0800\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: de\n"
@@ -21,14 +21,6 @@ msgstr ""
 msgctxt "Settings,AccessibilityTabDisplayName"
 msgid "Accessibility"
 msgstr "Barrierefreiheit"
-
-#. Key:	AllSettings
-#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
-#. DevNotes:	Quick settings action that opens the full settings screen
-#: Localization/StringTables/SettingsStrings.csv
-msgctxt "Settings,AllSettings"
-msgid "All Settings"
-msgstr "Alle Einstellungen"
 
 #. Key:	Apply
 #. SourceLocation:	Localization/StringTables/SettingsStrings.csv
@@ -517,6 +509,14 @@ msgstr "{0} x {1}"
 msgctxt "Settings,Revert"
 msgid "Revert"
 msgstr "Rückgängig"
+
+#. Key:	SettingsTitle
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Title at the top of the settings screen
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,SettingsTitle"
+msgid "Settings"
+msgstr "Einstellungen"
 
 #. Key:	ShadowQuality
 #. SourceLocation:	Localization/StringTables/SettingsStrings.csv
