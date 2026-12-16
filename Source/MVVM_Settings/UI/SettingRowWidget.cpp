@@ -2,6 +2,8 @@
 
 #include "UI/SettingRowWidget.h"
 
+#include "Blueprint/WidgetTree.h"
+#include "CommonButtonBase.h"
 #include "Components/PanelWidget.h"
 #include "Framework/Application/SlateApplication.h"
 #include "ProfilingDebugging/CpuProfilerTrace.h"
@@ -22,6 +24,27 @@ void USettingRowWidget::NativeOnInitialized()
 	{
 		SetDesiredFocusWidget(DefaultFocusName);
 	}
+
+	// Buttons placed in the row can keep a stale one too. A CommonUI button with a Desired Focus Widget makes
+	// its inner button unfocusable when it initializes, which is before this, so that has to be set again
+	WidgetTree->ForEachWidget([](UWidget* Widget)
+	{
+		UCommonButtonBase* Button = Cast<UCommonButtonBase>(Widget);
+		if (!Button)
+		{
+			return;
+		}
+
+		const FName ButtonFocusName = Button->GetClass()->GetDefaultObject<UUserWidget>()->GetDesiredFocusWidgetName();
+		if (Button->GetDesiredFocusWidgetName() != ButtonFocusName)
+		{
+			Button->SetDesiredFocusWidget(ButtonFocusName);
+			if (ButtonFocusName.IsNone())
+			{
+				Button->SetIsFocusable(Button->GetIsFocusable());
+			}
+		}
+	});
 }
 
 void USettingRowWidget::NativeConstruct()
