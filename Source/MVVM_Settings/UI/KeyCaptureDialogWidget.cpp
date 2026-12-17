@@ -2,10 +2,8 @@
 
 #include "UI/KeyCaptureDialogWidget.h"
 
-#include "CommonInputBaseTypes.h"
+#include "CommonButtonBase.h"
 #include "CommonInputModeTypes.h"
-#include "CommonInputSubsystem.h"
-#include "Components/Image.h"
 #include "Settings/SettingsText.h"
 #include "UI/SettingsTextBlock.h"
 #include "ViewModels/KeyBindingsSettingsViewModel.h"
@@ -29,24 +27,13 @@ void UKeyCaptureDialogWidget::Configure(UKeyBindingsSettingsViewModel* InKeyBind
 	Device = InDevice;
 }
 
-void UKeyCaptureDialogWidget::NativeConstruct()
+void UKeyCaptureDialogWidget::NativeOnInitialized()
 {
-	Super::NativeConstruct();
+	Super::NativeOnInitialized();
 
-	// The input type is detected before the dialog handles the key, so the hint switches as soon as the player does
-	if (UCommonInputSubsystem* InputSubsystem = UCommonInputSubsystem::Get(GetOwningLocalPlayer()))
-	{
-		InputMethodChangedHandle = InputSubsystem->OnInputMethodChangedNative.AddUObject(this, &ThisClass::HandleInputMethodChanged);
-	}
-}
-
-void UKeyCaptureDialogWidget::NativeDestruct()
-{
-	if (UCommonInputSubsystem* InputSubsystem = UCommonInputSubsystem::Get(GetOwningLocalPlayer()))
-	{
-		InputSubsystem->OnInputMethodChangedNative.Remove(InputMethodChangedHandle);
-	}
-	Super::NativeDestruct();
+	// Never takes focus, so key presses still come to the dialog after a click on it
+	CancelButton->SetIsFocusable(false);
+	CancelButton->OnClicked().AddUObject(this, &ThisClass::Close);
 }
 
 void UKeyCaptureDialogWidget::NativeOnActivated()
@@ -59,7 +46,6 @@ void UKeyCaptureDialogWidget::NativeOnActivated()
 		PromptText->SetText(FText::FormatNamed(Prompt, TEXT("Action"), Binding->GetDisplayName()));
 	}
 	MessageText->SetText(FText::GetEmpty());
-	RefreshCancelHint();
 }
 
 void UKeyCaptureDialogWidget::NativeOnDeactivated()
@@ -117,36 +103,4 @@ FReply UKeyCaptureDialogWidget::NativeOnKeyDown(const FGeometry& InGeometry, con
 void UKeyCaptureDialogWidget::Close()
 {
 	DeactivateWidget();
-}
-
-void UKeyCaptureDialogWidget::HandleInputMethodChanged(ECommonInputType InputType)
-{
-	RefreshCancelHint();
-}
-
-void UKeyCaptureDialogWidget::RefreshCancelHint()
-{
-	const UCommonInputSubsystem* InputSubsystem = UCommonInputSubsystem::Get(GetOwningLocalPlayer());
-	const UCommonInputPlatformSettings* PlatformSettings = UCommonInputPlatformSettings::Get();
-	const ECommonInputType InputType = InputSubsystem ? InputSubsystem->GetCurrentInputType() : ECommonInputType::MouseAndKeyboard;
-
-	// Both keys always cancel. The hint shows the one for the device in use, so it's B, Circle, or the Nintendo
-	// layout's button to match the gamepad, and Escape for mouse, keyboard, and touch
-	const bool bGamepad = InputType == ECommonInputType::Gamepad;
-	const FKey CancelKey = bGamepad ? EKeys::Gamepad_FaceButton_Right : EKeys::Escape;
-
-	FSlateBrush Brush;
-	const bool bHasIcon = InputSubsystem && PlatformSettings
-		&& PlatformSettings->TryGetInputBrush(Brush, CancelKey, bGamepad ? ECommonInputType::Gamepad : ECommonInputType::MouseAndKeyboard, InputSubsystem->GetCurrentGamepadName());
-
-	if (bHasIcon)
-	{
-		CancelKeyIcon->SetBrush(Brush);
-		CancelText->SetText(SETTINGS_TEXT("Cancel"));
-	}
-	else
-	{
-		CancelText->SetText(FText::FormatNamed(SETTINGS_TEXT("KeyCaptureCancelHint"), TEXT("Key"), CancelKey.GetDisplayName(false)));
-	}
-	CancelKeyIcon->SetVisibility(bHasIcon ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
 }

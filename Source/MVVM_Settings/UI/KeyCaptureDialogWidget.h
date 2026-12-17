@@ -4,11 +4,10 @@
 
 #include "CoreMinimal.h"
 #include "CommonActivatableWidget.h"
-#include "CommonInputTypeEnum.h"
 #include "ViewModels/KeyBindingSettingViewModel.h"
 #include "KeyCaptureDialogWidget.generated.h"
 
-class UImage;
+class UCommonButtonBase;
 class UKeyBindingsSettingsViewModel;
 class USettingsTextBlock;
 
@@ -25,8 +24,7 @@ public:
 	void Configure(UKeyBindingsSettingsViewModel* InKeyBindings, UKeyBindingSettingViewModel* InBinding, EKeyBindingDevice InDevice);
 
 protected:
-	virtual void NativeConstruct() override;
-	virtual void NativeDestruct() override;
+	virtual void NativeOnInitialized() override;
 	virtual void NativeOnActivated() override;
 	virtual void NativeOnDeactivated() override;
 	virtual UWidget* NativeGetDesiredFocusTarget() const override;
@@ -39,18 +37,12 @@ protected:
 	UPROPERTY(BlueprintReadOnly, Category = "Key Capture", meta = (BindWidget))
 	TObjectPtr<USettingsTextBlock> MessageText;
 
-	// The cancel key's icon: Escape, or the gamepad's Back button, whichever the player is using
+	// For the mouse. Escape and the gamepad's Back button cancel too, through NativeOnKeyDown
 	UPROPERTY(BlueprintReadOnly, Category = "Key Capture", meta = (BindWidget))
-	TObjectPtr<UImage> CancelKeyIcon;
-
-	// "Cancel" beside the icon, or "Press Esc to cancel" when the key has no icon
-	UPROPERTY(BlueprintReadOnly, Category = "Key Capture", meta = (BindWidget))
-	TObjectPtr<USettingsTextBlock> CancelText;
+	TObjectPtr<UCommonButtonBase> CancelButton;
 
 private:
 	void Close();
-	void HandleInputMethodChanged(ECommonInputType InputType);
-	void RefreshCancelHint();
 
 	UPROPERTY(Transient)
 	TObjectPtr<UKeyBindingsSettingsViewModel> KeyBindings;
@@ -59,5 +51,4 @@ private:
 	TObjectPtr<UKeyBindingSettingViewModel> Binding;
 
 	EKeyBindingDevice Device = EKeyBindingDevice::Keyboard;
-	FDelegateHandle InputMethodChangedHandle;
 };

@@ -76,7 +76,6 @@ KeyBindingsKeyboard,Keyboard,Key bindings column header
 KeyBindingsGamepad,Gamepad,Key bindings column header
 KeyCapturePromptKeyboard,Press a key for {Action},Key capture dialog. {Action} is an action name like Apply
 KeyCapturePromptGamepad,Press a button for {Action},Key capture dialog. {Action} is an action name like Apply
-KeyCaptureCancelHint,Press {Key} to cancel,Key capture dialog hint when the cancel key has no icon. {Key} is a key name like Esc
 KeyCaptureReserved,{Key} is used for menu navigation,Key capture dialog message. {Key} is a key name like Enter
 KeyCaptureWrongDeviceKeyboard,{Key} isn't a keyboard key,Key capture dialog message when another device's key is pressed for a keyboard binding. {Key} is a key name like Gamepad Face Button Left
 KeyCaptureWrongDeviceGamepad,{Key} isn't a gamepad button,Key capture dialog message when another device's key is pressed for a gamepad binding. {Key} is a key name like G

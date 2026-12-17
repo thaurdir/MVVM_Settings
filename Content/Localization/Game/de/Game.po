@@ -1,18 +1,17 @@
+﻿# Game German translation.
 # Fill out your copyright notice in the Description page of Project Settings.
-#
+# 
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-12-15 23:25\n"
-"PO-Revision-Date: 2026-12-15 15:25-0800\n"
-"Last-Translator: \n"
+"POT-Creation-Date: 2026-12-17 18:27\n"
+"PO-Revision-Date: 2026-12-17 18:27\n"
 "Language-Team: \n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"X-Generator: Poedit 3.10\n"
 
 #. Key:	AccessibilityTabDisplayName
 #. SourceLocation:	Localization/StringTables/SettingsStrings.csv
@@ -317,14 +316,6 @@ msgstr "Tastatur"
 msgctxt "Settings,KeyBindingsTabDisplayName"
 msgid "Key Bindings"
 msgstr "Tastenbelegung"
-
-#. Key:	KeyCaptureCancelHint
-#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
-#. DevNotes:	Key capture dialog hint when the cancel key has no icon. {Key} is a key name like Esc
-#: Localization/StringTables/SettingsStrings.csv
-msgctxt "Settings,KeyCaptureCancelHint"
-msgid "Press {Key} to cancel"
-msgstr "Drücke {Key} zum Abbrechen"
 
 #. Key:	KeyCapturePromptGamepad
 #. SourceLocation:	Localization/StringTables/SettingsStrings.csv
@@ -661,3 +652,4 @@ msgstr "Fenster"
 msgctxt "Settings,WindowModeWindowedFullscreen"
 msgid "Windowed Fullscreen"
 msgstr "Randloses Vollbild"
+
