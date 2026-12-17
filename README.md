@@ -2,6 +2,13 @@
 
 A game settings menu for Unreal Engine 5.8, built with **CommonUI** and the **UMG Viewmodel (MVVM)** plugin. I'm building it as a hands-on way to learn Unreal's viewmodel workflow and data binding. The goal is a small, polished, fully navigable menu whose logic lives in C++ viewmodels instead of Blueprint.
 
+<p align="center">
+  <img src="Docs/Images/start-screen.png" alt="Start screen with the title and the Open Settings, Quick Settings, and Exit buttons" width="49%">
+  <img src="Docs/Images/settings-graphics.png" alt="Graphics tab of the settings screen, with the Window Mode row highlighted" width="49%">
+  <img src="Docs/Images/settings-key-bindings.png" alt="Key Bindings tab, with a keyboard key and a gamepad button for each action" width="49%">
+  <img src="Docs/Images/quick-settings.png" alt="Quick Settings panel with volume, brightness, text size, and subtitles" width="49%">
+</p>
+
 > **Status:** Phases 1 to 6 are complete, and the stretch goals are in progress (see [Roadmap](#roadmap)). What works so far:
 >
 > - **Settings:** all five tabs are built and bound to C++ viewmodels. Apply, Revert, and Reset to defaults work, settings are saved to `GameUserSettings.ini` and survive a restart, and backing out with unsaved changes asks for confirmation.
