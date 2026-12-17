@@ -446,6 +446,7 @@ Content/Localization/StringTables/ Settings string table (CSV)
 Content/Localization/Game/         Gathered text, translations (.po), and compiled .locres per culture
 Content/Maps/                      MainMenu startup map
 Content/UI/Art/Cinder/             Cinder UI sprites used by the menu
+Content/UI/Fonts/                  The menu's fonts
 Content/UI/Input/                  CommonUI input data, input mapping context, action metadata, and controller data
 Content/UI/Input/Actions/          Input Actions for every menu action
 Content/UI/Input/Icons/            Button prompt icons per input type
@@ -460,6 +461,7 @@ Source/MVVM_Settings/UI/           C++ base classes for widgets, the scalable te
 Source/MVVM_SettingsTests/         Editor-only automation tests for the viewmodels
 SourceAssets/Audio/                Original sound files the menu sounds were imported from
 SourceAssets/UI/Cinder/            Original images the Cinder UI sprites were imported from
+SourceAssets/UI/Fonts/             Original font files and their licenses
 ```
 
 Binary assets under `Content/` and the source audio and images are stored in Git LFS.
@@ -489,6 +491,7 @@ Binary assets under `Content/` and the source audio and images are stored in Git
 - Input prompt icons from the [Input Prompts](https://kenney.nl/assets/input-prompts) pack by [Kenney](https://kenney.nl), released under CC0
 - Menu sounds from the [Interface Sounds](https://kenney.nl/assets/interface-sounds) pack by [Kenney](https://kenney.nl), released under CC0
 - UI sprites from [Cinder UI](https://ashbloomgames.itch.io/cinder-ui) by Ashbloom Games, used with permission
+- Fonts: [Lora](https://github.com/cyrealtype/Lora-Cyrillic) by The Lora Project Authors and [Inter](https://github.com/rsms/inter) by The Inter Project Authors, both under the SIL Open Font License 1.1 (see `SourceAssets/UI/Fonts`)
 
 ## Resources
 
