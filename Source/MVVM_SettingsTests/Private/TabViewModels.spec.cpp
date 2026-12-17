@@ -113,6 +113,18 @@ void FGraphicsSettingsViewModelSpec::Define()
 		TestTrue(TEXT("Windowed"), Graphics->GetResolution()->IsEditable());
 	});
 
+	It("resets Resolution to the desktop's", [this]()
+	{
+		const USettingsGameUserSettings* Defaults = SettingsTests::MakeDefaultSettings();
+		TestEqual(TEXT("Engine default"), Defaults->GetScreenResolution(), FIntPoint::ZeroValue);
+		Graphics->ResetToDefaults(*Defaults);
+
+		USettingsGameUserSettings* Saved = SettingsTests::MakeDefaultSettings();
+		Graphics->SaveToSettings(*Saved);
+		TestNotEqual(TEXT("Selected index"), Graphics->GetResolution()->GetSelectedIndex(), static_cast<int32>(INDEX_NONE));
+		TestEqual(TEXT("Saved resolution"), Saved->GetScreenResolution(), Defaults->GetDesktopResolution());
+	});
+
 	Describe("Loading and saving", [this]()
 	{
 		It("loads mixed qualities as a Custom preset", [this]()

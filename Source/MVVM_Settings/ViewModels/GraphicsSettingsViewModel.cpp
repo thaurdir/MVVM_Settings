@@ -34,6 +34,13 @@ namespace GraphicsSettings
 	{
 		return FMath::Clamp(ScalabilityLevel, 0, MaxQualityLevel);
 	}
+
+	// The engine's default resolution is 0 x 0, meaning none has been chosen, so the desktop's is used instead
+	FIntPoint GetResolutionOrDesktop(const UGameUserSettings& UserSettings)
+	{
+		const FIntPoint Resolution = UserSettings.GetScreenResolution();
+		return Resolution.GetMin() > 0 ? Resolution : UserSettings.GetDesktopResolution();
+	}
 }
 
 void UGraphicsSettingsViewModel::Initialize()
@@ -51,7 +58,7 @@ void UGraphicsSettingsViewModel::Initialize()
 		},
 		static_cast<int32>(EWindowMode::Windowed));
 
-	// Resolution: supported fullscreen resolutions, plus the current one if it isn't in the list.
+	// Resolution: supported fullscreen resolutions, plus the current one and the desktop's if they aren't in the list.
 	{
 		// Asks the graphics driver for every display mode, so it gets its own scope in traces
 		TRACE_CPUPROFILER_EVENT_SCOPE(GetSupportedFullscreenResolutions);
@@ -59,7 +66,8 @@ void UGraphicsSettingsViewModel::Initialize()
 	}
 	if (const UGameUserSettings* CurrentSettings = GEngine ? GEngine->GetGameUserSettings() : nullptr)
 	{
-		ResolutionValues.AddUnique(CurrentSettings->GetScreenResolution());
+		ResolutionValues.AddUnique(GraphicsSettings::GetResolutionOrDesktop(*CurrentSettings));
+		ResolutionValues.AddUnique(CurrentSettings->GetDesktopResolution());
 	}
 	ResolutionValues.Sort([](const FIntPoint& A, const FIntPoint& B)
 	{
@@ -131,7 +139,7 @@ void UGraphicsSettingsViewModel::ConfigureBrightness(USliderSettingViewModel& Se
 void UGraphicsSettingsViewModel::LoadFromSettings(const USettingsGameUserSettings& UserSettings)
 {
 	WindowMode->SetSelectedIndex(static_cast<int32>(UserSettings.GetFullscreenMode()));
-	Resolution->SetSelectedIndex(ResolutionValues.IndexOfByKey(UserSettings.GetScreenResolution()));
+	Resolution->SetSelectedIndex(ResolutionValues.IndexOfByKey(GraphicsSettings::GetResolutionOrDesktop(UserSettings)));
 	FrameRateLimit->SetSelectedIndex(FindFrameRateLimitIndex(UserSettings.GetFrameRateLimit()));
 	VSync->SetValue(UserSettings.IsVSyncEnabled());
 	Brightness->SetValue(UserSettings.Brightness);

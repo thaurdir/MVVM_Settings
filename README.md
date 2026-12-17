@@ -95,7 +95,7 @@ Settings that change something outside the menu (volume, brightness, text size, 
 Examples of settings that depend on others:
 
 - **Graphics quality preset:** picking a preset sets view distance, shadows, textures, and effects. Changing any one of them switches the preset to *Custom*, unless all four match a level again.
-- **Resolution** is locked in Windowed Fullscreen mode.
+- **Resolution** is locked in Windowed Fullscreen mode. Resetting to defaults picks the desktop resolution, because the engine's own default is 0 x 0 (none chosen).
 - **Subtitle background** is only editable while subtitles are on.
 
 ### Views
