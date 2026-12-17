@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-12-17 18:27\n"
-"PO-Revision-Date: 2026-12-17 18:27\n"
+"POT-Creation-Date: 2026-12-17 20:21\n"
+"PO-Revision-Date: 2026-12-17 20:21\n"
 "Language-Team: \n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
@@ -228,6 +228,22 @@ msgstr "Effects"
 msgctxt "Settings,EffectsVolume"
 msgid "Effects Volume"
 msgstr "Effects Volume"
+
+#. Key:	ExitGame
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Start screen action and exit dialog button
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,ExitGame"
+msgid "Exit"
+msgstr "Exit"
+
+#. Key:	ExitGameTitle
+#. SourceLocation:	Localization/StringTables/SettingsStrings.csv
+#. DevNotes:	Exit dialog title
+#: Localization/StringTables/SettingsStrings.csv
+msgctxt "Settings,ExitGameTitle"
+msgid "Exit Game?"
+msgstr "Exit Game?"
 
 #. Key:	FrameRate120
 #. SourceLocation:	Localization/StringTables/SettingsStrings.csv

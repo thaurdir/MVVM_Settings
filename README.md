@@ -100,7 +100,7 @@ Examples of settings that depend on others:
 
 ### Views
 
-Screens open on `WBP_MenuRoot`'s stack, and dialogs open on each settings view's own dialog stack:
+Screens open on `WBP_MenuRoot`'s stack, and dialogs open on each screen's own dialog stack:
 
 ```mermaid
 flowchart TD
@@ -110,12 +110,14 @@ flowchart TD
         Quick["WBP_QuickSettingsScreen"]
         Settings["WBP_SettingsScreen"]
     end
-    subgraph DialogStack["Each settings view's dialog stack, modal"]
+    subgraph DialogStack["Each screen's dialog stack, modal"]
+        Exit["WBP_ExitDialog"]
         Discard["WBP_DiscardChangesDialog"]
         Calibration["WBP_BrightnessCalibrationScreen"]
         Capture["WBP_KeyCaptureDialog"]
     end
     Start -.->|"first launch"| FirstCalibration
+    Start -->|"Exit"| Exit
     Start -->|"Quick Settings"| Quick
     Start -->|"Open Settings"| Settings
     Quick -->|"All Settings"| Settings
@@ -125,7 +127,7 @@ flowchart TD
     Settings -->|"key button"| Capture
 ```
 
-- **`WBP_MenuRoot`** holds a `UCommonActivatableWidgetStack` and starts it with **`WBP_StartScreen`**, a title and divider above a centered action bar with *Open Settings* and *Quick Settings*. Its C++ base, `UStartScreenWidget`, registers the `OpenSettings` action (P, or Start / Options on a gamepad) and the `QuickSettings` action in the bar, so they work from anywhere on the screen and show the matching button prompts. Pressing or clicking one runs a Blueprint event (*On Open Settings Action* or *On Quick Settings Action*), which calls one of the start screen's event dispatchers, and the menu root, which binds to them when it adds the start screen, pushes `WBP_SettingsScreen` or `WBP_QuickSettingsScreen` onto the stack. The start screen never references the menu root, so screen flow stays with the stack's owner. Back pops the settings screen and the start screen becomes active again.
+- **`WBP_MenuRoot`** holds a `UCommonActivatableWidgetStack` and starts it with **`WBP_StartScreen`**, a title and divider above a centered action bar with *Open Settings*, *Quick Settings*, and *Exit*. Its C++ base, `UStartScreenWidget`, registers the `OpenSettings` action (P, or Start / Options on a gamepad) and the `QuickSettings` action in the bar, so they work from anywhere on the screen and show the matching button prompts. Pressing or clicking one runs a Blueprint event (*On Open Settings Action* or *On Quick Settings Action*), which calls one of the start screen's event dispatchers, and the menu root, which binds to them when it adds the start screen, pushes `WBP_SettingsScreen` or `WBP_QuickSettingsScreen` onto the stack. The start screen never references the menu root, so screen flow stays with the stack's owner. Back pops the settings screen and the start screen becomes active again.
 - **`USettingsScreenBase`** is the C++ base of both settings views. It gets the shared root viewmodel from `USettingsMenuSubsystem` and hands it to the Blueprint's *Manual* viewmodel slot through `UMVVMView::SetViewModelByClass`. It also requests menu input mode, puts Apply and Revert in the action bar (see below), and on Back asks before discarding unsaved changes, on the screen's own dialog stack.
 - **`USettingsScreenWidget`** (C++ base of `WBP_SettingsScreen`) adds what only the full screen has: Reset to defaults in the action bar, and opening the calibration screen from the Graphics tab.
 - **`WBP_SettingsScreen`** registers each tab with `WBP_SettingsTabList` (a `UCommonTabListWidgetBase`), linked to a widget switcher that holds the five tab widgets. Its bindings pass each tab viewmodel down to its tab widget. Each tab's rows sit in a Scroll Box, so long tabs still fit at the larger text sizes, and *Scroll When Focus Changes* keeps the focused row in view. The scroll boxes share one scrollbar style.
@@ -138,7 +140,8 @@ flowchart TD
   - **Registering actions:** each screen with its own actions has a C++ base that registers them. `UMenuScreenWidget`, the base of every such screen, wraps registering and unregistering them, so a screen can't leave a stale binding behind (Blueprint's *Register UI Action* could register the same Input Actions).
   - **Apply, Revert, and Reset:** `USettingsScreenBase` registers Apply and Revert with `RegisterUIActionBinding`, using the Input Actions set under *Settings → Actions* in its Class Defaults, and calls the root viewmodel directly; the full screen adds Reset the same way. It watches the viewmodel's `HasUnsavedChanges` through the same FieldNotify delegate a widget binding uses, and registers Apply and Revert only while it's true, so they appear when there's something to apply or revert.
   - **Order and modal screens:** each action's *Nav Bar Priority* in `DA_UIInputMetadata` sets the order. The discard-changes dialog and the calibration screen are modal, so the actions of the screen underneath don't show or respond.
-- **Dialogs:** the discard-changes and key capture dialogs share one look: a framed panel with a fixed width, and text that wraps, so the longest German prompts fit at Extra Large. The buttons are `WBP_DialogButton`s, which use the action bar's sprites through `BS_DialogButton` (a child of `BS_ActionButton`) and add a focus outline. Cancel shows the Back key's icon. Discard shows none, because Accept presses whichever button has focus.
+- **Exit:** the start screen shows CommonUI's Back action in its bar as *Exit* (*Override Back Action Display Name*), so it needs no Input Action of its own and Back always comes last. It asks before quitting, so pressing Escape once too often when leaving the settings doesn't close the game.
+- **Dialogs:** the discard-changes, exit, and key capture dialogs share one look: a framed panel with a fixed width, and text that wraps, so the longest German prompts fit at Extra Large. The buttons are `WBP_DialogButton`s, which use the action bar's sprites through `BS_DialogButton` (a child of `BS_ActionButton`) and add a focus outline. Cancel shows the Back key's icon. Discard and Exit show none, because Accept presses whichever button has focus.
 
 ### Quick settings
 
@@ -153,7 +156,7 @@ flowchart TD
 - **Focus:** each tab returns its first row from *Get Desired Focus Target*, so focus lands there when the screen opens and when tabs switch. Slider and toggle rows forward focus to their inner slider or button through *Desired Focus Widget*. The option row has none and takes focus itself, and its arrow buttons aren't focusable, so they're only for the mouse.
 - **Navigation:** up and down move one row at a time and wrap around each tab's settings list. `USettingRowWidget` handles them in `NativeOnNavigation`: it finds the next row in the tab's panel that can take focus, skipping hidden or disabled rows, and sends focus to that row's *Desired Focus Widget*, or to the row itself if it has none. A row whose setting is locked sets *Navigable* to false so it's skipped. Left and right go to the row's *Step Value* event if the Blueprint implements it, which the option row uses to pick the previous or next option. Held keys don't repeat it, and focus never leaves the row sideways. Rows without *Step Value* keep Slate's default. The gamepad's A button does nothing on option rows and sliders (see below). Tab buttons and the action bar's buttons aren't focusable, so gamepad focus always stays on the settings rows.
 - **Focus state:** `USettingRowWidget`, the C++ base of every row widget, highlights a row while anything inside it has focus or the mouse is over it, and calls `OnHighlightChanged` only when that changes. Each row has two Common Borders behind its content: a faint background that's always visible (`BS_SettingRowBackground`) and the highlight, which fades in (`BS_SettingRowHighlight`). Every row shares the same two styles, so a reskin can change them in one place. Slate's own focus rectangle is turned off (*Render Focus Rule: Never*) since the highlight replaces it.
-- **UI sounds:** `USettingRowWidget` plays its *Highlight Sound* when a row is highlighted by navigation or mouse hover, but not when focus is set directly (like the first row on a tab switch), so it never overlaps the tab sound. Buttons play their style's *Pressed* sound, which covers clicks, gamepad Accept, and input action shortcuts; the toggle's style plays one sound for turning on (*Pressed*) and another for turning off (*Selected Pressed*). Option rows play their *Value Step Sound* when left or right changes the value. Sliders tick once per gamepad or keyboard step and once at the end of a mouse drag, and the discard-changes dialog plays a sound when it opens. Every UI sound is in `SC_UI`, part of a sound class tree that mirrors the Audio tab's volume sliders (`SC_Master` → `SC_Music`, `SC_Effects` → `SC_UI`, `SC_Dialogue`).
+- **UI sounds:** `USettingRowWidget` plays its *Highlight Sound* when a row is highlighted by navigation or mouse hover, but not when focus is set directly (like the first row on a tab switch), so it never overlaps the tab sound. Buttons play their style's *Pressed* sound, which covers clicks, gamepad Accept, and input action shortcuts; the toggle's style plays one sound for turning on (*Pressed*) and another for turning off (*Selected Pressed*). Option rows play their *Value Step Sound* when left or right changes the value. Sliders tick once per gamepad or keyboard step and once at the end of a mouse drag, and the discard-changes and exit dialogs play a sound when they open. Every UI sound is in `SC_UI`, part of a sound class tree that mirrors the Audio tab's volume sliders (`SC_Master` → `SC_Music`, `SC_Effects` → `SC_UI`, `SC_Dialogue`).
 - **Tab transitions:** the tab switcher slides between tabs horizontally with a short *Cubic Out* transition.
 - **Shortcuts:** P (or Start / Options) opens the settings from the start screen. The shoulder buttons (or Q/E) switch tabs, with their prompts beside the tab buttons. Apply, Revert, and Reset have their own Input Actions, mapped in `IMC_UI`. These are the defaults: every shortcut can be remapped (see [Key remapping](#key-remapping)).
 - **Input actions:** every menu action is an Input Action (`IA_UI_*` in `Content/UI/Input/Actions`), routed through CommonUI's Enhanced Input support (*Enable Enhanced Input Support* in Common Input Settings). `IMC_UI` maps their keyboard and gamepad keys and is applied to every local player through Enhanced Input's *Default Mapping Contexts*, since CommonUI finds an action's keys in the active mapping contexts. The action bar's label is each action's *Action Description*, taken from the string table so it's translated, and its order comes from `DA_UIInputMetadata`, linked through each action's *Player Mappable Key Settings*. `BP_UIInputData` sets the Accept and Back actions. The menu started with a CommonUI input action data table and switched to Enhanced Input as a stretch goal (see [Enhanced Input vs. data table actions](#enhanced-input-vs-commonuis-input-action-data-table)).
@@ -454,7 +457,7 @@ Content/UI/Fonts/                  The menu's fonts
 Content/UI/Input/                  CommonUI input data, input mapping context, action metadata, and controller data
 Content/UI/Input/Actions/          Input Actions for every menu action
 Content/UI/Input/Icons/            Button prompt icons per input type
-Content/UI/Menu/                   Menu root, start screen, settings screen, quick settings, discard changes dialog, brightness calibration screen, and key capture dialog
+Content/UI/Menu/                   Menu root, start screen, settings screen, quick settings, discard changes dialog, exit dialog, brightness calibration screen, and key capture dialog
 Content/UI/Tabs/                   Tab list and tab button, with their button and text styles
 Content/UI/Pages/                  One page widget per settings tab
 Content/UI/Rows/                   Option, slider, toggle, action, and key binding rows, the row and key buttons, and their styles
