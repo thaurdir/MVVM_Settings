@@ -23,9 +23,9 @@ A game settings menu for Unreal Engine 5.8, built with **CommonUI** and the **UM
 
 ## Demo
 
-The whole menu with a gamepad: quality presets, live volume, input-aware prompts, Text Size reflowing the layout, Revert, and the discard-changes prompt, then the same menu in German at the largest text size.
+The whole menu with a gamepad: live volume, a quality preset that turns to Custom when one of its settings changes, button prompts for each controller, Text Size reflowing the layout, and Revert. Then a key remap that swaps two buttons, the discard-changes prompt, and the same menu in German at the largest text size, ending with Quick Settings and the exit prompt.
 
-https://github.com/user-attachments/assets/401e72e4-9ece-4665-9315-d8db6577330d
+https://github.com/user-attachments/assets/9060dce1-2818-444e-8353-056ad9d3ad2f
 
 ## What it includes
 
