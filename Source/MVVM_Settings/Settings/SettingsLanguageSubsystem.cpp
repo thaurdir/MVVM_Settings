@@ -39,12 +39,16 @@ void USettingsLanguageSubsystem::Initialize(FSubsystemCollectionBase& Collection
 
 void USettingsLanguageSubsystem::SetLanguage(const FString& Culture)
 {
+#if WITH_EDITOR
 	if (GIsEditor)
 	{
 		// Changes only game text. PIE turns the preview off when it ends
 		FTextLocalizationManager::Get().EnableGameLocalizationPreview(Culture);
+		return;
 	}
-	else if (!FInternationalization::Get().SetCurrentLanguage(Culture))
+#endif
+
+	if (!FInternationalization::Get().SetCurrentLanguage(Culture))
 	{
 		UE_LOG(LogSettingsLanguage, Warning, TEXT("Couldn't switch the language to '%s'."), *Culture);
 	}

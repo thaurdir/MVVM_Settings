@@ -441,6 +441,12 @@ Moving the menu's actions from CommonUI's input action data table to Enhanced In
 - **The editor ignores the saved language:** a packaged game reads `[Internationalization] Language` from `GameUserSettings.ini` at startup, but the editor and PIE skip it and use *Preview Game Language*. `USettingsLanguageSubsystem` applies the saved language itself when PIE starts, through the same preview, which PIE turns off again when it stops.
 - **Packaged builds don't include the string table CSV by default:** it isn't an asset, so its folder is added to *Directories to Always Stage as UFS* in the packaging settings.
 
+### Packaging
+
+- **`GIsEditor` doesn't keep editor-only code out of a packaged game:** it's checked while the game runs, so the code inside it still has to compile. `SetLanguage` called `EnableGameLocalizationPreview`, which only exists in editor builds, so packaging failed until the block was wrapped in `#if WITH_EDITOR`. PIE and `-game` both run the editor build, so only compiling the game target (which packaging does) catches this.
+- **Staging rejects folders named after consoles:** names like `Nintendo` and `PS5` usually mean confidential SDK files, so packaging stopped at the button icon folders even though the icons are CC0. `+AllowedDirectories` entries under `[Staging]` in `DefaultGame.ini` allow just those two folders, and the check still covers the rest of the project.
+- **Key names stay in the editor's language in PIE:** they come from Unreal's own translations, and PIE's language preview only switches the game's text. With the menu in German, the key capture message said "Left" in PIE but "Links" in the packaged game, so check engine text in a packaged build before treating it as a missing translation.
+
 ### Profiling
 
 - **Measure before optimizing:** both obvious fixes in the profiling pass (caching the sound classes and registering the tabs once) turned out not to be worth making, one from the trace and one from the engine source.
