@@ -9,17 +9,7 @@ A game settings menu for Unreal Engine 5.8, built with **CommonUI** and the **UM
   <img src="Docs/Images/quick-settings.png" alt="Quick Settings panel with volume, brightness, text size, and subtitles" width="49%">
 </p>
 
-> **Status:** Phases 1 to 6 are complete, and the stretch goals are in progress (see [Roadmap](#roadmap)). What works so far:
->
-> - **Settings:** all five tabs are built and bound to C++ viewmodels. Apply, Revert, and Reset to defaults work, settings are saved to `GameUserSettings.ini` and survive a restart, and backing out with unsaved changes asks for confirmation.
-> - **Input:** the menu is fully navigable with a gamepad, keyboard, or mouse, with button prompts for Xbox, PlayStation, Nintendo, and keyboard. The menu's actions use Enhanced Input through CommonUI's Enhanced Input support, and a Key Bindings tab remaps its shortcuts for keyboard and gamepad, saved through Enhanced Input's own user settings.
-> - **Localization:** all menu text comes from a string table, with German as a test language for longer text, and a Language setting switches between them on Apply.
-> - **Quick Settings:** a panel shows a few of the same settings bound to the same viewmodels, so a change made in one view shows in the other.
-> - **Brightness:** a Brightness setting adjusts the display gamma live, with a calibration screen that opens from the Graphics tab and on first launch.
-> - **Text Size:** a Text Size setting scales every label in the menu live, and the layout holds up in German at every text size.
-> - **Polish:** tabs slide in when switched, and the focused or hovered row is highlighted. Every button (tabs, actions, option arrows, and toggles) has its own button style with hover and selected states, and Apply and Revert only appear in the action bar when there are unsaved changes.
-> - **Sound:** rows, buttons, sliders, and the discard-changes dialog play UI sounds routed through a sound class tree, and the volume sliders control that tree live through a sound mix.
-> - **Performance:** an Unreal Insights profiling pass found every case within one 60 fps frame, and a before-and-after profile measured the switch to Enhanced Input at about 10 µs per key event and per idle frame (see [Performance](#performance)).
+> **Status:** complete. All six phases and every stretch goal are done (see [Roadmap](#roadmap)).
 
 ## Demo
 
@@ -27,21 +17,33 @@ The whole menu with a gamepad: live volume, a quality preset that turns to Custo
 
 https://github.com/user-attachments/assets/9060dce1-2818-444e-8353-056ad9d3ad2f
 
+## Highlights
+
+- **Settings:** all five tabs are built and bound to C++ viewmodels. Apply, Revert, and Reset to defaults work, settings are saved to `GameUserSettings.ini` and survive a restart, and backing out with unsaved changes asks for confirmation.
+- **Input:** the menu is fully navigable with a gamepad, keyboard, or mouse, with button prompts for Xbox, PlayStation, Nintendo, and keyboard. The menu's actions use Enhanced Input through CommonUI's Enhanced Input support, and a Key Bindings tab remaps its shortcuts for keyboard and gamepad, saved through Enhanced Input's own user settings.
+- **Localization:** all menu text comes from a string table, with German as a test language for longer text, and a Language setting switches between them on Apply.
+- **Quick Settings:** a panel shows a few of the same settings bound to the same viewmodels, so a change made in one view shows in the other.
+- **Brightness:** a Brightness setting adjusts the display gamma live, with a calibration screen that opens from the Graphics tab and on first launch.
+- **Text Size:** a Text Size setting scales every label in the menu live, and the layout holds up in German at every text size.
+- **Polish:** tabs slide in when switched, and the focused or hovered row is highlighted. Every button (tabs, actions, option arrows, and toggles) has its own button style with hover and selected states, and Apply and Revert only appear in the action bar when there are unsaved changes.
+- **Sound:** rows, buttons, sliders, and dialogs play UI sounds routed through a sound class tree, and the volume sliders control that tree live through a sound mix.
+- **Performance:** an Unreal Insights profiling pass found every case within one 60 fps frame, and a before-and-after profile measured the switch to Enhanced Input at about 10 µs per key event and per idle frame (see [Performance](#performance)).
+
 ## What it includes
 
 A pause-menu style settings screen with five tabs:
 
 | Tab | Settings | What it exercises |
 | --- | --- | --- |
-| Graphics | Window mode, resolution, quality preset, frame-rate limit, VSync, brightness, brightness calibration | Option lists and dependent values (a preset changes the individual settings), and an action row that opens another screen |
 | Audio | Master, music, effects, and dialogue volume | Two-way slider binding with live preview |
+| Graphics | Window mode, resolution, quality preset, frame-rate limit, VSync, brightness, brightness calibration | Option lists and dependent values (a preset changes the individual settings), and an action row that opens another screen |
 | Controls | Look sensitivity, invert Y, vibration, button prompts | Bools, floats, and an option; gamepad-only settings |
 | Accessibility | Language, text size, subtitles, subtitle background, colorblind mode | Switching the language on Apply, and text scaling that reflows the whole menu |
 | Key Bindings | A keyboard key and a gamepad button for each menu shortcut (Open Settings, Quick Settings, Apply, Revert, Reset to defaults, previous and next tab) | Rows with two values, a modal key capture dialog, and saving through Enhanced Input instead of `GameUserSettings.ini` |
 
 Plus:
 
-- **Apply, Revert, and Reset to defaults** in a CommonUI action bar, with a "discard changes?" prompt when backing out with unsaved edits
+- **Apply, Revert, and Reset to defaults** in a CommonUI action bar, with a "Discard changes?" prompt when backing out with unsaved edits
 - **Quick Settings**, a second, compact view with five common settings, bound to the same viewmodel instance as the full screen and saved the same way
 - **Brightness calibration** screen with reference squares, opened from the Graphics tab and shown once on first launch
 - **Persistence** through a `UGameUserSettings` subclass: graphics use the engine's own fields, and the other tabs' settings are added as `Config` properties
@@ -92,7 +94,7 @@ The viewmodels form a three-level tree:
 | Level | Classes | Responsibility |
 | --- | --- | --- |
 | Root | `USettingsViewModel` | Owns the five tab viewmodels and exposes `HasUnsavedChanges`, recomputed whenever any setting changes. One instance, owned by `USettingsMenuSubsystem` (a local player subsystem), is shared by every settings view |
-| Tab | `UGraphicsSettingsViewModel`, `UAudioSettingsViewModel`, `UControlsSettingsViewModel`, `UAccessibilitySettingsViewModel`, `UKeyBindingsSettingsViewModel` (base: `USettingsTabViewModelBase`) | Creates the tab's settings, exposes its display name and tab ID, and handles dependencies between settings |
+| Tab | `UAudioSettingsViewModel`, `UGraphicsSettingsViewModel`, `UControlsSettingsViewModel`, `UAccessibilitySettingsViewModel`, `UKeyBindingsSettingsViewModel` (base: `USettingsTabViewModelBase`) | Creates the tab's settings, exposes its display name and tab ID, and handles dependencies between settings |
 | Row | `USliderSettingViewModel`, `UToggleSettingViewModel`, `UOptionSettingViewModel`, `UActionSettingViewModel`, `UKeyBindingSettingViewModel` (base: `USettingViewModelBase`) | One setting: its value, display name, and whether it's editable, plus a baseline used for dirty tracking and revert, and whether changes preview live. An action row has no value: it shows a button label and broadcasts `OnActivated` when pressed. A key binding row has two values, its keyboard and gamepad keys |
 
 Each tab exposes its settings as individual `FieldNotify` properties, so a tab widget can bind each row widget to one by name. Each row viewmodel compares its current value against its baseline, so moving a slider back to where it started clears the unsaved state again.
@@ -134,19 +136,31 @@ flowchart TD
     Settings -->|"key button"| Capture
 ```
 
-- **`WBP_MenuRoot`** holds a `UCommonActivatableWidgetStack` and starts it with **`WBP_StartScreen`**, a title and divider above a centered action bar with *Open Settings*, *Quick Settings*, and *Exit*. Its C++ base, `UStartScreenWidget`, registers the `OpenSettings` action (P, or Start / Options on a gamepad) and the `QuickSettings` action in the bar, so they work from anywhere on the screen and show the matching button prompts. Pressing or clicking one runs a Blueprint event (*On Open Settings Action* or *On Quick Settings Action*), which calls one of the start screen's event dispatchers, and the menu root, which binds to them when it adds the start screen, pushes `WBP_SettingsScreen` or `WBP_QuickSettingsScreen` onto the stack. The start screen never references the menu root, so screen flow stays with the stack's owner. Back pops the settings screen and the start screen becomes active again.
+- **`WBP_MenuRoot`** holds a `UCommonActivatableWidgetStack` and starts it with **`WBP_StartScreen`**, a title and divider above a centered action bar with *Open Settings*, *Quick Settings*, and *Exit*.
+  - Its C++ base, `UStartScreenWidget`, registers the `OpenSettings` action (P, or Start / Options on a gamepad) and the `QuickSettings` action in the bar, so they work from anywhere on the screen and show the matching button prompts.
+  - Pressing or clicking one runs a Blueprint event (*On Open Settings Action* or *On Quick Settings Action*), which calls one of the start screen's event dispatchers, and the menu root, which binds to them when it adds the start screen, pushes `WBP_SettingsScreen` or `WBP_QuickSettingsScreen` onto the stack.
+  - The start screen never references the menu root, so screen flow stays with the stack's owner. Back pops the settings screen and the start screen becomes active again.
 - **`USettingsScreenBase`** is the C++ base of both settings views. It gets the shared root viewmodel from `USettingsMenuSubsystem` and hands it to the Blueprint's *Manual* viewmodel slot through `UMVVMView::SetViewModelByClass`. It also requests menu input mode, puts Apply and Revert in the action bar (see below), and on Back asks before discarding unsaved changes, on the screen's own dialog stack.
 - **`USettingsScreenWidget`** (C++ base of `WBP_SettingsScreen`) adds what only the full screen has: Reset to defaults in the action bar, and opening the calibration screen from the Graphics tab.
 - **`WBP_SettingsScreen`** registers each tab with `WBP_SettingsTabList` (a `UCommonTabListWidgetBase`), linked to a widget switcher that holds the five tab widgets. Its bindings pass each tab viewmodel down to its tab widget. Each tab's rows sit in a Scroll Box, so long tabs still fit at the larger text sizes, and *Scroll When Focus Changes* keeps the focused row in view. The scroll boxes share one scrollbar style.
-- **Tab buttons** are created by the tab list. When each one is created, the screen looks up its viewmodel with `FindTabByNameId`, and the button's label binds to the tab's `DisplayName`. Every tab uses the same font size and grows to fit its label, with padding from the `BS_TabButton` button style. The style also gives each state its own background and text style (`TS_TabButton*`), with an accent color marking the selected tab. Button prompts on either side of the tabs (Common Action Widgets for the tab list's `IA_UI_PreviousTab` and `IA_UI_NextTab` actions) show Q/E or LB/RB.
-- **Row widgets** (`WBP_SliderSetting`, `WBP_ToggleSetting`, `WBP_OptionSetting`, `WBP_ActionSetting`) each bind to a single row viewmodel. Every tab is built from these four pieces. The action row is a label and a button whose On Clicked calls the viewmodel's `Activate`; the settings screen decides what it opens. The slider row has *Show Display Name* and *Show Value* switches, so the calibration screen can show the slider alone, without the row's background and highlight. Its filled section is a Progress Bar behind the slider, with its *Percent* bound through *Normalize To Range*, because a UMG slider only draws a bar and a handle. Each row's label fills the space on the left and pushes its control to the right edge, all rows share one minimum height that grows with the text, and their text uses one style, `TS_SettingRow`. All three derive from `USettingRowWidget`, which highlights the row (see [Input and navigation](#input-and-navigation)).
-- **Row buttons** (`WBP_SettingRowButton`, a `UCommonButtonBase`) are the option row's arrows, the toggle row's switch, and the action row's button. Each instance sets a style and, if it needs one, an *Image* texture: `BS_ArrowLeftButton` and `BS_ArrowRightButton` for the arrows, whose sprites include the arrow so they need no *Image*, and `BS_ToggleSettingButton` for the toggle, whose Normal brushes show Off and Selected brushes show On. The action row's button uses the default, `BS_SettingRowButton`, which the key binding buttons share. The toggle's selected state is bound to the toggle viewmodel's value, so it stays correct after Revert, Reset, and loading. The button's size is a base width and height multiplied by `TextScale` through conversion functions, so it grows with the text and supports non-square art.
+- **Tab buttons** are created by the tab list. When each one is created, the screen looks up its viewmodel with `FindTabByNameId`, and the button's label binds to the tab's `DisplayName`.
+  - Every tab uses the same font size and grows to fit its label, with padding from the `BS_TabButton` button style. The style also gives each state its own background and text style (`TS_TabButton*`), with an accent color marking the selected tab.
+  - Button prompts on either side of the tabs (Common Action Widgets for the tab list's `IA_UI_PreviousTab` and `IA_UI_NextTab` actions) show Q/E or LB/RB.
+- **Row widgets** (`WBP_SliderSetting`, `WBP_ToggleSetting`, `WBP_OptionSetting`, `WBP_ActionSetting`) each bind to a single row viewmodel. Every tab except Key Bindings is built from these four pieces.
+  - The action row is a label and a button whose On Clicked calls the viewmodel's `Activate`; the settings screen decides what it opens.
+  - The slider row has *Show Display Name* and *Show Value* switches, so the calibration screen can show the slider alone, without the row's background and highlight. Its filled section is a Progress Bar behind the slider, with its *Percent* bound through *Normalize To Range*, because a UMG slider only draws a bar and a handle.
+  - Each row's label fills the space on the left and pushes its control to the right edge, all rows share one minimum height that grows with the text, and their text uses one style, `TS_SettingRow`.
+  - All of them derive from `USettingRowWidget`, which highlights the row (see [Input and navigation](#input-and-navigation)).
+- **Row buttons** (`WBP_SettingRowButton`, a `UCommonButtonBase`) are the option row's arrows, the toggle row's switch, and the action row's button.
+  - Each instance sets a style and, if it needs one, an *Image* texture: `BS_ArrowLeftButton` and `BS_ArrowRightButton` for the arrows, whose sprites include the arrow so they need no *Image*, and `BS_ToggleSettingButton` for the toggle, whose Normal brushes show Off and Selected brushes show On. The action row's button uses the default, `BS_SettingRowButton`, which the key binding buttons share.
+  - The toggle's selected state is bound to the toggle viewmodel's value, so it stays correct after Revert, Reset, and loading.
+  - The button's size is a base width and height multiplied by `TextScale` through conversion functions, so it grows with the text and supports non-square art.
 - **Action bar:** every screen's actions are in a Common Bound Action Bar, which lists the actions registered on the top screen, each with its prompt before its label, and can be clicked. Back comes from CommonUI's back handler.
   - **Buttons:** `WBP_BoundActionButton`, a `UCommonBoundActionButton`. The bar creates every button from this one class, so its C++ base, `USettingsActionButton`, picks the style from the action: those in *Primary Actions* (Apply) use `BS_ActionButtonPrimary`, and the rest use `BS_ActionButton`. The text styles (`TS_ActionButton*`) brighten the label on hover. The buttons keep one height at every text size, because the primary sprite only stretches sideways.
   - **Layout:** the settings screen and the Quick Settings panel use `USettingsActionBar`, which keeps its *Left Actions* (Reset to defaults, or Open Settings on the panel) at the left edge and the rest at the right, so they and Back stay put when Apply and Revert appear.
   - **Registering actions:** each screen with its own actions has a C++ base that registers them. `UMenuScreenWidget`, the base of every such screen, wraps registering and unregistering them, so a screen can't leave a stale binding behind (Blueprint's *Register UI Action* could register the same Input Actions).
   - **Apply, Revert, and Reset:** `USettingsScreenBase` registers Apply and Revert with `RegisterUIActionBinding`, using the Input Actions set under *Settings → Actions* in its Class Defaults, and calls the root viewmodel directly; the full screen adds Reset the same way. It watches the viewmodel's `HasUnsavedChanges` through the same FieldNotify delegate a widget binding uses, and registers Apply and Revert only while it's true, so they appear when there's something to apply or revert.
-  - **Order and modal screens:** each action's *Nav Bar Priority* in `DA_UIInputMetadata` sets the order. The discard-changes dialog and the calibration screen are modal, so the actions of the screen underneath don't show or respond.
+  - **Order and modal screens:** each action's *Nav Bar Priority* in `DA_UIInputMetadata` sets the order. The dialogs and the calibration screen are modal, so the actions of the screen underneath don't show or respond.
 - **Exit:** the start screen shows CommonUI's Back action in its bar as *Exit* (*Override Back Action Display Name*), so it needs no Input Action of its own and Back always comes last. It asks before quitting, so pressing Escape once too often when leaving the settings doesn't close the game.
 - **Dialogs:** the discard-changes, exit, and key capture dialogs share one look: a framed panel with a fixed width, and text that wraps, so the longest German prompts fit at Extra Large. The buttons are `WBP_DialogButton`s, which use the action bar's sprites through `BS_DialogButton` (a child of `BS_ActionButton`) and add a focus outline. Cancel shows the Back key's icon. Discard and Exit show none, because Accept presses whichever button has focus.
 
@@ -161,14 +175,30 @@ flowchart TD
 ### Input and navigation
 
 - **Focus:** each tab returns its first row from *Get Desired Focus Target*, so focus lands there when the screen opens and when tabs switch. Slider and toggle rows forward focus to their inner slider or button through *Desired Focus Widget*. The option row has none and takes focus itself, and its arrow buttons aren't focusable, so they're only for the mouse.
-- **Navigation:** up and down move one row at a time and wrap around each tab's settings list. `USettingRowWidget` handles them in `NativeOnNavigation`: it finds the next row in the tab's panel that can take focus, skipping hidden or disabled rows, and sends focus to that row's *Desired Focus Widget*, or to the row itself if it has none. A row whose setting is locked sets *Navigable* to false so it's skipped. Left and right go to the row's *Step Value* event if the Blueprint implements it, which the option row uses to pick the previous or next option. Held keys don't repeat it, and focus never leaves the row sideways. Rows without *Step Value* keep Slate's default. The gamepad's A button does nothing on option rows and sliders (see below). Tab buttons and the action bar's buttons aren't focusable, so gamepad focus always stays on the settings rows.
+- **Navigation:** up and down move one row at a time and wrap around each tab's settings list.
+  - `USettingRowWidget` handles them in `NativeOnNavigation`: it finds the next row in the tab's panel that can take focus, skipping hidden or disabled rows, and sends focus to that row's *Desired Focus Widget*, or to the row itself if it has none. A row whose setting is locked sets *Navigable* to false so it's skipped.
+  - Left and right go to the row's *Step Value* event if the Blueprint implements it, which the option row uses to pick the previous or next option. Held keys don't repeat it, and focus never leaves the row sideways. Rows without *Step Value* keep Slate's default.
+  - The gamepad's A button does nothing on option rows and sliders (see below).
+  - Tab buttons and the action bar's buttons aren't focusable, so gamepad focus always stays on the settings rows.
 - **Focus state:** `USettingRowWidget`, the C++ base of every row widget, highlights a row while anything inside it has focus or the mouse is over it, and calls `OnHighlightChanged` only when that changes. Each row has two Common Borders behind its content: a faint background that's always visible (`BS_SettingRowBackground`) and the highlight, which fades in (`BS_SettingRowHighlight`). Every row shares the same two styles, so a reskin can change them in one place. Slate's own focus rectangle is turned off (*Render Focus Rule: Never*) since the highlight replaces it.
-- **UI sounds:** `USettingRowWidget` plays its *Highlight Sound* when a row is highlighted by navigation or mouse hover, but not when focus is set directly (like the first row on a tab switch), so it never overlaps the tab sound. Buttons play their style's *Pressed* sound, which covers clicks, gamepad Accept, and input action shortcuts; the toggle's style plays one sound for turning on (*Pressed*) and another for turning off (*Selected Pressed*). Option rows play their *Value Step Sound* when left or right changes the value. Sliders tick once per gamepad or keyboard step and once at the end of a mouse drag, and the discard-changes and exit dialogs play a sound when they open. Every UI sound is in `SC_UI`, part of a sound class tree that mirrors the Audio tab's volume sliders (`SC_Master` → `SC_Music`, `SC_Effects` → `SC_UI`, `SC_Dialogue`).
+- **UI sounds:** `USettingRowWidget` plays its *Highlight Sound* when a row is highlighted by navigation or mouse hover, but not when focus is set directly (like the first row on a tab switch), so it never overlaps the tab sound.
+  - Buttons play their style's *Pressed* sound, which covers clicks, gamepad Accept, and input action shortcuts; the toggle's style plays one sound for turning on (*Pressed*) and another for turning off (*Selected Pressed*).
+  - Option rows play their *Value Step Sound* when left or right changes the value.
+  - Sliders tick once per gamepad or keyboard step and once at the end of a mouse drag, and the discard-changes and exit dialogs play a sound when they open.
+  - Every UI sound is in `SC_UI`, part of a sound class tree that mirrors the Audio tab's volume sliders (`SC_Master` → `SC_Music`, `SC_Effects` → `SC_UI`, `SC_Dialogue`).
 - **Tab transitions:** the tab switcher slides between tabs horizontally with a short *Cubic Out* transition.
 - **Shortcuts:** P (or Start / Options) opens the settings from the start screen. The shoulder buttons (or Q/E) switch tabs, with their prompts beside the tab buttons. Apply, Revert, and Reset have their own Input Actions, mapped in `IMC_UI`. These are the defaults: every shortcut can be remapped (see [Key remapping](#key-remapping)).
-- **Input actions:** every menu action is an Input Action (`IA_UI_*` in `Content/UI/Input/Actions`), routed through CommonUI's Enhanced Input support (*Enable Enhanced Input Support* in Common Input Settings). `IMC_UI` maps their keyboard and gamepad keys and is applied to every local player through Enhanced Input's *Default Mapping Contexts*, since CommonUI finds an action's keys in the active mapping contexts. The action bar's label is each action's *Action Description*, taken from the string table so it's translated, and its order comes from `DA_UIInputMetadata`, linked through each action's *Player Mappable Key Settings*. `BP_UIInputData` sets the Accept and Back actions. The menu started with a CommonUI input action data table and switched to Enhanced Input as a stretch goal (see [Enhanced Input vs. data table actions](#enhanced-input-vs-commonuis-input-action-data-table)).
+- **Input actions:** every menu action is an Input Action (`IA_UI_*` in `Content/UI/Input/Actions`), routed through CommonUI's Enhanced Input support (*Enable Enhanced Input Support* in Common Input Settings).
+  - `IMC_UI` maps their keyboard and gamepad keys and is applied to every local player through Enhanced Input's *Default Mapping Contexts*, since CommonUI finds an action's keys in the active mapping contexts.
+  - The action bar's label is each action's *Action Description*, taken from the string table so it's translated, and its order comes from `DA_UIInputMetadata`, linked through each action's *Player Mappable Key Settings*.
+  - `BP_UIInputData` sets the Accept and Back actions.
+  - The menu started with a CommonUI input action data table and switched to Enhanced Input as a stretch goal (see [Enhanced Input vs. data table actions](#enhanced-input-vs-commonuis-input-action-data-table)).
 - **Button prompts:** one controller data asset per input type (keyboard and mouse, Xbox, PlayStation, Nintendo) maps each key to an icon, and CommonUI swaps the prompts when the active input changes. All four are registered for Windows in Common Input Settings, since a gamepad with no controller data on the platform shows blank prompts.
-- **Button Prompts option:** the Controls tab picks the gamepad icons (Auto, Xbox, PlayStation, Nintendo). `USettingsInputSubsystem` (a local player subsystem) applies the saved choice when the player is created, and `USettingsMenuSubsystem` calls it whenever the option changes, so the icons preview live and Revert, Reset, and discarding changes restore them. It calls `UCommonInputSubsystem::SetGamepadInputType`, and switches back to the chosen gamepad if CommonUI detects a different controller; Auto uses whatever CommonUI detected last. The gamepad names are set in *Project Settings → Game → Settings Input* (`USettingsInputConfig`), each a dropdown of the registered names. CommonUI only detects a controller's type from each controller data's *Gamepad Hardware Id Mapping*, which these don't have yet, so Auto currently shows the default (Xbox).
+- **Button Prompts option:** the Controls tab picks the gamepad icons (Auto, Xbox, PlayStation, Nintendo).
+  - `USettingsInputSubsystem` (a local player subsystem) applies the saved choice when the player is created, and `USettingsMenuSubsystem` calls it whenever the option changes, so the icons preview live and Revert, Reset, and discarding changes restore them.
+  - It calls `UCommonInputSubsystem::SetGamepadInputType`, and switches back to the chosen gamepad if CommonUI detects a different controller; Auto uses whatever CommonUI detected last.
+  - The gamepad names are set in *Project Settings → Game → Settings Input* (`USettingsInputConfig`), each a dropdown of the registered names.
+  - CommonUI only detects a controller's type from each controller data's *Gamepad Hardware Id Mapping*, which these don't have yet, so Auto currently shows the default (Xbox).
 - **Gamepad-only settings:** the screen listens for input method changes and tells the Controls viewmodel, which makes Vibration and Button Prompts editable only while a gamepad is in use.
 
 ### Key remapping
@@ -204,7 +234,7 @@ sequenceDiagram
 ### Text scaling
 
 - **Global viewmodel:** `UTextScaleViewModel` holds one `FieldNotify` value, `TextScale`. `USettingsUISubsystem` (a game instance subsystem) creates it from the saved Text Size and registers it in MVVM's global viewmodel collection as `TextScale`.
-- **Scalable text:** `USettingsTextBlock` is a `UCommonTextBlock` that multiplies its font size by `TextScale`, leaving the designer's font as the base size. Every text block in the menu is one, with its *Text Scale* bound to the global viewmodel, so layouts reflow around larger text.
+- **Scalable text:** `USettingsTextBlock` is a `UCommonTextBlock` that multiplies its font size by `TextScale`, leaving the designer's font as the base size. Every text block in the menu except the start screen's title has its *Text Scale* bound to the global viewmodel, so layouts reflow around larger text.
 - **Live preview:** `USettingsMenuSubsystem` updates the global viewmodel whenever the Text Size option changes, so the menu resizes as you pick a size. Revert, Reset, and discarding changes all go through the same option, so they restore the scale too.
 - **Scaled columns:** each row widget's value column sits in a Size Box whose *Width Override* is bound to `TextScale` through a conversion function that multiplies a base width by the scale, so it grows with the text. The row's *Min Desired Height* is bound the same way (`BaseRowHeight`), which keeps rows with and without buttons the same height. Spacing between rows is fixed padding inside each row widget, since the rows already grow with their text.
 - **Scaled button prompts:** each prompt (on the action bar's buttons and beside the tabs) sits in a Scale Box set to *User Specified*, with its scale bound to `TextScale`, so the icons grow with their labels.
@@ -219,7 +249,9 @@ sequenceDiagram
 ### Brightness
 
 - **Display gamma:** Brightness (0 to 1, shown as a percentage) is applied through `GEngine->DisplayGamma`, mapped from 1.7 to 2.7 with the middle at 2.2, the engine's default. `USettingsBrightnessSubsystem` (a game instance subsystem) applies the saved value at startup, and `USettingsMenuSubsystem` previews changes live like the volumes. Slate draws with the same gamma, so the menu brightens and darkens with the scene. The editor shares it too, so the subsystem restores the editor's own gamma when PIE ends.
-- **Calibration screen:** `WBP_BrightnessCalibrationScreen` (C++ base: `UBrightnessCalibrationWidget`) shows three squares on black, from almost black to dark grey, with a hint to make the middle one barely visible and the left one invisible, and a slider row without its label and value. Its window frame has a transparent center, so the squares sit on pure black: the other windows' texture is brighter than the middle square and would hide the difference. The Graphics tab's *Calibrate* action row opens it on the settings screen's dialog stack. It always edits the shared Brightness setting, so opened from the settings screen, Apply and Revert cover it like any other change.
+- **Calibration screen:** `WBP_BrightnessCalibrationScreen` (C++ base: `UBrightnessCalibrationWidget`) shows three squares on black, from almost black to dark grey, with a hint to make the middle one barely visible and the left one invisible, and a slider row without its label and value.
+  - Its window frame has a transparent center, so the squares sit on pure black: the other windows' texture is brighter than the middle square and would hide the difference.
+  - The Graphics tab's *Calibrate* action row opens it on the settings screen's dialog stack. It always edits the shared Brightness setting, so opened from the settings screen, Apply and Revert cover it like any other change.
 - **First launch:** `WBP_MenuRoot` pushes the calibration screen over the start screen while *Is Calibration Needed* is true. Opened that way, the screen calls `ApplyChanges` when it closes, which saves the brightness along with `bBrightnessCalibrated`. The console command `Settings.ResetBrightnessCalibration` clears the flag, so the screen shows again on the next launch or PIE session.
 
 ### Localization
@@ -249,7 +281,7 @@ Commit the CSV, the `.manifest`, `.archive`, `.po`, and `.locres` files together
 The menu was profiled with Unreal Insights in a Development editor build run with `-game`, which is slower than a packaged build. Every case fits within one 60 fps frame (16.67 ms).
 
 | Case | Frame (`FEngineLoop::Tick`) |
-|---|---|
+| --- | --- |
 | Idle on the start screen (average of 951 frames) | 2.94 ms |
 | First open of the settings screen | ~13.5 to 15.75 ms |
 | Reopening the settings screen | 9.86 ms |
@@ -257,7 +289,9 @@ The menu was profiled with Unreal Insights in a Development editor build run wit
 | Text Size change, to a size not used yet / used before | ~3.8 to 4.1 ms / 2.93 ms |
 | Dragging the Master volume slider (average of 467 frames) | 2.72 ms |
 
-- **First open:** about 10.5 to 12 ms of the frame is `AddWidget`. Most of that is the engine building the screen: about 750 UObjects for all four pages and their rows, and their Slate widgets. The project's own code is about 2.6 ms of it: creating the viewmodels (`NativeOnInitialized`, 0.9 ms), the MVVM views connecting their bindings (0.9 ms), and registering the four tabs (0.8 ms). About 1 ms of the viewmodel setup is one call, `GetSupportedFullscreenResolutions`, which asks the graphics driver for every display mode. It's kept where it is, so the list matches the monitor the game is on when the menu opens.
+- **First open:** about 10.5 to 12 ms of the frame is `AddWidget`. Most of that is the engine building the screen: about 750 UObjects for all four pages and their rows, and their Slate widgets.
+  - The project's own code is about 2.6 ms of it: creating the viewmodels (`NativeOnInitialized`, 0.9 ms), the MVVM views connecting their bindings (0.9 ms), and registering the four tabs (0.8 ms).
+  - About 1 ms of the viewmodel setup is one call, `GetSupportedFullscreenResolutions`, which asks the graphics driver for every display mode. It's kept where it is, so the list matches the monitor the game is on when the menu opens.
 - **Reopen:** CommonUI's stack reuses the screen's UObjects but rebuilds its Slate widgets (see [Lessons learned](#commonui-screens-and-tabs)), so a reopen costs about 60% of the first open instead of almost nothing.
 - **Text Size:** each change costs about 1 ms for the click and about 53 MVVM bindings updating. The first time a size is used, Slate also lays out and shapes the text again, about 0.7 ms more. Going back to a size used before reuses Slate's cached shaped text.
 - **Volume:** `ApplyVolumes` takes about 11 µs per call while a slider is dragged, so the drag doesn't add a measurable cost.
@@ -307,7 +341,7 @@ The settings screen adds bookmarks that show up in the Insights Log view (`Setti
 Moving the menu's actions from CommonUI's input action data table to Enhanced Input was profiled before and after, with the same script on keyboard and on gamepad: idle, open the settings, switch tabs, Apply, Revert, and Back. `USettingsGameViewportClient`, a subclass of CommonUI's viewport client, adds a trace scope on `InputKey` and an `Input: <key>` bookmark for each key press, so every key event is easy to find.
 
 | Measure | Keyboard, before → after | Gamepad, before → after |
-|---|---|---|
+| --- | --- | --- |
 | `InputKey` per key release (average) | 18 → 28 µs | 11 → 26 µs |
 | `InputKey` per key press (average) | 44 → 54 µs | 41 → 52 µs |
 | Enhanced Input player input per idle frame (`EnhPIS_*`) | 3.4 → 13.2 µs | 4.7 → 13.2 µs |
@@ -316,7 +350,7 @@ Moving the menu's actions from CommonUI's input action data table to Enhanced In
 - **Idle:** Enhanced Input now evaluates `IMC_UI` every frame, whether or not anything is pressed: once for each key mapping (18) and once for each action (9). With no mapping context before, those loops were empty, so this cost grows with the size of the mapping context.
 - **Overall:** both are about 10 µs against a frame of about 2.9 ms, around 0.3%, too small to change the frame rate measurably. In exchange, the keys become player-mappable, which the Key Bindings tab uses.
 
-## Lessons learned so far
+## Lessons learned
 
 ### MVVM
 
@@ -450,33 +484,33 @@ UnrealEditor-Cmd.exe MVVM_Settings.uproject -ExecCmds="Automation RunTests MVVM_
 
 ## Project layout
 
-```text
-Config/                            Engine, game, and editor settings
-Config/Localization/               Localization Dashboard step configs (generated)
-Content/Audio/Classes/             Sound class tree for the volume sliders
-Content/Audio/Mixes/               Sound mix the volume settings are applied through
-Content/Audio/UI/                  Menu sound waves
-Content/Localization/StringTables/ Settings string table (CSV)
-Content/Localization/Game/         Gathered text, translations (.po), and compiled .locres per culture
-Content/Maps/                      MainMenu startup map
-Content/UI/Art/Cinder/             Cinder UI sprites used by the menu
-Content/UI/Fonts/                  The menu's fonts
-Content/UI/Input/                  CommonUI input data, input mapping context, action metadata, and controller data
-Content/UI/Input/Actions/          Input Actions for every menu action
-Content/UI/Input/Icons/            Button prompt icons per input type
-Content/UI/Menu/                   Menu root, start screen, settings screen, quick settings, discard changes dialog, exit dialog, brightness calibration screen, and key capture dialog
-Content/UI/Tabs/                   Tab list and tab button, with their button and text styles
-Content/UI/Pages/                  One page widget per settings tab
-Content/UI/Rows/                   Option, slider, toggle, action, and key binding rows, the row and key buttons, and their styles
-Content/UI/ActionBar/              The action bar's button, with its button and text styles
-Source/MVVM_Settings/Settings/     User settings class (the model), UI, menu, audio, input, language, and brightness subsystems, audio and input project settings, Enhanced Input user settings, and the string table macro
-Source/MVVM_Settings/ViewModels/   Root, tab, and row viewmodels
-Source/MVVM_Settings/UI/           C++ base classes for widgets, the scalable text block, the action bar and its button, the action router, and the viewport client
-Source/MVVM_SettingsTests/         Editor-only automation tests for the viewmodels
-SourceAssets/Audio/                Original sound files the menu sounds were imported from
-SourceAssets/UI/Cinder/            Original images the Cinder UI sprites were imported from
-SourceAssets/UI/Fonts/             Original font files and their licenses
-```
+| Folder | Contents |
+| --- | --- |
+| `Config/` | Engine, game, and editor settings |
+| `Config/Localization/` | Localization Dashboard step configs (generated) |
+| `Content/Audio/Classes/` | Sound class tree for the volume sliders |
+| `Content/Audio/Mixes/` | Sound mix the volume settings are applied through |
+| `Content/Audio/UI/` | Menu sound waves |
+| `Content/Localization/StringTables/` | Settings string table (CSV) |
+| `Content/Localization/Game/` | Gathered text, translations (.po), and compiled .locres per culture |
+| `Content/Maps/` | MainMenu startup map |
+| `Content/UI/Art/Cinder/` | Cinder UI sprites used by the menu |
+| `Content/UI/Fonts/` | The menu's fonts |
+| `Content/UI/Input/` | CommonUI input data, input mapping context, action metadata, and controller data |
+| `Content/UI/Input/Actions/` | Input Actions for every menu action |
+| `Content/UI/Input/Icons/` | Button prompt icons per input type |
+| `Content/UI/Menu/` | Menu root, start screen, settings screen, quick settings, discard changes dialog, exit dialog, brightness calibration screen, and key capture dialog |
+| `Content/UI/Tabs/` | Tab list and tab button, with their button and text styles |
+| `Content/UI/Pages/` | One page widget per settings tab |
+| `Content/UI/Rows/` | Option, slider, toggle, action, and key binding rows, the row and key buttons, and their styles |
+| `Content/UI/ActionBar/` | The action bar's button, with its button and text styles |
+| `Source/MVVM_Settings/Settings/` | User settings class (the model), UI, menu, audio, input, language, and brightness subsystems, audio and input project settings, Enhanced Input user settings, and the string table macro |
+| `Source/MVVM_Settings/ViewModels/` | Root, tab, and row viewmodels |
+| `Source/MVVM_Settings/UI/` | C++ base classes for widgets, the scalable text block, the action bar and its button, the action router, and the viewport client |
+| `Source/MVVM_SettingsTests/` | Editor-only automation tests for the viewmodels |
+| `SourceAssets/Audio/` | Original sound files the menu sounds were imported from |
+| `SourceAssets/UI/Cinder/` | Original images the Cinder UI sprites were imported from |
+| `SourceAssets/UI/Fonts/` | Original font files and their licenses |
 
 Binary assets under `Content/` and the source audio and images are stored in Git LFS.
 
